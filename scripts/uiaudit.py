@@ -96,10 +96,11 @@ def main():
         def feed():
             goto("/feed")
             page.get_by_text("Tailor all pending").wait_for(timeout=20000)
+            bar = page.locator(".chips").first
             for chip in ["Fresh", "Hidden gems", "Watch"]:
-                page.get_by_role("button", name=chip, exact=True).click()
+                bar.get_by_role("button", name=chip, exact=True).click()
                 page.wait_for_timeout(400)
-            page.get_by_role("button", name="For you", exact=True).click()
+            bar.get_by_role("button", name="For you", exact=True).click()
             page.locator(".oppcard").first.wait_for(timeout=20000)
             assert page.locator(".oppcard").count() > 0
 

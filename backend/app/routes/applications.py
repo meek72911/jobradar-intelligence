@@ -30,15 +30,19 @@ async def tailoring_run(match_id: str, uid: str = Depends(current_user_id)):
     if not m:
         raise HTTPException(404, "match not found")
     require_user(m["user_id"], uid)
-    resume = (
+    resumes = (
         sb.table("resumes")
         .select("*")
         .eq("user_id", m["user_id"])
         .order("version", desc=True)
         .limit(1)
         .execute()
-        .data[0]
+        .data
+        or []
     )
+    if not resumes:
+        raise HTTPException(404, "no resume on file — upload one first")
+    resume = resumes[0]
     out = await tailor(resume["source_text"], (m["postings"] or {}).get("jd_text", ""))
     check = check_tailored(out, resume["source_text"])
     if not check["ok"]:

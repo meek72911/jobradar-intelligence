@@ -11,3 +11,10 @@ test-results/
 
 .coverage
 *.tsbuildinfo
+
+# Ralph runtime state
+.ralph/logs/
+.ralph-state.json
+.ralph-lock
+.ralph-pause
+.ralph-done
