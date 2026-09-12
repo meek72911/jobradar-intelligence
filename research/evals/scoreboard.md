@@ -2,8 +2,8 @@
 
 | Metric | 2026-09-12 advance pass |
 |---|---|
-| pytest | 124 passed (116 + 8 browser E2E), 1 skipped (live-RLS needs keys) |
-| Coverage | 89% (gate 85 in CI) |
+| pytest | 167 passed (159 + 8 browser E2E), 1 skipped (live-RLS needs keys) |
+| Coverage | 91% (gate 85 in CI) |
 | Lint/format | ruff clean, format clean (py39-pinned) |
 | Submit success (real Chromium, 4 adapters) | 4/4 PASS vs local fixtures |
 | Silent failures | status blocks on all pollers; unsafe pages abort, never commit partial |
