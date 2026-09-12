@@ -1,27 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { supabase, currentUserId, hasSupabaseEnv, apiFetch } from "../../lib/supabaseClient";
+import { Icon, initials } from "../../components/home";
 
 const GROUP_MAIN = [
-  { href: "/home", label: "Home" },
-  { href: "/feed", label: "Discover" },
-  { href: "/swipe", label: "Swipe" },
-  { href: "/approvals", label: "Approvals", badgeKey: "approvals" },
-  { href: "/applications", label: "Applications" },
-  { href: "/inbox", label: "Inbox", badgeKey: "inbox" },
-  { href: "/tracker", label: "Tracker", badgeKey: "interviews" },
+  { href: "/home", label: "Home", icon: "home" },
+  { href: "/feed", label: "Discover", icon: "compass" },
+  { href: "/swipe", label: "Swipe", icon: "swipe" },
+  { href: "/approvals", label: "Approvals", icon: "check", badgeKey: "approvals", badgeCls: "green" },
+  { href: "/applications", label: "Applications", icon: "doc" },
+  { href: "/inbox", label: "Inbox", icon: "mail", badgeKey: "inbox", badgeCls: "blue" },
+  { href: "/tracker", label: "Tracker", icon: "target" },
 ];
 const GROUP_BUILD = [
-  { href: "/resume", label: "Resume" },
-  { href: "/companies", label: "Companies" },
-  { href: "/insights", label: "Insights" },
+  { href: "/resume", label: "Resume", icon: "resume" },
+  { href: "/companies", label: "Companies", icon: "grid" },
+  { href: "/insights", label: "Insights", icon: "insights" },
 ];
 const GROUP_SYSTEM = [
-  { href: "/automation", label: "Automation" },
-  { href: "/research", label: "Research" },
-  { href: "/notifications", label: "Notifications" },
-  { href: "/settings", label: "Settings" },
+  { href: "/automation", label: "Automation", icon: "shield" },
+  { href: "/research", label: "Research", icon: "flask" },
+  { href: "/notifications", label: "Notifications", icon: "bell", badgeKey: "alerts", badgeCls: "red" },
+  { href: "/settings", label: "Settings", icon: "gear" },
 ];
 
 function loadRecent(): string[] {
@@ -34,12 +35,14 @@ function loadRecent(): string[] {
 
 export default function DashLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [uid, setUid] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
-  const [badges, setBadges] = useState<{ approvals: number; inbox: number; interviews: number }>({
+  const [name, setName] = useState<string | null>(null);
+  const [badges, setBadges] = useState<{ approvals: number; inbox: number; alerts: number }>({
     approvals: 0,
     inbox: 0,
-    interviews: 0,
+    alerts: 0,
   });
   const [q, setQ] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -56,19 +59,27 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
       apiFetch(`/profile/${id}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((p) => {
-          if (!p) router.replace("/onboarding");
+          if (!p) {
+            router.replace("/onboarding");
+            return;
+          }
+          if (typeof p.name === "string" && p.name.trim()) setName(p.name.trim().split(" ")[0]);
         })
         .catch(() => {});
       Promise.all([
         apiFetch(`/feed/${id}`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
         apiFetch(`/inbox/${id}`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-        apiFetch(`/metrics/funnel/${id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      ]).then(([feed, inbox, funnel]) => {
+      ]).then(([feed, inbox]) => {
         const list = Array.isArray(feed) ? feed : [];
+        const mail = Array.isArray(inbox) ? inbox : [];
+        const alerts = mail.filter((m: any) => {
+          const s = String(m.parsed_status ?? "").toLowerCase();
+          return s.startsWith("interview") || s.startsWith("verif");
+        }).length;
         setBadges({
           approvals: list.filter((m: any) => m.status === "pending" || m.status === "saved").length,
-          inbox: Array.isArray(inbox) ? inbox.length : 0,
-          interviews: funnel?.interviews ?? 0,
+          inbox: mail.length,
+          alerts,
         });
       });
     });
@@ -104,15 +115,17 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
   if (!uid) return null;
 
   const badgeFor = (key?: string): number =>
-    key === "approvals" ? badges.approvals : key === "inbox" ? badges.inbox : key === "interviews" ? badges.interviews : 0;
+    key === "approvals" ? badges.approvals : key === "inbox" ? badges.inbox : key === "alerts" ? badges.alerts : 0;
 
   const renderNav = (items: typeof GROUP_MAIN) =>
     items.map((n) => {
       const b = badgeFor((n as any).badgeKey);
+      const active = pathname === n.href || (n.href === "/home" && pathname === "/");
       return (
-        <a key={n.href} className="navlink" href={n.href}>
-          {n.label}
-          {b > 0 && <span className="navbadge">{b > 99 ? "99+" : b}</span>}
+        <a key={n.href} className={`navlink${active ? " active" : ""}`} href={n.href} aria-current={active ? "page" : undefined}>
+          <Icon name={(n as any).icon ?? "doc"} />
+          <span>{n.label}</span>
+          {b > 0 && <span className={`navbadge ${(n as any).badgeCls ?? ""}`}>{b > 99 ? "99+" : b}</span>}
         </a>
       );
     });
@@ -121,10 +134,13 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <a href="/" style={{ color: "inherit", textDecoration: "none" }}>
-            JobFlow
-          </a>
-          <small>apply where you&apos;re competitive</small>
+          <span className="brand-mark" aria-hidden>✦</span>
+          <span>
+            <a href="/" style={{ color: "inherit", textDecoration: "none" }}>
+              JobFlow
+            </a>
+            <small>apply where you&apos;re competitive</small>
+          </span>
         </div>
         {renderNav(GROUP_MAIN)}
         <div className="navsep" />
@@ -133,7 +149,8 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
         {renderNav(GROUP_SYSTEM)}
         <div className="sysstatus" title="Background workers status">
           <span className="dot" />
-          adapters ok
+          Adapters OK
+          <span aria-hidden style={{ marginLeft: "auto" }}>›</span>
         </div>
         <button className="btn small" onClick={signOut} style={{ margin: 10 }}>
           Sign out{hasSupabaseEnv() ? "" : " (dev)"}
@@ -142,6 +159,7 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
       <div className="main">
         <header className="topbar">
           <div className="searchwrap">
+            <span className="search-ic" aria-hidden><Icon name="search" size={15} /></span>
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -158,9 +176,22 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
               ))}
             </datalist>
           </div>
-          <span className="userchip">{uid.slice(0, 8)}…</span>
+          <div className="top-actions">
+            <a href="/notifications" className="iconbtn" aria-label={`Notifications${badges.alerts ? `, ${badges.alerts} alerts` : ""}`}>
+              <Icon name="bell" />
+              {badges.alerts > 0 && <span className="iconbadge red">{badges.alerts > 9 ? "9+" : badges.alerts}</span>}
+            </a>
+            <a href="/inbox" className="iconbtn" aria-label="Inbox">
+              <Icon name="mail" />
+            </a>
+            <a href="/settings" className="avatar-chip" aria-label="Account settings">
+              <span className="avatar-circ" aria-hidden>{initials(name ?? "Meek").slice(0, 1)}</span>
+              <span>{name ?? "Meek"}</span>
+              <span aria-hidden className="muted">▾</span>
+            </a>
+          </div>
         </header>
-        <main className="content">{children}</main>
+        <main className="content content-wide">{children}</main>
       </div>
     </div>
   );

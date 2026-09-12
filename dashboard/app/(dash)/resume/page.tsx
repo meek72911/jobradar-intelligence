@@ -5,6 +5,7 @@ import { apiFetch, currentUserId } from "../../../lib/supabaseClient";
 export default function Resume() {
   const [versions, setVersions] = useState<any[]>([]);
   const [text, setText] = useState("");
+  const [variant, setVariant] = useState("base");
   const [health, setHealth] = useState<any>(null);
   const [msg, setMsg] = useState("");
 
@@ -21,12 +22,12 @@ export default function Resume() {
     if (!uid) return;
     setMsg("Analyzing…");
     const r = await apiFetch(`/resumes/${uid}/upload`, {
-      method: "POST", body: JSON.stringify({ source_text: text, variant_key: "base" }),
+      method: "POST", body: JSON.stringify({ source_text: text, variant_key: variant }),
     }).catch(() => null);
     if (!r || !r.ok) { setMsg("Upload failed."); return; }
     const j = await r.json();
     setHealth(j.health);
-    setMsg(`Saved as v${j.version}.`);
+    setMsg(`Saved ${variant} as v${j.version}.`);
     setText("");
     load(uid);
   };
@@ -67,6 +68,13 @@ export default function Resume() {
       </div>
       <div className="card">
         <strong>Paste resume text</strong>
+        <div className="field"><label>Variant</label>
+          <select value={variant} onChange={(e) => setVariant(e.target.value)}>
+            <option value="base">Base</option>
+            <option value="ai_automation">AI / automation</option>
+            <option value="finance_adjacent">Finance-adjacent</option>
+          </select>
+        </div>
         <div className="field"><textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste base resume…" /></div>
         <button className="btn primary" onClick={upload}>Analyze & save version</button>
         {msg && <p className="small muted">{msg}</p>}

@@ -3,10 +3,19 @@ import { useEffect, useState } from "react";
 import { apiFetch, currentUserId } from "../../../lib/supabaseClient";
 
 const ANSWER_KEYS = ["work_auth", "sponsorship", "relocation", "salary", "availability", "why_company", "why_role", "goals"];
+const PREFS: [string, string][] = [
+  ["remote_mode", "Remote / Hybrid / Onsite"],
+  ["salary_min", "Salary min"],
+  ["salary_max", "Salary max"],
+  ["employment_type", "Employment type"],
+  ["industries", "Industries (comma separated)"],
+  ["company_size", "Company size"],
+];
 
 export default function Settings() {
   const [answers, setAnswers] = useState<any>({});
   const [drafts, setDrafts] = useState<any>({});
+  const [prefs, setPrefs] = useState<any>({});
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -16,6 +25,9 @@ export default function Settings() {
         const m: any = {};
         rows.forEach((r) => { m[r.question_key] = r.answer; });
         setAnswers(m);
+      }).catch(() => {});
+      apiFetch(`/profile/${uid}`).then((r) => (r.ok ? r.json() : null)).then((p) => {
+        if (p) setPrefs(p);
       }).catch(() => {});
     });
   }, []);
@@ -53,6 +65,48 @@ export default function Settings() {
                 placeholder="Not set"
               />
               <button className="btn" onClick={() => save(k)}>Save</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <strong>Application preferences</strong>
+        <p className="muted small">Used by matching and pre-filled into applications.</p>
+        {PREFS.map(([k, label]) => (
+          <div key={k} className="field">
+            <label>{label}</label>
+            <div className="row">
+              <input
+                style={{ flex: 1 }}
+                value={prefs[k] ?? ""}
+                onChange={(e) => setPrefs({ ...prefs, [k]: e.target.value })}
+              />
+              <button className="btn" onClick={async () => {
+                const uid = await currentUserId();
+                if (uid) apiFetch(`/profile/${uid}`, { method: "POST", body: JSON.stringify({ [k]: prefs[k] ?? "" }) });
+                setMsg(`Saved: ${label}`);
+              }}>Save</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <strong>Application preferences</strong>
+        <p className="muted small">Used by matching and pre-filled into applications.</p>
+        {PREFS.map(([k, label]) => (
+          <div key={k} className="field">
+            <label>{label}</label>
+            <div className="row">
+              <input
+                style={{ flex: 1 }}
+                value={prefs[k] ?? ""}
+                onChange={(e) => setPrefs({ ...prefs, [k]: e.target.value })}
+              />
+              <button className="btn" onClick={async () => {
+                const uid = await currentUserId();
+                if (uid) apiFetch(`/profile/${uid}`, { method: "POST", body: JSON.stringify({ [k]: prefs[k] ?? "" }) });
+                setMsg(`Saved: ${label}`);
+              }}>Save</button>
             </div>
           </div>
         ))}

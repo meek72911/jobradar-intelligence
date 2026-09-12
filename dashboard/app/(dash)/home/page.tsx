@@ -2,7 +2,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch, currentUserId } from "../../../lib/supabaseClient";
 import { EmptyState } from "../../../components/ui";
-import { FunnelStrip, TopOppCard, ago } from "../../../components/home";
+import {
+  ApprovalPreview,
+  Icon,
+  ScoreRing,
+  SwipePreview,
+  TopOppCard,
+  ago,
+  compOf,
+  initials,
+} from "../../../components/home";
 
 type State = "loading" | "error" | "ready";
 
@@ -19,6 +28,26 @@ function isFreshToday(iso?: string | null): boolean {
   if (!iso) return false;
   return Date.now() - new Date(iso).getTime() < 24 * 3600 * 1000;
 }
+
+function isFreshWeek(iso?: string | null): boolean {
+  if (!iso) return false;
+  return Date.now() - new Date(iso).getTime() < 7 * 24 * 3600 * 1000;
+}
+
+const PROFILE_FIELDS = [
+  "target_roles",
+  "locations",
+  "seniority",
+  "name",
+  "headline",
+  "years_experience",
+  "role_family",
+  "remote_mode",
+  "employment_type",
+  "industries",
+  "company_size",
+  "selectivity",
+];
 
 export default function Home() {
   const [data, setData] = useState<HomeData | null>(null);
@@ -60,10 +89,6 @@ export default function Home() {
     load();
   }, [load]);
 
-  const hour = new Date().getHours();
-  const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const name = data?.profile?.name ? `, ${String(data.profile.name).split(" ")[0]}` : "";
-
   const feed = useMemo(() => data?.feed ?? [], [data]);
   const funnel = data?.funnel;
   const brief = data?.brief;
@@ -72,13 +97,8 @@ export default function Home() {
     () => feed.filter((m) => m.status === "pending" || m.status === "saved"),
     [feed]
   );
-  const top = useMemo(
-    () =>
-      [...actionable]
-        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-        .slice(0, 3),
-    [actionable]
-  );
+  const ranked = useMemo(() => [...actionable].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)), [actionable]);
+  const top = ranked.slice(0, 3);
   const strong = useMemo(() => feed.filter((m) => typeof m.score === "number" && m.score >= 0.9), [feed]);
   const freshToday = useMemo(
     () => feed.filter((m) => isFreshToday(m.postings?.posted_at ?? m.postings?.first_seen_at)),
@@ -86,47 +106,67 @@ export default function Home() {
   );
   const interviews: number = funnel?.interviews ?? 0;
 
+  /* health — every number derived from real data, never hardcoded */
+  const health = useMemo(() => {
+    const prof = data?.profile ?? {};
+    const filled = PROFILE_FIELDS.filter((f) => {
+      const v = prof[f];
+      return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "";
+    }).length;
+    const resumeQuality = Math.round((100 * filled) / PROFILE_FIELDS.length);
+    const scored = feed.filter((m) => typeof m.score === "number").slice(0, 10);
+    const matchQuality = scored.length ? Math.round((100 * scored.reduce((s, m) => s + m.score, 0)) / scored.length) : 0;
+    const approved: number = funnel?.approved ?? 0;
+    const submitted: number = funnel?.submitted ?? 0;
+    const applicationRate = approved > 0 ? Math.min(100, Math.round((100 * submitted) / approved)) : submitted > 0 ? 100 : 0;
+    const responseRate = Math.min(100, Math.round(funnel?.invites_per_100 ?? 0));
+    const overall = Math.round((resumeQuality + matchQuality + applicationRate + responseRate) / 4);
+    return { overall, resumeQuality, matchQuality, applicationRate, responseRate };
+  }, [data?.profile, feed, funnel]);
+
   const activity = useMemo(() => {
-    const rows: { icon: string; title: string; sub: string; when: string; ts: number }[] = [];
+    const rows: { icon: string; kind: string; title: string; sub: string; when: string; ts: number }[] = [];
     for (const m of feed) {
       const p = m.postings ?? {};
       const c = p.companies ?? {};
       const ts = m.updated_at ? new Date(m.updated_at).getTime() : 0;
       if (m.status === "applied")
-        rows.push({ icon: "✓", title: "Application submitted", sub: `${p.title ?? "Role"} · ${c.name ?? "?"}`, when: ago(m.updated_at), ts });
+        rows.push({ icon: "check", kind: "ok", title: "Application submitted", sub: `${p.title ?? "Role"} · ${c.name ?? "?"}`, when: ago(m.updated_at), ts });
       else if (m.tailored_diff_json)
-        rows.push({ icon: "✦", title: "Resume tailored", sub: `${p.title ?? "Role"} · ${c.name ?? "?"}`, when: ago(m.updated_at), ts });
+        rows.push({ icon: "spark", kind: "info", title: "Resume tailored", sub: `${p.title ?? "Role"} · ${c.name ?? "?"}`, when: ago(m.updated_at), ts });
     }
     for (const msg of data?.inbox?.slice(0, 6) ?? []) {
       const s = String(msg.parsed_status ?? "Update");
-      const icon = s.toLowerCase().startsWith("interview") ? "📅" : s.toLowerCase().startsWith("reject") ? "✕" : "💬";
+      const low = s.toLowerCase();
       rows.push({
-        icon,
+        icon: low.startsWith("interview") ? "cal" : low.startsWith("verif") ? "bell" : low.startsWith("reject") ? "doc" : "mail",
+        kind: low.startsWith("interview") ? "ok" : "info",
         title: s,
         sub: String(msg.raw_snippet ?? msg.source_email ?? "").slice(0, 80),
         when: ago(msg.created_at),
         ts: msg.created_at ? new Date(msg.created_at).getTime() : 0,
       });
     }
-    return rows.sort((a, b) => b.ts - a.ts).slice(0, 5);
+    return rows.sort((a, b) => b.ts - a.ts).slice(0, 4);
   }, [feed, data?.inbox]);
 
   const companies = useMemo(() => {
-    const counts = new Map<string, { name: string; n: number }>();
+    const counts = new Map<string, { name: string; n: number; fresh: number }>();
     for (const m of feed) {
       const c = m.postings?.companies;
       if (!c?.name) continue;
-      const e = counts.get(c.name) ?? { name: c.name, n: 0 };
+      const e = counts.get(c.name) ?? { name: c.name, n: 0, fresh: 0 };
       e.n += 1;
+      if (isFreshWeek(m.postings?.posted_at ?? m.postings?.first_seen_at)) e.fresh += 1;
       counts.set(c.name, e);
     }
-    return [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 4);
+    return [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 3);
   }, [feed]);
 
   if (state === "loading") {
     return (
-      <div aria-busy="true" aria-label="Loading home dashboard">
-        <div className="skel" style={{ height: 28, maxWidth: 320, marginBottom: 8 }} />
+      <div className="home-wide" aria-busy="true" aria-label="Loading home dashboard">
+        <div className="skel" style={{ height: 30, maxWidth: 340, marginBottom: 8 }} />
         <div className="skel" style={{ height: 14, maxWidth: 420, marginBottom: 16 }} />
         <p className="small muted">Finding fresh opportunities…</p>
         <ul className="small muted" style={{ paddingLeft: 18 }}>
@@ -134,12 +174,15 @@ export default function Home() {
           <li>● Matching your profile</li>
           <li>○ Ranking opportunities</li>
         </ul>
-        <div className="kpis">
+        <div className="stat-grid">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="skel" style={{ height: 84 }} />
+            <div key={i} className="skel" style={{ height: 96 }} />
           ))}
         </div>
-        <div className="skel" style={{ height: 160 }} />
+        <div className="home-layout" style={{ marginTop: 12 }}>
+          <div className="skel" style={{ height: 280 }} />
+          <div className="skel" style={{ height: 280 }} />
+        </div>
       </div>
     );
   }
@@ -155,219 +198,197 @@ export default function Home() {
     );
   }
 
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const firstName = data?.profile?.name ? String(data.profile.name).split(" ")[0] : "Meek";
   const discovered: number = brief?.checked ?? funnel?.matches ?? feed.length;
+
   const funnelSteps = [
-    { label: "Discovered", value: discovered },
-    { label: "Matched", value: funnel?.matches ?? feed.length },
-    { label: "Strong", value: brief?.strong ?? strong.length },
-    { label: "Approved", value: funnel?.approved ?? 0 },
-    { label: "Submitted", value: funnel?.submitted ?? 0 },
-    { label: "Interviews", value: interviews },
+    { icon: "search", label: "Discovered", value: discovered },
+    { icon: "star", label: "Matched", value: funnel?.matches ?? feed.length },
+    { icon: "target", label: "Strong", value: brief?.strong ?? strong.length },
+    { icon: "check", label: "Approved", value: funnel?.approved ?? 0 },
+    { icon: "send", label: "Submitted", value: funnel?.submitted ?? 0 },
+    { icon: "cal", label: "Interviews", value: interviews },
   ];
 
-  const nextSwipe = actionable
-    .filter((m) => !top.includes(m))
-    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0] ?? actionable[0];
-  const nextApproval = actionable[0];
   const resumeLatest = (data?.resumes ?? [])[0];
+  const focusRoles: string[] = Array.isArray(data?.profile?.target_roles)
+    ? data.profile.target_roles.slice(0, 4)
+    : [];
 
   return (
-    <div>
-      <h1 style={{ marginTop: 0, marginBottom: 4 }}>
-        {greet}
-        {name} <span aria-hidden>👋</span>
-      </h1>
-      <p className="muted" style={{ marginTop: 0 }}>
-        Your job search is running.{" "}
-        <strong style={{ color: "var(--text)" }}>
-          {freshToday.length} new · {actionable.length} awaiting review
-          {interviews > 0 ? ` · ${interviews} interview update${interviews === 1 ? "" : "s"}` : ""}
-        </strong>
-      </p>
+    <div className="home-wide">
+      <div className="home-layout">
+        {/* ============ main column ============ */}
+        <div className="home-main">
+          <h1 className="home-greet">
+            {greet}, {firstName} <span aria-hidden>👋</span>
+          </h1>
+          <p className="muted home-sub">Here are the best opportunities for your profile.</p>
 
-      {/* Today's snapshot */}
-      <section aria-label="Today's snapshot">
-        <div className="kpis">
-          <div className="kpi">
-            <div className="label">New matches</div>
-            <div className="value">{freshToday.length || actionable.length}</div>
-            <div className="delta">{freshToday.length ? "+ today" : "awaiting review"}</div>
-          </div>
-          <div className="kpi">
-            <div className="label">Strong matches</div>
-            <div className="value">{brief?.strong ?? strong.length}</div>
-            <div className="delta">90%+ fit</div>
-          </div>
-          <div className="kpi">
-            <div className="label">Approvals</div>
-            <div className="value">{actionable.length}</div>
-            <div className="delta">{actionable.length ? "ready to review" : "all clear"}</div>
-          </div>
-          <div className="kpi">
-            <div className="label">Interviews</div>
-            <div className="value">{interviews}</div>
-            <div className="delta">this week</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Top opportunities */}
-      <section aria-label="Top opportunities">
-        <div className="sec-head">
-          <h2>Top opportunities for you</h2>
-          <a href="/feed" className="small">
-            View all →
-          </a>
-        </div>
-        <p className="small muted" style={{ marginTop: -6 }}>
-          Based on fit, freshness and competition.
-        </p>
-        {top.length === 0 ? (
-          <EmptyState
-            title={feed.length === 0 ? "No matches yet" : "You're all caught up"}
-            hint={
-              feed.length === 0
-                ? "We're scanning your preferred companies and job sources."
-                : "No strong matches right now. We'll keep watching for new opportunities."
-            }
-          />
-        ) : (
-          top.map((m) => <TopOppCard key={m.id} match={m} />)
-        )}
-      </section>
-
-      {/* Swipe + approvals previews */}
-      <section aria-label="Act on opportunities">
-        <div className="cols">
-          <div className="card">
-            <p className="kicker">Ready to swipe?</p>
-            {nextSwipe ? (
-              <>
-                <strong>{nextSwipe.postings?.title ?? "Untitled role"}</strong>
-                <p className="small muted" style={{ margin: "4px 0 12px" }}>
-                  {typeof nextSwipe.score === "number" ? `${Math.round(nextSwipe.score * 100)}% match · ` : ""}
-                  {actionable.length} strong job{actionable.length === 1 ? "" : "s"} waiting
-                </p>
-                <a className="btn primary" href="/swipe" style={{ textDecoration: "none" }}>
-                  Start swiping →
-                </a>
-              </>
-            ) : (
-              <>
-                <strong>Deck clear</strong>
-                <p className="small muted">No undecided matches. New roles land here automatically.</p>
-              </>
-            )}
-          </div>
-          <div className="card">
-            <p className="kicker">Needs your approval</p>
-            {nextApproval ? (
-              <>
-                <strong>{nextApproval.postings?.title ?? "Untitled role"}</strong>
-                <p className="small muted" style={{ margin: "4px 0" }}>
-                  {nextApproval.postings?.companies?.name ?? "Unknown company"}
-                  {typeof nextApproval.score === "number" ? ` · ${Math.round(nextApproval.score * 100)}% match` : ""}
-                </p>
-                <p className="small muted" style={{ margin: "0 0 12px" }}>
-                  {actionable.length} application{actionable.length === 1 ? " is" : "s are"} ready. Nothing submits
-                  until you approve.
-                </p>
-                <a className="btn" href="/approvals" style={{ textDecoration: "none" }}>
-                  Review →
-                </a>
-              </>
-            ) : (
-              <>
-                <strong>Nothing waiting</strong>
-                <p className="small muted">Tailored applications will appear here for approval.</p>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Activity + funnel */}
-      <section aria-label="Recent activity">
-        <div className="sec-head">
-          <h2>Recent activity</h2>
-          <a href="/tracker" className="small">
-            Tracker →
-          </a>
-        </div>
-        {activity.length === 0 ? (
-          <EmptyState title="No activity yet" hint="Submissions, tailored resumes and recruiter replies will show up here." />
-        ) : (
-          <div className="card" style={{ padding: "6px 16px" }}>
-            {activity.map((a, i) => (
-              <div
-                key={`${a.title}-${i}`}
-                className="small"
-                style={{ padding: "10px 0", borderTop: i === 0 ? "none" : "1px solid var(--border)" }}
-              >
-                <span aria-hidden>{a.icon} </span>
-                <strong>{a.title}</strong> <span className="muted">· {a.when}</span>
-                <br />
-                <span className="muted">{a.sub}</span>
+          <section aria-label="Today's snapshot">
+            <div className="stat-grid">
+              <div className="stat-card">
+                <span className="stat-ic blue" aria-hidden><Icon name="brief" /></span>
+                <div><div className="stat-val">{freshToday.length || actionable.length}</div>
+                <div className="stat-label">New Matches</div>
+                <div className="stat-sub ok">{freshToday.length ? `+${freshToday.length} today` : "awaiting review"}</div></div>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+              <div className="stat-card">
+                <span className="stat-ic green" aria-hidden><Icon name="star" /></span>
+                <div><div className="stat-val">{brief?.strong ?? strong.length}</div>
+                <div className="stat-label">Strong Matches</div>
+                <div className="stat-sub ok">90%+ fit</div></div>
+              </div>
+              <div className="stat-card">
+                <span className="stat-ic amber" aria-hidden><Icon name="clock" /></span>
+                <div><div className="stat-val">{actionable.length}</div>
+                <div className="stat-label">Need Your Review</div>
+                <div className="stat-sub warn">{actionable.length ? `${actionable.length} new` : "all clear"}</div></div>
+              </div>
+              <div className="stat-card">
+                <span className="stat-ic violet" aria-hidden><Icon name="cal" /></span>
+                <div><div className="stat-val">{interviews}</div>
+                <div className="stat-label">Interview Invites</div>
+                <div className="stat-sub dim">This week</div></div>
+              </div>
+            </div>
+          </section>
 
-      <section aria-label="Your funnel">
-        <div className="sec-head">
-          <h2>Your funnel</h2>
-          <a href="/tracker" className="small">
-            Details →
-          </a>
+          <section aria-label="Top opportunities">
+            <div className="panel">
+              <div className="panel-head">
+                <div>
+                  <strong>✦ Top Opportunities For You</strong>
+                  <p className="small muted" style={{ margin: "2px 0 0" }}>Based on your profile, skills and recent activity.</p>
+                </div>
+                <a href="/feed" className="small link-arrow">View all →</a>
+              </div>
+              {top.length === 0 ? (
+                <EmptyState
+                  title={feed.length === 0 ? "No matches yet" : "You're all caught up"}
+                  hint={feed.length === 0
+                    ? "We're scanning your preferred companies and job sources."
+                    : "No strong matches right now. We'll keep watching for new opportunities."}
+                />
+              ) : (
+                top.map((m) => <TopOppCard key={m.id} match={m} />)
+              )}
+            </div>
+          </section>
+
+          <section aria-label="Your funnel">
+            <div className="panel">
+              <div className="panel-head">
+                <strong>↗ Your Job Search Funnel</strong>
+                <a href="/tracker" className="small link-arrow">View tracker →</a>
+              </div>
+              <div className="fsteps">
+                {funnelSteps.map((s, i) => (
+                  <div key={s.label} className="fstep">
+                    <span className="fstep-ic" aria-hidden><Icon name={s.icon} size={15} /></span>
+                    <span className="fstep-tx"><span className="small muted">{s.label}</span><strong>{s.value}</strong></span>
+                    {i < funnelSteps.length - 1 && <span className="fstep-arrow" aria-hidden>›</span>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section aria-label="Resume and companies">
+            <div className="duo">
+              <div className="panel">
+                <strong className="small">▤ Your Resume</strong>
+                <p className="small muted" style={{ margin: "2px 0 10px" }}>
+                  {resumeLatest ? `${firstName} — ${resumeLatest.variant_key ?? "base"} resume` : "No resume yet"}
+                </p>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <span className="small" style={{ color: "var(--accent)" }}>Resume Health</span>
+                  <strong className="mono">{health.resumeQuality}</strong>
+                </div>
+                <div className="bar"><div className="bar-fill" style={{ width: `${health.resumeQuality}%` }} /></div>
+                <p className="small muted">
+                  Last optimized: {resumeLatest?.created_at ? ago(resumeLatest.created_at) : "—"}
+                </p>
+                {focusRoles.length > 0 && (
+                  <>
+                    <p className="small muted" style={{ margin: "8px 0 4px" }}>Focus roles:</p>
+                    <div className="chips">
+                      {focusRoles.map((r) => <span key={r} className="chip">{r}</span>)}
+                    </div>
+                  </>
+                )}
+                <a className="btn-jf-ghost block" href="/resume" style={{ marginTop: 10 }}>Manage Resume</a>
+              </div>
+              <div className="panel">
+                <div className="panel-head">
+                  <strong className="small">▦ Target Companies</strong>
+                  <a href="/companies" className="small link-arrow">View all →</a>
+                </div>
+                {companies.length === 0 ? (
+                  <p className="small muted">Follow companies to get new-role alerts.</p>
+                ) : (
+                  <ul className="co-list">
+                    {companies.map((c) => (
+                      <li key={c.name}>
+                        <span className="logo-avatar sm" aria-hidden>{initials(c.name)}</span>
+                        <span className="small"><strong>{c.name}</strong><br />
+                          <span className="muted">{c.fresh > 0 ? `${c.fresh} new job${c.fresh === 1 ? "" : "s"}` : `${c.n} match${c.n === 1 ? "" : "es"}`}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
-        <FunnelStrip steps={funnelSteps} />
-        {funnel && (
-          <p className="small muted">
-            Invites / 100: <strong style={{ color: "var(--text)" }}>{funnel.invites_per_100 ?? 0}</strong>
-            {" · "}Response-driven, computed from real outcomes only.
-          </p>
-        )}
-      </section>
 
-      {/* Resume + companies */}
-      <section aria-label="Resume and companies">
-        <div className="cols">
-          <div className="card">
-            <p className="kicker">Your resume</p>
-            {resumeLatest ? (
-              <>
-                <strong>
-                  {(resumeLatest.variant_key ?? "base")} · v{resumeLatest.version ?? "?"}
-                </strong>
-                <p className="small muted">Powers the entire matching engine.</p>
-              </>
-            ) : (
-              <p className="small muted">No resume yet — matching starts once you upload one.</p>
-            )}
-            <a className="btn" href="/resume" style={{ textDecoration: "none" }}>
-              Manage resume
-            </a>
+        {/* ============ right rail ============ */}
+        <aside className="home-rail" aria-label="Insights and actions">
+          <div className="rail-card">
+            <div className="rail-head"><strong>Job Search Health</strong><a href="/insights" className="link-arrow" aria-label="Open insights">›</a></div>
+            <div className="health-wrap">
+              <ScoreRing value={health.overall} size={92} />
+              <ul className="health-rows">
+                <li title="Share of profile fields completed"><span>✦ Resume quality</span><strong className="mono">{health.resumeQuality}</strong></li>
+                <li title="Average score of your top matches"><span>✦ Match quality</span><strong className="mono">{health.matchQuality}</strong></li>
+                <li title="Submitted ÷ approved applications"><span>✦ Application rate</span><strong className="mono">{health.applicationRate}</strong></li>
+                <li title="Interview invites per 100 applications"><span>✦ Response rate</span><strong className="mono">{health.responseRate}</strong></li>
+              </ul>
+            </div>
           </div>
-          <div className="card">
-            <p className="kicker">Target companies</p>
-            {companies.length === 0 ? (
-              <p className="small muted">Follow companies to get new-role alerts.</p>
+
+          <SwipePreview items={ranked} />
+          <ApprovalPreview match={ranked[0] ?? null} waiting={actionable.length} />
+
+          <div className="rail-card">
+            <div className="rail-head"><strong>🛰 Recent Activity</strong><a href="/tracker" className="small link-arrow">View all →</a></div>
+            {activity.length === 0 ? (
+              <p className="small muted">Submissions, tailored resumes and recruiter replies will show up here.</p>
             ) : (
-              <ul className="small" style={{ margin: "0 0 12px", paddingLeft: 18 }}>
-                {companies.map((c) => (
-                  <li key={c.name}>
-                    {c.name} <span className="muted">· {c.n} match{c.n === 1 ? "" : "es"}</span>
+              <ul className="activity">
+                {activity.map((a, i) => (
+                  <li key={`${a.title}-${i}`}>
+                    <span className={`act-ic ${a.kind}`} aria-hidden><Icon name={a.icon} size={14} /></span>
+                    <span className="small"><strong>{a.title}</strong><br /><span className="muted">{a.sub}</span></span>
+                    <span className="small muted act-when">{a.when}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <a className="btn" href="/companies" style={{ textDecoration: "none" }}>
-              View companies →
-            </a>
           </div>
-        </div>
-      </section>
+
+          {compOf(ranked[0]) == null && actionable.length === 0 && (
+            <div className="rail-card">
+              <strong className="small">No matches yet</strong>
+              <p className="small muted">We&apos;re scanning your preferred companies and job sources.</p>
+              <button className="btn-jf-ghost block" onClick={() => window.location.reload()}>Refresh Discovery</button>
+            </div>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }
