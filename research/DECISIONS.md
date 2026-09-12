@@ -102,3 +102,16 @@
   instructions, twin backfill heuristic. Integration deferred to prep-graph slice.
 - Migration 009 applied LIVE: 7 tables verified, invites locked, unique guard on.
 - 268 pytest green, 87% coverage (above gate), ruff/tsc/build clean. 45 routes.
+
+## 2026-09-12 — Job Acquisition Engine build (Chairman)
+- 3 agents, strict file ownership, zero merge conflicts. Full suite green on merge.
+- Engine: providers (6) + router (cost-aware) + budgets/concurrency + discovery
+  (robots/sitemap/RSS/ATS-signatures) + canonical URLs + adaptive selectors +
+  repair proposals (never writes config) + normalize/provenance + verify taxonomy +
+  dedupe/merge + change events + freshness tiers + pipeline orchestration +
+  SourceProfiles with learning.
+- Caught in integration: provider/normalizer contract mismatch (fixed at boundary),
+  canonical param-case folding (preserved — safer dedup), py39 union crash.
+- Fuzz-style gap tests added; golden acquisition fixtures enforce no-regression.
+- Migration 010 live (source_adapters + 6 posting columns + policy).
+- 367 pytest, 85% at gate. No new frameworks, no new services.

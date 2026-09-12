@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://acme.com/</loc></url>
+  <url><loc>https://acme.com/careers</loc></url>
+  <url><loc>https://acme.com/careers/engineering</loc></url>
+  <url><loc>https://acme.com/jobs/101-senior-backend-engineer</loc></url>
+  <url><loc>https://acme.com/jobs/202-product-designer</loc></url>
+  <url><loc>https://acme.com/blog/launch</loc></url>
+  <url><loc>https://acme.com/position/303-data-scientist</loc></url>
+</urlset>

@@ -148,6 +148,325 @@ create index if not exists profiles_embedding_idx on profiles using ivfflat (emb
 alter table matches drop constraint if exists matches_status_check;
 alter table matches add constraint matches_status_check
   check (status in ('pending','saved','approved','rejected','applied'));
+-- 005_discovery_intel.sql — master-plan database evolution (§48).
+-- Shared/global first (no user_id), per-user last (user_id + RLS).
+
+-- Source registry: WHERE/HOW/WHEN to look (§6).
+create table if not exists source_registry (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid references companies(id) on delete cascade,
+  source_url text not null unique,
+  source_type text not null default 'ats',
+  ats_type text not null default 'unknown',
+  board_id text,
+  crawl_interval_s int not null default 900,
+  last_checked timestamptz,
+  last_success timestamptz,
+  last_failure timestamptz,
+  consecutive_failures int not null default 0,
+  source_health text not null default 'HEALTHY' check (source_health in ('HEALTHY','DEGRADED','PAUSED')),
+  source_confidence float not null default 0.5,
+  cache_ttl_s int not null default 3600,
+  robots_status text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create table if not exists company_sources (
+  company_id uuid references companies(id) on delete cascade,
+  source_url text not null,
+  source_type text not null default 'careers',
+  primary key (company_id, source_url)
+);
+
+-- Canonical jobs: one posting, many sources (§12).
+create table if not exists posting_sources (
+  posting_id uuid references postings(id) on delete cascade,
+  source_url text not null,
+  is_primary boolean not null default false,
+  dup_confidence float not null default 1.0,
+  primary key (posting_id, source_url)
+);
+
+create table if not exists recruiting_entities (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  entity_type text not null default 'employer' check (entity_type in ('employer','agency','unknown'))
+);
+
+-- Discovery runs + events: explainable pipeline (§49).
+create table if not exists discovery_runs (
+  id uuid primary key default gen_random_uuid(),
+  started_at timestamptz default now(),
+  finished_at timestamptz,
+  stats_json jsonb not null default '{}'
+);
+
+create table if not exists discovery_events (
+  id uuid primary key default gen_random_uuid(),
+  run_id uuid references discovery_runs(id) on delete cascade,
+  event_type text not null,
+  ref_id text,
+  detail_json jsonb not null default '{}',
+  created_at timestamptz default now()
+);
+
+-- Job versioning: content hashes catch salary/location/requirement edits (§15).
+create table if not exists posting_versions (
+  id uuid primary key default gen_random_uuid(),
+  posting_id uuid references postings(id) on delete cascade,
+  content_hash text not null,
+  jd_text text,
+  seen_at timestamptz default now()
+);
+create index if not exists posting_versions_posting_idx on posting_versions(posting_id);
+
+-- Source health rollups (§50).
+create table if not exists source_health (
+  source_url text primary key,
+  checked_at timestamptz default now(),
+  ok_2xx int not null default 0,
+  rate_429 int not null default 0,
+  err_5xx int not null default 0,
+  timeouts int not null default 0,
+  parser_failures int not null default 0,
+  avg_latency_ms int not null default 0,
+  status text not null default 'HEALTHY' check (status in ('HEALTHY','DEGRADED','PAUSED'))
+);
+
+-- Per-domain crawl policies: robots + politeness (§8-9).
+create table if not exists source_policies (
+  domain text primary key,
+  robots_txt text,
+  crawl_delay_s float not null default 2.0,
+  max_concurrency int not null default 1,
+  notes text,
+  updated_at timestamptz default now()
+);
+
+-- Hiring momentum per company (§20).
+create table if not exists hiring_signals (
+  company_id uuid primary key references companies(id) on delete cascade,
+  active_jobs int not null default 0,
+  added_24h int not null default 0,
+  added_7d int not null default 0,
+  eng_openings int not null default 0,
+  computed_at timestamptz default now()
+);
+
+-- PER-USER tables below (user_id + RLS).
+
+create table if not exists company_watchlists (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  company_id uuid not null references companies(id) on delete cascade,
+  created_at timestamptz default now(),
+  primary key (user_id, company_id)
+);
+
+create table if not exists council_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  posting_id uuid references postings(id) on delete cascade,
+  complexity int not null default 5,
+  mode text not null default 'fast' check (mode in ('rules','fast','full')),
+  created_at timestamptz default now()
+);
+
+create table if not exists council_votes (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references council_sessions(id) on delete cascade,
+  advisor text not null,
+  decision text not null check (decision in ('APPLY','REVIEW','WATCH','SKIP')),
+  confidence float not null default 0.5,
+  reasoning text not null default ''
+);
+
+create table if not exists council_reviews (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references council_sessions(id) on delete cascade,
+  reviewer text not null,
+  target_advisor text not null,
+  scores_json jsonb not null default '{}'
+);
+
+create table if not exists council_verdicts (
+  session_id uuid primary key references council_sessions(id) on delete cascade,
+  agreement text not null default '',
+  clashes text not null default '',
+  blind_spots text not null default '',
+  recommendation text not null check (recommendation in ('APPLY','REVIEW','WATCH','SKIP')),
+  confidence float not null default 0.5,
+  first_step text not null default '',
+  dissent_json jsonb not null default '[]'
+);
+
+create table if not exists evidence_records (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  claim text not null,
+  evidence_json jsonb not null default '{}',
+  confidence float not null default 0.5,
+  created_at timestamptz default now()
+);
+-- 006_match_decisions.sql — APPLY/REVIEW/WATCH/SKIP triage (§22).
+-- matches.status gains 'watch' + 'skipped'; approved/applied still flow via gate/submit.
+alter table matches drop constraint if exists matches_status_check;
+alter table matches add constraint matches_status_check
+  check (status in ('pending','saved','watch','skipped','approved','rejected','applied'));
+-- 007_answers_settings.sql — answer library (§26) + automation control center (§60).
+-- Approval-required stays ALWAYS ON: no column can disable it by design.
+create table if not exists answer_library (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  question_key text not null,
+  answer text not null,
+  approved boolean not null default false,
+  updated_at timestamptz default now(),
+  primary key (user_id, question_key)
+);
+
+create table if not exists user_settings (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  discovery_on boolean not null default true,
+  auto_tailor_on boolean not null default true,
+  email_monitoring_on boolean not null default false,
+  notifications_on boolean not null default true,
+  draft_suggestions_on boolean not null default true,
+  updated_at timestamptz default now()
+);
+-- 008_scale_discovery.sql — ATS registry, posting freshness/versioning columns (§15, §19-20).
+create table if not exists ats_registry (
+  ats_type text primary key,
+  detection_patterns text[] not null default '{}',
+  endpoint_pattern text,
+  adapter text not null,
+  status text not null default 'ACTIVE' check (status in ('ACTIVE','DEGRADED','PAUSED')),
+  last_successful_test timestamptz
+);
+
+insert into ats_registry (ats_type, detection_patterns, endpoint_pattern, adapter, status) values
+  ('greenhouse', array['boards.greenhouse.io','job-boards.greenhouse.io'],
+   'GET boards-api.greenhouse.io/v1/boards/{token}/jobs', 'greenhouse', 'ACTIVE'),
+  ('lever', array['jobs.lever.co'],
+   'GET api.lever.co/v0/postings/{token}?mode=json', 'lever', 'ACTIVE'),
+  ('ashby', array['jobs.ashbyhq.com'],
+   'GET api.ashbyhq.com/posting-api/job-board/{slug}', 'ashby', 'ACTIVE'),
+  ('workday', array['myworkdayjobs.com'],
+   'POST {host}/wday/cxs/{tenant}/{site}/jobs', 'workday', 'ACTIVE')
+on conflict (ats_type) do nothing;
+
+alter table postings add column if not exists last_seen_at timestamptz;
+alter table postings add column if not exists last_verified_at timestamptz;
+alter table postings add column if not exists last_changed_at timestamptz;
+alter table postings add column if not exists content_hash text;
+alter table postings add column if not exists verification text not null default 'UNCERTAIN'
+  check (verification in ('VERIFIED','RECENTLY_VERIFIED','STALE','UNCERTAIN','EXPIRED'));
+-- 009_graph_foundation.sql — workflow/graph foundation: runs, traces, events, claims, policy, tools.
+-- Idempotency: receipts.application_id unique; invites locked down (RLS, deny-by-default except service_role).
+
+create table if not exists workflow_runs (
+  id uuid primary key default gen_random_uuid(),
+  graph text not null,
+  version text not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  ref_type text not null,
+  ref_id text not null,
+  status text not null default 'queued',
+  node text,
+  state_json jsonb not null default '{}',
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create table if not exists node_traces (
+  id uuid primary key default gen_random_uuid(),
+  run_id uuid not null references workflow_runs(id) on delete cascade,
+  node text not null,
+  status text not null,
+  started_at timestamptz,
+  ended_at timestamptz,
+  attempt int not null default 0,
+  error text,
+  model text,
+  tokens int,
+  detail_json jsonb not null default '{}'
+);
+
+create table if not exists application_events (
+  id uuid primary key default gen_random_uuid(),
+  run_id uuid references workflow_runs(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  event_type text not null,
+  ref_id text,
+  detail_json jsonb not null default '{}',
+  created_at timestamptz default now()
+);
+
+create table if not exists candidate_claims (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  claim text not null,
+  claim_type text not null default 'skill',
+  confidence float not null default 0.5,
+  status text not null default 'unverified' check (status in ('unverified','verified','supported','inferred')),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create table if not exists claim_evidence (
+  id uuid primary key default gen_random_uuid(),
+  claim_id uuid not null references candidate_claims(id) on delete cascade,
+  source text not null,
+  source_ref text not null default '',
+  quote text not null default '',
+  created_at timestamptz default now()
+);
+
+create table if not exists policy_decisions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  action text not null,
+  decision text not null check (decision in ('ALLOW','DENY','HUMAN')),
+  reason text not null default '',
+  graph text not null default '',
+  node text not null default '',
+  created_at timestamptz default now()
+);
+
+create table if not exists tool_calls (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  run_id uuid references workflow_runs(id) on delete cascade,
+  agent text not null,
+  tool text not null,
+  workflow text not null default '',
+  decision text not null default '',
+  created_at timestamptz default now()
+);
+
+alter table receipts add constraint unique_application_id unique(application_id);
+
+alter table invites enable row level security;
+-- invites: RLS enabled with no policies = deny-by-default except service_role.
+-- 010_acquisition.sql — learned source adapters + posting enrichment columns.
+-- Adapter configs are DATA (versioned), never hard-coded logic (§10).
+create table if not exists source_adapters (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid references companies(id) on delete cascade,
+  adapter_json jsonb not null default '{}',
+  version int not null default 1,
+  history jsonb not null default '[]',
+  last_validated timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  unique(company_id)
+);
+
+alter table postings add column if not exists canonical_url text;
+alter table postings add column if not exists salary_min numeric;
+alter table postings add column if not exists salary_max numeric;
+alter table postings add column if not exists employment_type text;
+alter table postings add column if not exists remote_type text;
+alter table postings add column if not exists valid_through timestamptz;
 -- policies.sql — run after migrations. Shared tables: read for authenticated, write via service key only.
 alter table companies enable row level security;
 alter table postings enable row level security;
@@ -179,3 +498,65 @@ create policy "own receipts" on receipts for all to authenticated using (auth.ui
 create policy "own creds" on ats_credentials for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own status" on status_updates for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own drafts" on referral_drafts for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Master-plan tables (§48): shared read, per-user isolation.
+alter table source_registry enable row level security;
+alter table company_sources enable row level security;
+alter table posting_sources enable row level security;
+alter table recruiting_entities enable row level security;
+alter table discovery_runs enable row level security;
+alter table discovery_events enable row level security;
+alter table posting_versions enable row level security;
+alter table source_health enable row level security;
+alter table source_policies enable row level security;
+alter table hiring_signals enable row level security;
+alter table company_watchlists enable row level security;
+alter table council_sessions enable row level security;
+alter table council_votes enable row level security;
+alter table council_reviews enable row level security;
+alter table council_verdicts enable row level security;
+alter table evidence_records enable row level security;
+
+create policy "shared read" on source_registry for select to authenticated using (true);
+create policy "shared read" on company_sources for select to authenticated using (true);
+create policy "shared read" on posting_sources for select to authenticated using (true);
+create policy "shared read" on recruiting_entities for select to authenticated using (true);
+create policy "shared read" on discovery_runs for select to authenticated using (true);
+create policy "shared read" on discovery_events for select to authenticated using (true);
+create policy "shared read" on posting_versions for select to authenticated using (true);
+create policy "shared read" on source_health for select to authenticated using (true);
+create policy "shared read" on source_policies for select to authenticated using (true);
+create policy "shared read" on hiring_signals for select to authenticated using (true);
+create policy "own watchlist" on company_watchlists for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own sessions" on council_sessions for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own votes" on council_votes for all to authenticated using (auth.uid() = (select user_id from council_sessions where id = session_id)) with check (auth.uid() = (select user_id from council_sessions where id = session_id));
+create policy "own reviews" on council_reviews for all to authenticated using (auth.uid() = (select user_id from council_sessions where id = session_id)) with check (auth.uid() = (select user_id from council_sessions where id = session_id));
+create policy "own verdicts" on council_verdicts for all to authenticated using (auth.uid() = (select user_id from council_sessions where id = session_id)) with check (auth.uid() = (select user_id from council_sessions where id = session_id));
+create policy "own evidence" on evidence_records for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+alter table answer_library enable row level security;
+alter table user_settings enable row level security;
+create policy "own answers" on answer_library for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own settings" on user_settings for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+alter table ats_registry enable row level security;
+create policy "shared read" on ats_registry for select to authenticated using (true);
+
+-- Graph foundation (§009): per-user isolation, child tables via parent owner.
+alter table workflow_runs enable row level security;
+alter table node_traces enable row level security;
+alter table application_events enable row level security;
+alter table candidate_claims enable row level security;
+alter table claim_evidence enable row level security;
+alter table policy_decisions enable row level security;
+alter table tool_calls enable row level security;
+-- invites locked down: RLS without policies denies all except service_role.
+alter table invites enable row level security;
+
+create policy "own runs" on workflow_runs for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own events" on application_events for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own claims" on candidate_claims for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own decisions" on policy_decisions for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own tools" on tool_calls for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own traces" on node_traces for all to authenticated using (auth.uid() = (select user_id from workflow_runs where id = run_id)) with check (auth.uid() = (select user_id from workflow_runs where id = run_id));
+create policy "own claim evidence" on claim_evidence for all to authenticated using (auth.uid() = (select user_id from candidate_claims where id = claim_id)) with check (auth.uid() = (select user_id from candidate_claims where id = claim_id));
+alter table source_adapters enable row level security;
+create policy "shared read" on source_adapters for select to authenticated using (true);

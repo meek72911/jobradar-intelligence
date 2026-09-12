@@ -89,3 +89,5 @@ create policy "own decisions" on policy_decisions for all to authenticated using
 create policy "own tools" on tool_calls for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own traces" on node_traces for all to authenticated using (auth.uid() = (select user_id from workflow_runs where id = run_id)) with check (auth.uid() = (select user_id from workflow_runs where id = run_id));
 create policy "own claim evidence" on claim_evidence for all to authenticated using (auth.uid() = (select user_id from candidate_claims where id = claim_id)) with check (auth.uid() = (select user_id from candidate_claims where id = claim_id));
+alter table source_adapters enable row level security;
+create policy "shared read" on source_adapters for select to authenticated using (true);
