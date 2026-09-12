@@ -31,7 +31,7 @@ adapter E2E · 11/11 production build · 8 dashboard routes · 0 fabrication tol
 1. `cp .env.example .env` — fill Supabase + Upstash + OpenRouter keys.
 2. `docker compose up -d` — local Postgres+pgvector + Redis (dev). Prod uses Supabase + Upstash.
 3. Apply SQL: `supabase/migrations/*.sql` then `policies.sql` in Supabase SQL editor.
-4. Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload`
+4. Backend: `cd backend && set -a; source ../.env; set +a && uvicorn app.main:app --reload` (env must be exported; Settings never auto-loads files)
 5. Dashboard: `cd dashboard && npm install && npm run dev`
 6. Run workers via API: `POST /sourcing/run`, `POST /discovery/run/greenhouse`, `POST /matching/run`.
 

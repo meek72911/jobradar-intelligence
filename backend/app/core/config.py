@@ -2,7 +2,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
+    # No env_file: secrets come from exported environment / compose env_file.
+    # (Auto-loading ../.env would leak real keys into the pytest process.)
+    model_config = SettingsConfigDict(extra="ignore")
 
     supabase_url: str = ""
     supabase_service_key: str = ""

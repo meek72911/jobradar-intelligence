@@ -62,3 +62,16 @@
 - Validation (70-75): harness 4/4 PASS with latencies; 50-app protocol frozen with
   pass/fail bars. Backend untouched architecturally (80) — only +PATCH match status
   and +funnel endpoints (26 routes).
+
+## 2026-09-12 — Supabase LIVE (Chairman)
+- Migrations applied via direct Postgres (found + fixed 000-ordering bug:
+  vector columns need the extension first; added 000_extensions.sql).
+- Live proof on production Supabase: matching wrote score 0.974; feed + funnel
+  served real rows over ES256 JWT; cross-user feed 403.
+- Auth hardened mid-session: Supabase issues ES256 (JWKS), not HS256 — auth.py now
+  verifies both with issuer pinned to this project; foreign-issuer test added.
+- Settings no longer auto-loads ../.env (would leak real keys into pytest).
+- RLS adversarial proof: 8/8 per-user tables — B blocked, A reads own. Zero leaks.
+- Demo rows cleaned; test users + 1 demo company/2 postings kept. Tmp tokens destroyed.
+- REMAINING: rotate service_role + DB password (both in chat); provision anon/JWT
+  into prod envs; embeddings; warm sessions; 50-app sprint.

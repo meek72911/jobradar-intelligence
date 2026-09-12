@@ -1,3 +1,6 @@
+-- 000_extensions.sql — MUST run first: 001/002 create vector columns.
+create extension if not exists vector;
+create extension if not exists pgcrypto;
 -- 001_shared.sql — GLOBAL tables, NO user_id. One sourcing/discovery run benefits all users.
 create table if not exists companies (
   id uuid primary key default gen_random_uuid(),
@@ -138,9 +141,7 @@ create table if not exists invites (
   created_by uuid references auth.users(id),
   created_at timestamptz default now()
 );
--- 003_pgvector.sql
-create extension if not exists vector;
-create extension if not exists pgcrypto;
+-- 003_pgvector.sql — indexes only (extensions live in 000_extensions.sql).
 create index if not exists postings_embedding_idx on postings using ivfflat (embedding vector_cosine_ops) with (lists = 100);
 create index if not exists profiles_embedding_idx on profiles using ivfflat (embedding vector_cosine_ops) with (lists = 10);
 -- 004_saved_status.sql — adds 'saved' to matches.status for feed Save (plan item 28).

@@ -43,12 +43,34 @@ def test_jwt_verified_when_secret_set(monkeypatch):
     monkeypatch.setattr(
         config.settings, "supabase_jwt_secret", "s3cret-test-secret-32bytes-min!!"
     )
+    monkeypatch.setattr(config.settings, "supabase_url", "https://proj.supabase.co")
     token = pyjwt.encode(
-        {"sub": "jwt-user"}, "s3cret-test-secret-32bytes-min!!", algorithm="HS256"
+        {"sub": "jwt-user", "iss": "https://proj.supabase.co/auth/v1"},
+        "s3cret-test-secret-32bytes-min!!",
+        algorithm="HS256",
     )
     assert current_user_id(f"Bearer {token}") == "jwt-user"
     with pytest.raises(HTTPException):
         current_user_id("Bearer dev:jwt-user")  # dev bypass dead when secret set
+
+
+def test_jwt_rejects_foreign_issuer(monkeypatch):
+    import jwt as pyjwt
+
+    from app.core import config
+
+    monkeypatch.setattr(
+        config.settings, "supabase_jwt_secret", "s3cret-test-secret-32bytes-min!!"
+    )
+    monkeypatch.setattr(config.settings, "supabase_url", "https://proj.supabase.co")
+    token = pyjwt.encode(
+        {"sub": "jwt-user", "iss": "https://evil.supabase.co/auth/v1"},
+        "s3cret-test-secret-32bytes-min!!",
+        algorithm="HS256",
+    )
+    with pytest.raises(HTTPException) as e:
+        current_user_id(f"Bearer {token}")
+    assert e.value.status_code == 401
 
 
 PER_USER_TABLES = [
