@@ -12,6 +12,7 @@ from .routes.intel import router as intel_router
 from .routes.invites import router as invites_router
 from .routes.jobs import router as jobs_router
 from .routes.metrics import router as metrics_router
+from .routes.product import router as product_router
 from .routes.referral import router as referral_router
 from .routes.submit import router as submit_router
 
@@ -58,6 +59,7 @@ app.include_router(referral_router, tags=["referral"])
 app.include_router(invites_router, tags=["invites"])
 app.include_router(metrics_router, tags=["metrics"])
 app.include_router(intel_router, tags=["intel"])
+app.include_router(product_router, tags=["product"])
 
 
 @app.get("/")

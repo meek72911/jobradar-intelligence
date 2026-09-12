@@ -7,12 +7,17 @@ from ..core.logging import log
 from .retry import RetryableError, with_retry
 
 SYSTEM = """You tailor resumes. RULES: use ONLY facts present in SOURCE_RESUME.
-Never invent employers, dates, metrics, or skills. You may rephrase, reorder,
-and emphasize relevant bullets for the JD. Output JSON: {"bullets": [...], "summary": "...", "added": [], "removed": []}."""
+Never invent employers, dates, metrics, skills, achievements, or motivations.
+You may rephrase, reorder, and emphasize relevant bullets for the JD.
+Output JSON: {"bullets": [...], "summary": "...", "added": [], "removed": []}."""
 
 
 class TailoringError(RetryableError):
     pass
+
+
+COVER_EXTRA = """ Also write a short cover letter using ONLY resume facts
+(no invented achievements or motivations). Add it as "cover_letter"."""
 
 
 def validate_tailored(out: dict) -> dict:
@@ -24,7 +29,7 @@ def validate_tailored(out: dict) -> dict:
     return out
 
 
-async def tailor(source_resume: str, jd: str) -> dict:
+async def tailor(source_resume: str, jd: str, cover_required: bool = False) -> dict:
     if not settings.openrouter_api_key:
         raise TailoringError("OPENROUTER_API_KEY not set")
     if not source_resume.strip() or not jd.strip():
@@ -38,7 +43,10 @@ async def tailor(source_resume: str, jd: str) -> dict:
                 json={
                     "model": settings.openrouter_model,
                     "messages": [
-                        {"role": "system", "content": SYSTEM},
+                        {
+                            "role": "system",
+                            "content": SYSTEM + (COVER_EXTRA if cover_required else ""),
+                        },
                         {
                             "role": "user",
                             "content": f"SOURCE_RESUME:\n{source_resume}\n\nJD:\n{jd}",

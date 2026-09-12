@@ -171,7 +171,7 @@ def test_skip_stores_why_not():
         headers=AUTH,
     )
     assert r.json() == {"ok": True, "status": "skipped"}
-    m = [m for m in db.tables["matches"] if m["id"] == "m2"][0]
+    m = next(x for x in db.tables["matches"] if x["id"] == "m2")
     assert m["reasons_json"]["skip_reason"] == "Seniority too high"
 
 

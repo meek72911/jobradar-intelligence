@@ -2,12 +2,22 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase, currentUserId, hasSupabaseEnv, apiFetch } from "../../lib/supabaseClient";
-
 const NAV = [
-  { href: "/feed", label: "Feed" },
+  { href: "/home", label: "Home" },
+  { href: "/feed", label: "Discover" },
+  { href: "/swipe", label: "Swipe" },
   { href: "/approvals", label: "Approvals", badge: true },
+  { href: "/applications", label: "Applications" },
+  { href: "/inbox", label: "Inbox" },
   { href: "/tracker", label: "Tracker" },
-  { href: "/ops", label: "Ops" },
+  { href: "/resume", label: "Resume" },
+  { href: "/companies", label: "Companies" },
+  { href: "/insights", label: "Insights" },
+];
+const NAV2 = [
+  { href: "/automation", label: "Automation" },
+  { href: "/research", label: "Research" },
+  { href: "/notifications", label: "Notifications" },
   { href: "/settings", label: "Settings" },
 ];
 
@@ -22,6 +32,10 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
       setUid(id);
       setChecked(true);
       if (!id) { router.replace("/login"); return; }
+      apiFetch(`/profile/${id}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((p) => { if (!p) router.replace("/onboarding"); })
+        .catch(() => {});
       apiFetch(`/feed/${id}`)
         .then((r) => (r.ok ? r.json() : []))
         .then((d) => setPending((d as any[]).filter((m) => m.status === "pending" || m.status === "saved").length))
@@ -45,10 +59,14 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
         {NAV.map((n) => (
           <a key={n.href} className="navlink" href={n.href}>
             {n.label}
-            {"badge" in n && n.badge && pending !== null && pending > 0 && (
+            {"badge" in n && (n as any).badge && pending !== null && pending > 0 && (
               <span className="navbadge">{pending > 99 ? "99+" : pending}</span>
             )}
           </a>
+        ))}
+        <div className="navsep" />
+        {NAV2.map((n) => (
+          <a key={n.href} className="navlink small" href={n.href}>{n.label}</a>
         ))}
         <div className="health"><span className="dot" />adapters ok</div>
         <button className="btn small" onClick={signOut} style={{ margin: 10 }}>

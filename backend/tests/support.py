@@ -93,6 +93,13 @@ class MiniDB:
             "referral_drafts": [],
             "ats_credentials": [],
             "company_watchlists": [],
+            "answer_library": [],
+            "user_settings": [],
+            "council_sessions": [],
+            "council_votes": [],
+            "council_reviews": [],
+            "council_verdicts": [],
+            "evidence_records": [],
         }
         for table, rows in (seed or {}).items():
             self.tables[table] = copy.deepcopy(rows)

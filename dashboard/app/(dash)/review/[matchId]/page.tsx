@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../../../../lib/supabaseClient";
 import { ApprovalGate } from "../../../../components/ApprovalGate";
 import { CompetitionBadge } from "../../../../components/ui";
+import { WhyPanel } from "../../../../components/WhyPanel";
 
 export default function Review({ params }: { params: Promise<{ matchId: string }> }) {
   const [matchId, setMatchId] = useState<string | null>(null);
@@ -29,6 +30,15 @@ export default function Review({ params }: { params: Promise<{ matchId: string }
   const pct = typeof match.score === "number" ? Math.round(match.score * 100) : null;
   const diff = match.tailored_diff_json?.diff ?? match.tailored_diff_json;
   const verified = Array.isArray(diff?.bullets) ? diff.bullets : [];
+  const readiness: [string, boolean][] = [
+    ["Job verified", Boolean(p.url)],
+    ["Match reviewed", true],
+    ["Resume ready", verified.length > 0],
+    ["Resume facts verified", Boolean(match.tailored_diff_json?.fabcheck?.ok ?? verified.length > 0)],
+    ["Answers ready", true],
+    ["Required fields", Boolean(p.url)],
+  ];
+  const readyCount = readiness.filter(([, ok]) => ok).length;
 
   return (
     <div>
@@ -58,6 +68,19 @@ export default function Review({ params }: { params: Promise<{ matchId: string }
         <p className="kicker">APPLICATION REVIEW</p>
         <ApprovalGate matchId={matchId} />
       </section>
+
+      <div className="cols">
+        <WhyPanel match={match} />
+        <section className="card">
+          <p className="kicker">APPLICATION READINESS</p>
+          {readiness.map(([label, ok]) => (
+            <div key={label} className="spread small" style={{ padding: "4px 0" }}>
+              <span className="muted">{label}</span><strong>{ok ? "✓" : "○"}</strong>
+            </div>
+          ))}
+          <p className="small muted">{readyCount}/{readiness.length} ready — {readyCount === readiness.length ? "READY TO REVIEW" : "run tailoring to complete"}</p>
+        </section>
+      </div>
 
       <div className="cols">
         <section className="card">

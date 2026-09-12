@@ -64,3 +64,7 @@ create policy "own votes" on council_votes for all to authenticated using (auth.
 create policy "own reviews" on council_reviews for all to authenticated using (auth.uid() = (select user_id from council_sessions where id = session_id)) with check (auth.uid() = (select user_id from council_sessions where id = session_id));
 create policy "own verdicts" on council_verdicts for all to authenticated using (auth.uid() = (select user_id from council_sessions where id = session_id)) with check (auth.uid() = (select user_id from council_sessions where id = session_id));
 create policy "own evidence" on evidence_records for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+alter table answer_library enable row level security;
+alter table user_settings enable row level security;
+create policy "own answers" on answer_library for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own settings" on user_settings for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);

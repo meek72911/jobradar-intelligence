@@ -126,7 +126,7 @@ def chairman(evidence: dict, votes: dict[str, dict], reviews: list[dict]) -> dic
     top = counts.most_common()
     winners = [d for d, n in top if n == top[0][1]]
     # ties resolve toward caution
-    recommendation = sorted(winners, key=CONSERVATIVE.index)[0]
+    recommendation = min(winners, key=CONSERVATIVE.index)
     confidence = round(
         sum(v.get("confidence", 0.5) for v in votes.values()) / max(1, len(votes)), 2
     )

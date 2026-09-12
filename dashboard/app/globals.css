@@ -490,3 +490,25 @@ img, svg, canvas { max-width: 100%; }
 @media (min-width: 1600px) {
   .jf-hero, .jf-sec, .jf-final, .jf-foot { max-width: 1360px; }
 }
+
+/* ===== logged-in product: navsep, swipe, home, onboarding ===== */
+.navsep { border-top: 1px solid var(--border); margin: 8px 4px; }
+.navlink.small { font-size: 13px; color: var(--faint, #6b7280); }
+.swipe-wrap { max-width: 560px; margin: 0 auto; }
+.swipe-card { touch-action: pan-y; }
+.swipe-hint { display: flex; justify-content: space-between; color: var(--faint, #6b7280); }
+.onboard-steps { display: flex; gap: 8px; margin-bottom: 16px; }
+.onboard-steps span { flex: 1; height: 4px; border-radius: 999px; background: var(--border); }
+.onboard-steps span.on { background: var(--accent); }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.field label { font-size: 13px; color: var(--muted); }
+.field input, .field textarea, .field select { background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 14px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.chipbtn { border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+.chipbtn.on { border-color: var(--accent); color: var(--accent); }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 0; border-top: 1px solid var(--border); }
+.toggle-row small { display: block; color: var(--muted); }
+.locked { opacity: 0.85; }

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ..core.auth import current_user_id, require_user
 from ..core.supabase import supabase
+from ..lib.evidence import extract_verification
 from ..lib.inbox import parse_status
 
 router = APIRouter()
@@ -14,6 +15,7 @@ async def inbox_parse(body: dict, uid: str = Depends(current_user_id)):
     sb = supabase()
     subject, snippet = body.get("subject", ""), body.get("snippet", "")
     suggestion = parse_status(subject, snippet)
+    verification = extract_verification(subject, snippet)
     row = None
     app_id = body.get("application_id")
     if app_id:
@@ -42,4 +44,9 @@ async def inbox_parse(body: dict, uid: str = Depends(current_user_id)):
             .execute()
             .data[0]
         )
-    return {"suggestion": suggestion, "stored": row, "confirmed": False}
+    return {
+        "suggestion": suggestion,
+        "verification": verification,
+        "stored": row,
+        "confirmed": False,
+    }

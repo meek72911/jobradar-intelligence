@@ -10,6 +10,8 @@ export default function Feed() {
   const [items, setItems] = useState<any[]>([]);
   const [q, setQ] = useState("");
   const [state, setState] = useState<State>("idle");
+  const [mode, setMode] = useState("For you");
+  const [box, setBox] = useState("All");
 
   useEffect(() => {
     currentUserId().then((uid) => {
@@ -26,12 +28,29 @@ export default function Feed() {
     });
   }, []);
 
+  const compOf = (m: any) => (m.reasons_json?.competition ?? m.postings?.companies?.competition_score ?? 1);
+  const ageH = (m: any) => {
+    const t = m.postings?.posted_at ?? m.postings?.first_seen_at;
+    return t ? (Date.now() - new Date(t).getTime()) / 3600000 : 1e9;
+  };
   const filtered = useMemo(() => {
+    let list = items;
+    // Saved box: All / Saved / Watch / Target Company (watchlist = target cos)
+    if (box === "Saved") list = list.filter((m) => m.status === "saved");
+    else if (box === "Watch") list = list.filter((m) => m.status === "watch");
+    else list = list.filter((m) => m.status !== "skipped");
+    // Discovery modes (§43): For you / Fresh / Low competition / Hidden gems
+    const sorted = [...list];
+    if (mode === "Fresh") sorted.sort((a, b) => ageH(a) - ageH(b));
+    else if (mode === "Low competition") sorted.sort((a, b) => compOf(a) - compOf(b));
+    else if (mode === "Hidden gems")
+      sorted.sort((a, b) => (compOf(a) - ageH(a) / 1000) - (compOf(b) - ageH(b) / 1000));
+    else sorted.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     const s = q.toLowerCase();
-    if (!s) return items;
-    return items.filter((m) =>
+    if (!s) return sorted;
+    return sorted.filter((m) =>
       `${m.postings?.title} ${m.postings?.companies?.name} ${m.postings?.location}`.toLowerCase().includes(s));
-  }, [items, q]);
+  }, [items, q, mode, box]);
 
   const pending = items.filter((m) => m.status === "pending").length;
   const [pre, setPre] = useState("");
@@ -52,7 +71,7 @@ export default function Feed() {
 
   return (
     <div>
-      <h1 style={{ marginTop: 0 }}>Feed <span className="muted small">low competition first</span></h1>
+      <h1 style={{ marginTop: 0 }}>Discover <span className="muted small">opportunity intelligence, not a job board</span></h1>
       {brief && (
         <div className="card">
           <div className="spread"><strong>Morning brief</strong><span className="pill">{brief.checked} checked</span></div>
@@ -73,6 +92,16 @@ export default function Feed() {
         <KpiCard label="Pending review" value={String(pending)} />
         <KpiCard label="Approved" value={String(items.filter((m) => m.status === "approved").length)} />
         <KpiCard label="Applied" value={String(items.filter((m) => m.status === "applied").length)} />
+      </div>
+      <div className="chips">
+        {["For you", "Fresh", "Low competition", "Hidden gems"].map((x) => (
+          <button key={x} className={`chipbtn${mode === x ? " on" : ""}`} onClick={() => setMode(x)}>{x}</button>
+        ))}
+      </div>
+      <div className="chips">
+        {["All", "Saved", "Watch"].map((x) => (
+          <button key={x} className={`chipbtn${box === x ? " on" : ""}`} onClick={() => setBox(x)}>{x}</button>
+        ))}
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter this view…" aria-label="Filter matches" style={{ flex: 1, maxWidth: 320 }} />
