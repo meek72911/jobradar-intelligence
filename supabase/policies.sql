@@ -70,3 +70,22 @@ create policy "own answers" on answer_library for all to authenticated using (au
 create policy "own settings" on user_settings for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 alter table ats_registry enable row level security;
 create policy "shared read" on ats_registry for select to authenticated using (true);
+
+-- Graph foundation (§009): per-user isolation, child tables via parent owner.
+alter table workflow_runs enable row level security;
+alter table node_traces enable row level security;
+alter table application_events enable row level security;
+alter table candidate_claims enable row level security;
+alter table claim_evidence enable row level security;
+alter table policy_decisions enable row level security;
+alter table tool_calls enable row level security;
+-- invites locked down: RLS without policies denies all except service_role.
+alter table invites enable row level security;
+
+create policy "own runs" on workflow_runs for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own events" on application_events for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own claims" on candidate_claims for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own decisions" on policy_decisions for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own tools" on tool_calls for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own traces" on node_traces for all to authenticated using (auth.uid() = (select user_id from workflow_runs where id = run_id)) with check (auth.uid() = (select user_id from workflow_runs where id = run_id));
+create policy "own claim evidence" on claim_evidence for all to authenticated using (auth.uid() = (select user_id from candidate_claims where id = claim_id)) with check (auth.uid() = (select user_id from candidate_claims where id = claim_id));

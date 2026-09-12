@@ -22,7 +22,7 @@ background job queues.
 
 ## Verified snapshot (v1.0-product-complete)
 
-42 API routes · 124 pytest (116 + 8 browser E2E) · 91% coverage · 4/4 Chromium
+45 API routes · 124 pytest (116 + 8 browser E2E) · 87% coverage · 4/4 Chromium
 adapter E2E · 22/22 production build · 18 dashboard routes · 0 fabrication tolerance.
 
 

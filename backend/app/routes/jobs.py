@@ -15,32 +15,32 @@ router = APIRouter()
 
 
 @router.post("/sourcing/run")
-async def sourcing_run():
+async def sourcing_run(uid: str = Depends(current_user_id)):
     return await run_sourcing()
 
 
 @router.post("/discovery/run/greenhouse")
-async def disco_gh():
+async def disco_gh(uid: str = Depends(current_user_id)):
     return await run_greenhouse_discovery()
 
 
 @router.post("/discovery/run/lever")
-async def disco_lever():
+async def disco_lever(uid: str = Depends(current_user_id)):
     return await run_lever_discovery()
 
 
 @router.post("/discovery/run/ashby")
-async def disco_ashby():
+async def disco_ashby(uid: str = Depends(current_user_id)):
     return await run_ashby_discovery()
 
 
 @router.post("/discovery/run/workday")
-async def disco_workday():
+async def disco_workday(uid: str = Depends(current_user_id)):
     return await run_workday_discovery()
 
 
 @router.post("/discovery/harvest-forms")
-async def harvest():
+async def harvest(uid: str = Depends(current_user_id)):
     """H1+H2: form schemas into company_form_maps — no browser needed."""
     return await harvest_form_maps()
 

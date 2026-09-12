@@ -90,3 +90,15 @@
   routes + feed decisions UI + brief card.
 - Schema: 005_discovery_intel (16 tables) + 006_match_decisions (watch/skipped).
   RLS policies + audit extended. 30 routes. 167 pytest, 91% coverage.
+
+## 2026-09-12 — AI-native layers build (Chairman)
+- Slice 1 SHIPPED: receipts preflight + UNIQUE(application_id) backstop (live),
+  invites RLS deny-by-default (live, verified zero policies), auth on 6 trigger
+  routes (stale test fixed, not deleted).
+- Runner SHIPPED: workflow_runs/node_traces + generic lib + /runs routes (mountedin main); canonical duplicate rule = receipts-first, run-dedupe second;
+  runs submit node reuses dispatch_submit + shared receipt writer (no forked logic).
+- Policy/tools/context/twin SHIPPED as libs (63 tests): gate-as-policy#1,
+  submit requires approval_gate, compiler strips credentials + injected
+  instructions, twin backfill heuristic. Integration deferred to prep-graph slice.
+- Migration 009 applied LIVE: 7 tables verified, invites locked, unique guard on.
+- 268 pytest green, 87% coverage (above gate), ruff/tsc/build clean. 45 routes.

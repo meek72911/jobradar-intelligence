@@ -359,10 +359,14 @@ def _route_client(monkeypatch):
 
 def test_discovery_routes_return_status_blocks(monkeypatch):
     c = _route_client(monkeypatch)
+    headers = {"Authorization": "Bearer dev:u"}
     for path in ("/discovery/run/greenhouse", "/discovery/run/lever"):
-        r = c.post(path)
+        r = c.post(path, headers=headers)
         assert r.status_code == 200, (path, r.text)
         assert r.json()["boardsOk"] == 1
+    # trigger routes are authenticated since the idempotency slice
+    r = c.post("/discovery/run/greenhouse")
+    assert r.status_code == 401
 
 
 # ---- route leftovers ----

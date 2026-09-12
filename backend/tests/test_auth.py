@@ -85,6 +85,11 @@ PER_USER_TABLES = [
     "company_watchlists",
     "council_sessions",
     "evidence_records",
+    "workflow_runs",
+    "application_events",
+    "candidate_claims",
+    "policy_decisions",
+    "tool_calls",
 ]
 # council votes/reviews/verdicts inherit ownership via session join:
 RELATED_TABLES = ["council_votes", "council_reviews", "council_verdicts"]
@@ -107,6 +112,13 @@ def test_policies_cover_all_per_user_tables():
         assert "select user_id from council_sessions" in sql
 
 
+def test_invites_locked_down():
+    sql = _read("supabase/policies.sql")
+    assert "alter table invites enable row level security" in sql.lower()
+    code = _no_comments(sql).lower()
+    assert "on invites" not in code
+
+
 def _no_comments(sql: str) -> str:
     return "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--"))
 
@@ -115,9 +127,12 @@ def test_migrations_scope_user_id_correctly():
     shared = _read("supabase/migrations/001_shared.sql")
     peruser = _read("supabase/migrations/002_per_user.sql")
     intel = _read("supabase/migrations/005_discovery_intel.sql")
+    graph = _read("supabase/migrations/009_graph_foundation.sql")
     assert "user_id" not in _no_comments(shared)
     for t in PER_USER_TABLES:
-        assert t in peruser or t in intel, f"{t} missing from per-user migrations"
+        assert t in peruser or t in intel or t in graph, (
+            f"{t} missing from per-user migrations"
+        )
     for t in ["source_registry", "posting_sources", "discovery_runs", "hiring_signals"]:
         assert t in intel
     # watch/skip triage states exist
