@@ -455,12 +455,14 @@ button.btn:disabled { opacity: 0.5; cursor: default; }
     linear-gradient(180deg, rgba(11,13,18,0.75) 0%, rgba(11,13,18,0) 22%, rgba(11,13,18,0) 70%, #0b0d12 100%),
     radial-gradient(ellipse 70% 85% at 50% 40%, rgba(11,13,18,0) 40%, rgba(11,13,18,0.6) 100%); }
 
-/* theme toggle */
-.theme-toggle { position: fixed; right: 22px; bottom: 22px; z-index: 60; width: 44px; height: 44px;
-  border-radius: 50%; border: 1px solid #e2e5ef; background: #fff; color: #101330;
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  box-shadow: 0 10px 26px rgba(35,42,90,0.18); }
-.landing.dark .theme-toggle { background: #1a1f2b; border-color: #2a2e3a; color: #e8eaf0; }
+/* theme toggle (navbar button) */
+.theme-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 12px;
+  padding: 9px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  background: #fff; border: 1px solid #e2e5ef; color: #101330; }
+.theme-btn:hover { border-color: #c7cbe0; }
+.landing.dark .theme-btn { background: #1a1f2b; border-color: #2a2e3a; color: #e8eaf0; }
+.landing.dark .theme-btn:hover { border-color: #3a4152; }
+@media (max-width: 640px) { .theme-btn span { display: none; } .theme-btn { padding: 9px 11px; } }
 
 /* Dynamic Island */
 .island { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 55;

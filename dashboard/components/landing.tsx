@@ -1,6 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroBackdrop } from "./ThreeHero";
+
+/* ---------- theme: dark default, toggleable, persisted ---------- */
+type Theme = "dark" | "light";
+const ThemeCtx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "dark", toggle: () => {} });
+const useTheme = () => useContext(ThemeCtx);
 
 /* ---------- scroll reveal ---------- */
 export function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
@@ -61,6 +66,7 @@ const NAV = [
   { href: "#faq", label: "Resources" },
 ];
 export function LandingNav() {
+  const { theme, toggle } = useTheme();
   return (
     <nav className="jf-nav">
       <a className="jf-brand" href="#top">{I.logo}<span>JobFlow</span></a>
@@ -70,6 +76,19 @@ export function LandingNav() {
         ))}
       </div>
       <div className="jf-cta">
+        <button
+          className="theme-btn"
+          onClick={toggle}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Light mode" : "Dark mode"}
+        >
+          {theme === "dark" ? (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          )}
+          <span>{theme === "dark" ? "Light" : "Dark"}</span>
+        </button>
         <a href="/login" className="signin">Sign in</a>
         <a href="/feed" className="jf-btn">Start Automating {I.arrow}</a>
       </div>
@@ -417,22 +436,12 @@ export function LandingShell({ children }: { children: ReactNode }) {
     });
   };
   return (
-    <div className={`landing ${theme}`}>
-      <button
-        className="theme-toggle"
-        onClick={toggle}
-        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        title={theme === "dark" ? "Light mode" : "Dark mode"}
-      >
-        {theme === "dark" ? (
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-        ) : (
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
-        )}
-      </button>
-      <DynamicIsland />
-      {children}
-    </div>
+    <ThemeCtx.Provider value={{ theme, toggle }}>
+      <div className={`landing ${theme}`}>
+        <DynamicIsland />
+        {children}
+      </div>
+    </ThemeCtx.Provider>
   );
 }
 
