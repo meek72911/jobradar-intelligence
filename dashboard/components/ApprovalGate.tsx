@@ -56,7 +56,7 @@ export function ApprovalGate({ matchId }: { matchId: string }) {
       {err && <div className="error" style={{ marginTop: 12 }}>{err}</div>}
       <div className="card" style={{ marginTop: 12 }}><ResumeDiff diff={diff} /></div>
       <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn primary" onClick={() => decide("approve")} disabled={busy}>Approve (manual submit)</button>
+        <button className="btn primary glow-orange" onClick={() => decide("approve")} disabled={busy}>Approve (manual submit)</button>
         <button className="btn danger" onClick={() => decide("reject")} disabled={busy}>Reject</button>
       </div>
       <p className="muted small">No autonomous-skip option. Phase 2 adds Playwright submit behind this same gate.</p>
