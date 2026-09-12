@@ -43,7 +43,7 @@ def main() -> int:
     if missing:
         print(f"missing env: {missing}")
         return 2
-    a_id, b_id = os.environ["USER_A_ID"], os.environ["USER_B_ID"]
+    a_id, _b_id = os.environ["USER_A_ID"], os.environ["USER_B_ID"]
     ca, cb = client_for(os.environ["USER_A_JWT"]), client_for(os.environ["USER_B_JWT"])
     leaks = 0
     for t in TABLES:
