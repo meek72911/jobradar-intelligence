@@ -15,6 +15,10 @@ export default function Feed() {
   const [targets, setTargets] = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const initial = new URLSearchParams(window.location.search).get("q");
+      if (initial) setQ(initial);
+    }
     currentUserId().then((uid) => {
       if (!uid) { setState("idle"); return; }
       setState("loading");

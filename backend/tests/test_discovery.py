@@ -27,9 +27,11 @@ class Q:
         return self._data
 
     def upsert(self, row, **k):
-        row = dict(row)
-        row.setdefault("id", f"row-{len(self._data)}")
-        self._data.append(row)
+        rows = row if isinstance(row, list) else [row]
+        for r in rows:
+            r = dict(r)
+            r.setdefault("id", f"row-{len(self._data)}")
+            self._data.append(r)
         return self
 
     def insert(self, row):

@@ -115,3 +115,15 @@
 - Fuzz-style gap tests added; golden acquisition fixtures enforce no-regression.
 - Migration 010 live (source_adapters + 6 posting columns + policy).
 - 367 pytest, 85% at gate. No new frameworks, no new services.
+
+## 2026-09-12 — first live discovery (Chairman)
+- Root cause of empty feed: discovery never ran (no companies, no triggers).
+- Live results: GH 675 + Lever 200 + Ashby 361 = 1,236 postings, all status ok.
+- Fixed en route: Ashby form_def leaking into postings upsert (PGRST204);
+  per-posting writes too slow (10-min timeout) -> bulk upserts + bulk versioning.
+- Killed a stuck 3-hour-old worker hogging the API port; added bulk path + MiniDB
+  list-upsert support with tests.
+- Dead tokens removed (demoacme), Perplexity corrected to ashby/perplexity.
+- Demo profile broadened (Engineer/all-locations) -> 46 real matches in feed.
+- Still missing: 008 columns were applied late (caught by status blocks working
+  as designed); Workday tenant discovery still manual.

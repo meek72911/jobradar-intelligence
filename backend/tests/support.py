@@ -52,6 +52,11 @@ class MiniQuery:
         return MiniQuery(self.db, self.table, [new])
 
     def upsert(self, row, on_conflict=None):
+        if isinstance(row, list):
+            out = []
+            for r in row:
+                out.extend(self.upsert(r, on_conflict=on_conflict).rows)
+            return MiniQuery(self.db, self.table, out)
         cols = [c.strip() for c in (on_conflict or "id").split(",")]
         for existing in self.db.tables[self.table]:
             if all(existing.get(c) == row.get(c) for c in cols):

@@ -4,7 +4,7 @@ import httpx
 
 from ..core.logging import log
 from ..core.supabase import supabase
-from ..lib.canonical import stamp_seen
+from ..lib.canonical import stamp_seen, version_changed
 from ..lib.rate_limit import throttle
 
 
@@ -150,19 +150,61 @@ async def _poll(ats: str, fetch, normalize) -> dict:
                 jobs = await fetch(c, token)
                 st["boardsOk"] += 1
                 st["jobsFound"] += len(jobs)
-                for j in jobs:
-                    row = stamp_seen(normalize(co["id"], j), now_iso)
-                    saved = (
+                rows = [stamp_seen(normalize(co["id"], j), now_iso) for j in jobs]
+                # Bulk upsert in chunks (1 request per 100 postings, not 3 each).
+                saved_ids: dict[str, str] = {}
+                for k in range(0, len(rows), 100):
+                    chunk = rows[k : k + 100]
+                    res = (
                         sb.table("postings")
-                        .upsert(row, on_conflict="company_id,ats_job_id")
+                        .upsert(chunk, on_conflict="company_id,ats_job_id")
                         .execute()
                         .data
+                        or []
                     )
-                    if saved:
-                        track_version(
-                            sb, saved[0].get("id"), row.get("jd_text", ""), now_iso
+                    for r in res:
+                        if r.get("ats_job_id") and r.get("id"):
+                            saved_ids[r["ats_job_id"]] = r["id"]
+                # Version tracking in bulk: one read of known hashes, inserts only.
+                if saved_ids:
+                    known = {
+                        r.get("ats_job_id"): r.get("content_hash")
+                        for r in sb.table("postings")
+                        .select("ats_job_id,content_hash")
+                        .eq("company_id", co["id"])
+                        .execute()
+                        .data
+                        or []
+                    }
+                    versions, changed_ids = [], []
+                    for row in rows:
+                        pid = saved_ids.get(row["ats_job_id"])
+                        if not pid:
+                            continue
+                        old = known.get(row["ats_job_id"])
+                        changed, new_hash = version_changed(
+                            old, row.get("jd_text", "")
                         )
-                    st["jobsEmitted"] += 1
+                        if changed:
+                            versions.append(
+                                {
+                                    "posting_id": pid,
+                                    "content_hash": new_hash,
+                                    "jd_text": (row.get("jd_text") or "")[:8000],
+                                    "seen_at": now_iso,
+                                }
+                            )
+                            if old is not None:
+                                changed_ids.append(pid)
+                    for k in range(0, len(versions), 100):
+                        sb.table("posting_versions").insert(
+                            versions[k : k + 100]
+                        ).execute()
+                    for pid in changed_ids:
+                        sb.table("postings").update(
+                            {"last_changed_at": now_iso}
+                        ).eq("id", pid).execute()
+                st["jobsEmitted"] += len(rows)
                 log.info(f"{ats} ok {co.get('name')}")
             except Exception as e:
                 st["errors"].append(f"{ats}:{token}: {type(e).__name__}: {e}")

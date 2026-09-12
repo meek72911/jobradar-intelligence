@@ -491,6 +491,33 @@ img, svg, canvas { max-width: 100%; }
   .jf-hero, .jf-sec, .jf-final, .jf-foot { max-width: 1360px; }
 }
 
+/* ===== logged-in home upgrade: snapshot, opportunities, funnel ===== */
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 24px 0 4px; }
+.sec-head h2 { font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 700; }
+.sec-head a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.sec-head a:hover { color: var(--text); }
+section[aria-label] { margin-bottom: 8px; }
+.funnel-h { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 0 8px; }
+.funnel-h-step { display: flex; align-items: center; flex: 1 1 0; min-width: 96px; }
+.funnel-h-card { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.funnel-h-val { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.funnel-h-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.funnel-h-arrow { color: var(--faint); padding: 0 6px; flex: none; }
+.searchwrap { flex: 1; max-width: 420px; display: flex; }
+.searchwrap input { flex: 1; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; }
+.sysstatus { margin-top: auto; font-size: 11px; color: var(--faint); padding: 10px; font-family: var(--mono); }
+.sysstatus .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
+a.btn { display: inline-block; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 8px 14px; font-size: 14px; text-decoration: none; }
+a.btn:hover { border-color: #3a4152; }
+a.btn.primary { background: var(--accent); border-color: var(--accent); color: #04120c; font-weight: 600; }
+@media (max-width: 640px) {
+  .sec-head { margin-top: 20px; }
+  .funnel-h-step { min-width: 104px; }
+}
+
 /* ===== logged-in product: navsep, swipe, home, onboarding ===== */
 .navsep { border-top: 1px solid var(--border); margin: 8px 4px; }
 .navlink.small { font-size: 13px; color: var(--faint, #6b7280); }
