@@ -433,3 +433,33 @@ def test_pretailor_route_without_key():
     c = TestClient(app, raise_server_exceptions=False)
     r = c.post("/tailoring/pretailor/u", headers=AUTH)
     assert r.status_code == 200 and r.json()["tailored"] == 0
+
+
+def test_ops_stale_detection():
+    from datetime import datetime, timezone
+
+    from app.lib.ops import stale_adapters
+
+    now = datetime(2026, 9, 12, tzinfo=timezone.utc)
+    rows = [
+        {"ats_type": "greenhouse", "last_successful_run": "2026-09-11T00:00:00+00:00"},
+        {"ats_type": "lever", "last_successful_run": "2026-08-01T00:00:00+00:00"},
+        {"ats_type": "ashby", "last_successful_run": None},
+        {"ats_type": "workday", "last_successful_run": "not-a-date"},
+    ]
+    stale = stale_adapters(rows, now=now)
+    assert {r["ats_type"] for r in stale} == {"lever", "ashby", "workday"}
+
+
+async def test_throttle_enforces_interval(monkeypatch):
+    import app.lib.rate_limit as rl
+
+    monkeypatch.setattr(rl, "MIN_INTERVAL", 0.05)
+    rl._last_hit.clear()
+    import time
+
+    t0 = time.monotonic()
+    await rl.throttle("t.example")
+    await rl.throttle("t.example")
+    assert time.monotonic() - t0 >= 0.05
+    rl._last_hit.clear()

@@ -7,6 +7,7 @@ const NAV = [
   { href: "/feed", label: "Feed" },
   { href: "/approvals", label: "Approvals", badge: true },
   { href: "/tracker", label: "Tracker" },
+  { href: "/ops", label: "Ops" },
   { href: "/settings", label: "Settings" },
 ];
 

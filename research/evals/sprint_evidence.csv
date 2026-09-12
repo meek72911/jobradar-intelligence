@@ -1,0 +1,3 @@
+application_id,company,title,ats,match_score,competition,approved_at,submitted_at,
+submit_ok,latency_s,retries,silent_failure,interview_invite,offer,fabrication_found,
+cost_usd,notes
