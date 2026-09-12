@@ -23,6 +23,7 @@ export function JobCard({ match }: { match: any }) {
   const p = match.postings ?? {};
   const c = p.companies ?? {};
   const [saved, setSaved] = useState(match.status === "saved");
+  const [gone, setGone] = useState(match.status === "skipped" || match.status === "watch" ? match.status : null);
   const pct = typeof match.score === "number" ? Math.round(match.score * 100) : null;
   const hot = pct !== null && pct >= 80;
   const r = match.reasons_json ?? {};
@@ -38,6 +39,22 @@ export function JobCard({ match }: { match: any }) {
       if (res.ok) setSaved(!saved);
     } catch { /* offline: no-op */ }
   };
+
+  const triage = async (status: "watch" | "skipped") => {
+    const body: any = { status };
+    if (status === "skipped") {
+      const reason = typeof window !== "undefined"
+        ? window.prompt("Why skip? (recorded as WHY NOT)", "Not a fit") : null;
+      if (reason === null) return;
+      body.reason = reason || "Skipped";
+    }
+    try {
+      const res = await apiFetch(`/matches/${match.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      if (res.ok) setGone(status);
+    } catch { /* offline: no-op */ }
+  };
+
+  if (gone === "skipped") return null;
 
   return (
     <article className="card oppcard">
@@ -71,7 +88,12 @@ export function JobCard({ match }: { match: any }) {
       <div className="row" style={{ marginTop: 10 }}>
         <a className="btn primary" href={`/review/${match.id}`} style={{ textDecoration: "none" }}>Review</a>
         <button className="btn" onClick={toggleSave}>{saved ? "Saved ✓" : "Save"}</button>
+        <button className="btn" onClick={() => triage("watch")}>{gone === "watch" ? "Watching" : "Watch"}</button>
+        <button className="btn" onClick={() => triage("skipped")}>Skip</button>
       </div>
+      {match.reasons_json?.skip_reason && (
+        <p className="small muted" style={{ margin: "8px 0 0" }}>Why not: {match.reasons_json.skip_reason}</p>
+      )}
     </article>
   );
 }

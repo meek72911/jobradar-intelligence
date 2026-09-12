@@ -75,3 +75,18 @@
 - Demo rows cleaned; test users + 1 demo company/2 postings kept. Tmp tokens destroyed.
 - REMAINING: rotate service_role + DB password (both in chat); provision anon/JWT
   into prod envs; embeddings; warm sessions; 50-app sprint.
+
+## 2026-09-12 — FINAL MASTER PLAN build (Chairman)
+- P1 ADOPTED: source_registry/health/circuit/conditional-cache/robots lib + 7 tests.
+- P2 ADOPTED: ATS detect registry, sitemap + JSON-LD extraction, canonical keys,
+  verification states, content-hash versioning + 8 tests.
+- P3 ADOPTED: freshness/quality/competitiveness/competition/momentum/opportunity
+  (exposed components) + triage + morning brief + 8 tests.
+- P4 ADOPTED: selective council (router/rules-fast-full, 6 advisors, blind review,
+  chairman with safety caps + poor-fit floor, budget+cache) + 8-case golden evals
+  enforced by test. Two engine bugs found by golden (cap order, specificity default).
+- P5 ADOPTED: outcome learning (source effectiveness, personal ranking with
+  min-sample guard) + watch/skip triage w/ why-not + watchlist + brief/analytics
+  routes + feed decisions UI + brief card.
+- Schema: 005_discovery_intel (16 tables) + 006_match_decisions (watch/skipped).
+  RLS policies + audit extended. 30 routes. 167 pytest, 91% coverage.

@@ -82,7 +82,12 @@ PER_USER_TABLES = [
     "ats_credentials",
     "status_updates",
     "referral_drafts",
+    "company_watchlists",
+    "council_sessions",
+    "evidence_records",
 ]
+# council votes/reviews/verdicts inherit ownership via session join:
+RELATED_TABLES = ["council_votes", "council_reviews", "council_verdicts"]
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
@@ -97,6 +102,9 @@ def test_policies_cover_all_per_user_tables():
     for t in PER_USER_TABLES:
         assert f"on {t}" in sql, f"missing RLS policy for {t}"
         assert "auth.uid() = user_id" in sql
+    for t in RELATED_TABLES:
+        assert f"on {t}" in sql, f"missing RLS policy for {t}"
+        assert "select user_id from council_sessions" in sql
 
 
 def _no_comments(sql: str) -> str:
@@ -106,9 +114,14 @@ def _no_comments(sql: str) -> str:
 def test_migrations_scope_user_id_correctly():
     shared = _read("supabase/migrations/001_shared.sql")
     peruser = _read("supabase/migrations/002_per_user.sql")
+    intel = _read("supabase/migrations/005_discovery_intel.sql")
     assert "user_id" not in _no_comments(shared)
     for t in PER_USER_TABLES:
-        assert t in peruser
+        assert t in peruser or t in intel, f"{t} missing from per-user migrations"
+    for t in ["source_registry", "posting_sources", "discovery_runs", "hiring_signals"]:
+        assert t in intel
+    # watch/skip triage states exist
+    assert "'watch'" in _read("supabase/migrations/006_match_decisions.sql")
 
 
 LIVE = bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_ANON_KEY"))

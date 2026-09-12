@@ -8,6 +8,7 @@ from .core.logging import log
 from .routes.applications import router as apps_router
 from .routes.health import router as health_router
 from .routes.inbox import router as inbox_router
+from .routes.intel import router as intel_router
 from .routes.invites import router as invites_router
 from .routes.jobs import router as jobs_router
 from .routes.metrics import router as metrics_router
@@ -56,6 +57,7 @@ app.include_router(inbox_router, tags=["inbox"])
 app.include_router(referral_router, tags=["referral"])
 app.include_router(invites_router, tags=["invites"])
 app.include_router(metrics_router, tags=["metrics"])
+app.include_router(intel_router, tags=["intel"])
 
 
 @app.get("/")

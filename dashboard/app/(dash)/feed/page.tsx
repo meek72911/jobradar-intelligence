@@ -19,6 +19,10 @@ export default function Feed() {
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
         .then((d) => { setItems(d); setState("ready"); })
         .catch(() => setState("error"));
+      apiFetch(`/brief/${uid}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((b) => { if (b) setBrief(b); })
+        .catch(() => {});
     });
   }, []);
 
@@ -31,6 +35,7 @@ export default function Feed() {
 
   const pending = items.filter((m) => m.status === "pending").length;
   const [pre, setPre] = useState("");
+  const [brief, setBrief] = useState<any>(null);
 
   const pretailorAll = async () => {
     const uid = await currentUserId();
@@ -48,6 +53,21 @@ export default function Feed() {
   return (
     <div>
       <h1 style={{ marginTop: 0 }}>Feed <span className="muted small">low competition first</span></h1>
+      {brief && (
+        <div className="card">
+          <div className="spread"><strong>Morning brief</strong><span className="pill">{brief.checked} checked</span></div>
+          <p className="small muted">
+            {brief.matched} match your profile · {brief.strong} strong ·{" "}
+            {brief.low_competition} low-competition · {brief.high_opportunity} high-opportunity
+          </p>
+          {brief.top?.map((t: any, i: number) => (
+            <div key={i} className="small" style={{ padding: "6px 0", borderTop: "1px solid var(--border)" }}>
+              <strong>{t.title}</strong> @ {t.company} — {t.opportunity}% · {t.competition}
+              <br /><span className="muted">{(t.why ?? []).join(" · ")}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="kpis">
         <KpiCard label="Matches" value={String(items.length)} />
         <KpiCard label="Pending review" value={String(pending)} />

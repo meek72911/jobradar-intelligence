@@ -64,6 +64,12 @@ class MiniQuery:
             r.update(copy.deepcopy(patch))
         return MiniQuery(self.db, self.table, self.rows)
 
+    def delete(self):
+        remaining = [r for r in self.db.tables[self.table] if r not in self.rows]
+        self.db.tables[self.table] = remaining
+        self.rows = []
+        return MiniQuery(self.db, self.table, [])
+
 
 class MiniResult:
     def __init__(self, data):
@@ -86,6 +92,7 @@ class MiniDB:
             "referral_signals": [],
             "referral_drafts": [],
             "ats_credentials": [],
+            "company_watchlists": [],
         }
         for table, rows in (seed or {}).items():
             self.tables[table] = copy.deepcopy(rows)

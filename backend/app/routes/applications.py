@@ -146,22 +146,27 @@ async def get_match(match_id: str, uid: str = Depends(current_user_id)):
     return m
 
 
-ALLOWED_MATCH_STATUS = {"pending", "saved", "approved", "rejected"}
+ALLOWED_MATCH_STATUS = {"pending", "saved", "watch", "skipped", "approved", "rejected"}
 
 
 @router.patch("/matches/{match_id}")
 async def set_match_status(
     match_id: str, body: dict, uid: str = Depends(current_user_id)
 ):
-    """Feed Save/unsave + review triage. Approved/applied flow through approvals/submit only."""
+    """Feed triage: save/watch/skip (+ why-not reason). Approved/applied flow via gate/submit only."""
     status = (body.get("status") or "").strip()
     if status not in ALLOWED_MATCH_STATUS:
         raise HTTPException(
             400, f"status must be one of {sorted(ALLOWED_MATCH_STATUS)}"
         )
     sb = supabase()
-    _match_or_404(sb, match_id, uid)
-    sb.table("matches").update({"status": status}).eq("id", match_id).execute()
+    m = _match_or_404(sb, match_id, uid)
+    patch: dict = {"status": status}
+    if status == "skipped" and body.get("reason"):
+        reasons = dict(m.get("reasons_json") or {})
+        reasons["skip_reason"] = str(body["reason"])[:300]
+        patch["reasons_json"] = reasons
+    sb.table("matches").update(patch).eq("id", match_id).execute()
     return {"ok": True, "status": status}
 
 
