@@ -393,3 +393,89 @@ export function LandingFooter() {
     </footer>
   );
 }
+
+/* ---------- theme shell: dark default, light on toggle (persisted) ---------- */
+export function LandingShell({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("jf-theme");
+      if (saved === "light" || saved === "dark") setTheme(saved);
+    } catch {
+      /* private mode: stay dark */
+    }
+  }, []);
+  const toggle = () => {
+    setTheme((t) => {
+      const n = t === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem("jf-theme", n);
+      } catch {
+        /* ignore */
+      }
+      return n;
+    });
+  };
+  return (
+    <div className={`landing ${theme}`}>
+      <button
+        className="theme-toggle"
+        onClick={toggle}
+        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        title={theme === "dark" ? "Light mode" : "Dark mode"}
+      >
+        {theme === "dark" ? (
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+        )}
+      </button>
+      <DynamicIsland />
+      {children}
+    </div>
+  );
+}
+
+/* ---------- Dynamic Island: live activity pill, expands to approvals ---------- */
+const ISLAND_MSGS = [
+  "92% match found · LOW COMPETITION",
+  "Resume tailored · 3 facts verified",
+  "2 approvals waiting for you",
+  "Receipt logged · Frontend Eng @ Acme",
+];
+
+const ISLAND_QUEUE = [
+  { t: "Frontend Engineer @ Acme", s: "92% · resume ready · answers ready" },
+  { t: "AI Engineer @ Stealth YC", s: "87% · resume ready · answers ready" },
+];
+
+export function DynamicIsland() {
+  const [open, setOpen] = useState(false);
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    if (open) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setIdx((i) => (i + 1) % ISLAND_MSGS.length), 4000);
+    return () => window.clearInterval(id);
+  }, [open ]);
+  return (
+    <div className={`island${open ? " open" : ""}`} role="status" aria-live="polite">
+      <button className="island-pill" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <span className="livedot" />
+        <span key={idx} className="island-msg">{ISLAND_MSGS[idx]}</span>
+        <span className="island-caret">{open ? "▾" : "▸"}</span>
+      </button>
+      {open && (
+        <div className="island-tray">
+          {ISLAND_QUEUE.map((q) => (
+            <div key={q.t} className="island-row">
+              <div><strong>{q.t}</strong><p>{q.s}</p></div>
+            </div>
+          ))}
+          <a href="/approvals" className="jf-btn big wide">Open approvals →</a>
+          <p className="island-note">Nothing submits until you approve.</p>
+        </div>
+      )}
+    </div>
+  );
+}

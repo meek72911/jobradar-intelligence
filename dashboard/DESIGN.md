@@ -19,12 +19,16 @@ Active system: `job-agent` (dark, dense, Linear-like). One accent, two typefaces
 - Keyboard: A = approve, R = reject on review page. Visible focus rings, AA contrast.
 
 ## Surfaces (two variants, one brand)
-- **Marketing `/` (light, JobFlow-style):** bg #f6f7fb, ink #101330, primary indigo #4f46e5,
-  white cards, lavender pill badges. Hero = pure HTML/CSS dashboard-mockup asset
-  (`components/landing.tsx` Mockup) + floating toast + hand-note, over a live
-  Three.js "signal field" backdrop (`components/ThreeHero.tsx` HeroBackdrop:
-  indigo wave lattice + emerald hit-sparks, mouse parallax, scroll fade,
-  masked by CSS gradients for readability). No Three.js elsewhere.
+- **Marketing `/` (dark default, light on toggle):** `LandingShell` owns the theme,
+  persisted to localStorage (`jf-theme`). Light variant: bg #f6f7fb, ink #101330,
+  indigo #4f46e5, white cards; dark re-skins every surface (nav, hero, mock, cards,
+  footer, Three.js fade mask). Hero = HTML/CSS workflow-mockup asset + floating
+  toast + hand-note, over the Three.js signal field (indigo lattice + emerald
+  hit-sparks converging on a match-beacon; static frame on weak devices). No
+  Three.js elsewhere.
+- **Dynamic Island:** fixed live pill (rotating status, 4s cadence) expanding to the
+  approval queue + CTA. Theme-aware glass in both modes; bottom-docked on mobile;
+  still under reduced-motion.
 - **App `/feed /review /tracker /settings` (dark, dense):** tokens above, sidebar shell.
 - Shared: max two typefaces, 4-state data views, 360px + desktop verified, keyboard A/R on review.
 

@@ -1,8 +1,8 @@
-import { Faq, Features, FactualTailoring, FinalCta, Hero, LandingFooter, LandingNav, MetricsStrip, Pricing, Steps, Trust } from "../components/landing";
+import { Faq, Features, FactualTailoring, FinalCta, Hero, LandingFooter, LandingNav, LandingShell, MetricsStrip, Pricing, Steps, Trust } from "../components/landing";
 
 export default function Home() {
   return (
-    <div className="landing light">
+    <LandingShell>
       <LandingNav />
       <Hero />
       <Features />
@@ -14,6 +14,6 @@ export default function Home() {
       <Faq />
       <FinalCta />
       <LandingFooter />
-    </div>
+    </LandingShell>
   );
 }
