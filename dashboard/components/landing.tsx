@@ -438,53 +438,8 @@ export function LandingShell({ children }: { children: ReactNode }) {
   return (
     <ThemeCtx.Provider value={{ theme, toggle }}>
       <div className={`landing ${theme}`}>
-        <DynamicIsland />
         {children}
       </div>
     </ThemeCtx.Provider>
-  );
-}
-
-/* ---------- Dynamic Island: live activity pill, expands to approvals ---------- */
-const ISLAND_MSGS = [
-  "92% match found · LOW COMPETITION",
-  "Resume tailored · 3 facts verified",
-  "2 approvals waiting for you",
-  "Receipt logged · Frontend Eng @ Acme",
-];
-
-const ISLAND_QUEUE = [
-  { t: "Frontend Engineer @ Acme", s: "92% · resume ready · answers ready" },
-  { t: "AI Engineer @ Stealth YC", s: "87% · resume ready · answers ready" },
-];
-
-export function DynamicIsland() {
-  const [open, setOpen] = useState(false);
-  const [idx, setIdx] = useState(0);
-  useEffect(() => {
-    if (open) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setIdx((i) => (i + 1) % ISLAND_MSGS.length), 4000);
-    return () => window.clearInterval(id);
-  }, [open ]);
-  return (
-    <div className={`island${open ? " open" : ""}`} role="status" aria-live="polite">
-      <button className="island-pill" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className="livedot" />
-        <span key={idx} className="island-msg">{ISLAND_MSGS[idx]}</span>
-        <span className="island-caret">{open ? "▾" : "▸"}</span>
-      </button>
-      {open && (
-        <div className="island-tray">
-          {ISLAND_QUEUE.map((q) => (
-            <div key={q.t} className="island-row">
-              <div><strong>{q.t}</strong><p>{q.s}</p></div>
-            </div>
-          ))}
-          <a href="/approvals" className="jf-btn big wide">Open approvals →</a>
-          <p className="island-note">Nothing submits until you approve.</p>
-        </div>
-      )}
-    </div>
   );
 }

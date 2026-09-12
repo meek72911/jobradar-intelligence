@@ -26,9 +26,8 @@ Active system: `job-agent` (dark, dense, Linear-like). One accent, two typefaces
   toast + hand-note, over the Three.js signal field (indigo lattice + emerald
   hit-sparks converging on a match-beacon; static frame on weak devices). No
   Three.js elsewhere.
-- **Dynamic Island:** fixed live pill (rotating status, 4s cadence) expanding to the
-  approval queue + CTA. Theme-aware glass in both modes; bottom-docked on mobile;
-  still under reduced-motion.
+- **Dynamic Island:** removed per user call — the floating nav pill carries the
+  brand; no second floating element competes with it.
 - **App `/feed /review /tracker /settings` (dark, dense):** tokens above, sidebar shell.
 - Shared: max two typefaces, 4-state data views, 360px + desktop verified, keyboard A/R on review.
 
