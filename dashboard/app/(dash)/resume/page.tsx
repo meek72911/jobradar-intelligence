@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { apiFetch, currentUserId } from "../../../lib/supabaseClient";
+import { apiFetch, authToken, currentUserId, API } from "../../../lib/supabaseClient";
 
 export default function Resume() {
   const [versions, setVersions] = useState<any[]>([]);
@@ -67,6 +67,36 @@ export default function Resume() {
         </div>
       </div>
       <div className="card">
+        <strong>Upload resume file</strong>
+        <p className="muted small">PDF, DOCX or TXT up to 5MB. Text is extracted server-side, then the standard pipeline.</p>
+        <div className="field"><label>Variant</label>
+          <select value={variant} onChange={(e) => setVariant(e.target.value)}>
+            <option value="base">Base</option>
+            <option value="ai_automation">AI / automation</option>
+            <option value="finance_adjacent">Finance-adjacent</option>
+          </select>
+        </div>
+        <div className="field"><label>File</label>
+          <input type="file" accept=".pdf,.docx,.txt,.md" onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const uid = await currentUserId();
+            if (!uid) return;
+            setMsg("Parsing file…");
+            const fd = new FormData();
+            fd.append("file", f);
+            fd.append("variant_key", variant);
+            const token = await authToken();
+            try {
+              const r = await fetch(`${API}/resumes/${uid}/upload-file`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: fd });
+              const j = await r.json();
+              if (!r.ok) throw new Error(j.detail ?? "parse failed");
+              setHealth(j.health);
+              setMsg(`Saved ${j.variant_key} as v${j.version}.`);
+              load(uid);
+            } catch (err: any) { setMsg(err.message ?? "Upload failed."); }
+          }} />
+        </div>
         <strong>Paste resume text</strong>
         <div className="field"><label>Variant</label>
           <select value={variant} onChange={(e) => setVariant(e.target.value)}>

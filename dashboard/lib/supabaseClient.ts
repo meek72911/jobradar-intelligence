@@ -42,6 +42,20 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   return fetch(`${API}${path}`, { ...init, headers });
 }
 
+/** Current bearer token (session JWT or dev fallback), or null. */
+export async function authToken(): Promise<string | null> {
+  try {
+    const { data } = await supabase().auth.getSession();
+    if (data.session?.access_token) return data.session.access_token;
+  } catch {
+    /* no Supabase env */
+  }
+  if (typeof window !== "undefined") {
+    const uid = window.localStorage.getItem("user_id");
+    if (uid) return `dev:${uid}`;
+  }
+  return null;
+}
 /** Current user id: session first, dev fallback second. Null = must sign in. */
 export async function currentUserId(): Promise<string | null> {
   try {

@@ -127,3 +127,9 @@
 - Demo profile broadened (Engineer/all-locations) -> 46 real matches in feed.
 - Still missing: 008 columns were applied late (caught by status blocks working
   as designed); Workday tenant discovery still manual.
+
+## 2026-09-12 — remaining profile gaps closed (Chairman)
+- PDF/DOCX/TXT upload pipeline (pypdf + python-docx, 5MB cap, encrypted/image-only
+  rejected, control-char sanitized) + per-job variant creator (snapshots gate-passed
+  diffs, no new LLM call) + migration 011 (open slug keys).
+- Fixtures committed (real PDF/DOCX binaries); 6 new tests.

@@ -182,9 +182,7 @@ async def _poll(ats: str, fetch, normalize) -> dict:
                         if not pid:
                             continue
                         old = known.get(row["ats_job_id"])
-                        changed, new_hash = version_changed(
-                            old, row.get("jd_text", "")
-                        )
+                        changed, new_hash = version_changed(old, row.get("jd_text", ""))
                         if changed:
                             versions.append(
                                 {
@@ -201,9 +199,9 @@ async def _poll(ats: str, fetch, normalize) -> dict:
                             versions[k : k + 100]
                         ).execute()
                     for pid in changed_ids:
-                        sb.table("postings").update(
-                            {"last_changed_at": now_iso}
-                        ).eq("id", pid).execute()
+                        sb.table("postings").update({"last_changed_at": now_iso}).eq(
+                            "id", pid
+                        ).execute()
                 st["jobsEmitted"] += len(rows)
                 log.info(f"{ats} ok {co.get('name')}")
             except Exception as e:

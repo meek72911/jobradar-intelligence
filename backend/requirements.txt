@@ -8,3 +8,6 @@ pyjwt>=2.0
 redis>=5.0
 numpy>=1.26
 playwright>=1.40
+pypdf>=4.0
+python-docx>=1.1
+python-multipart>=0.0.18

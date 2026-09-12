@@ -9,7 +9,6 @@ import {
   SwipePreview,
   TopOppCard,
   ago,
-  compOf,
   initials,
 } from "../../../components/home";
 
@@ -380,7 +379,7 @@ export default function Home() {
             )}
           </div>
 
-          {compOf(ranked[0]) == null && actionable.length === 0 && (
+          {actionable.length === 0 && feed.length === 0 && (
             <div className="rail-card">
               <strong className="small">No matches yet</strong>
               <p className="small muted">We&apos;re scanning your preferred companies and job sources.</p>

@@ -63,7 +63,10 @@ async def run_ashby_discovery():
                 st["jobsFound"] += len(jobs)
                 rows = [
                     stamp_seen(
-                        {"company_id": co["id"], **{k: v for k, v in j.items() if k != "form_def"}},
+                        {
+                            "company_id": co["id"],
+                            **{k: v for k, v in j.items() if k != "form_def"},
+                        },
                         now_iso,
                     )
                     for j in jobs

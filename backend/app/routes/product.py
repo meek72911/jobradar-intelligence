@@ -1,13 +1,16 @@
 """Logged-in product routes: profile, resumes, answers, settings, companies,
 applications, inbox, council. All user-scoped + ownership-checked."""
 
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from ..core.auth import current_user_id, require_user
 from ..core.logging import log
 from ..core.supabase import supabase
 from ..lib.council import ADVISORS, Budget, advise, complexity
 from ..lib.evidence import map_evidence, resume_health
+from ..lib.parsedocs import ParseError, check_variant_key, extract_text
 
 router = APIRouter()
 _council_budget = Budget()
@@ -70,8 +73,14 @@ async def upload_resume(user_id: str, body: dict, uid: str = Depends(current_use
     source = (body.get("source_text") or "").strip()
     if len(source) < 50:
         raise HTTPException(400, "resume text too short to analyze")
-    variant = body.get("variant_key", "base")
-    sb = supabase()
+    try:
+        variant = check_variant_key(body.get("variant_key", "base"))
+    except ParseError as e:
+        raise HTTPException(400, str(e))
+    return _store_resume(supabase(), user_id, source, variant)
+
+
+def _store_resume(sb, user_id: str, source: str, variant: str) -> dict:
     existing = (
         sb.table("resumes")
         .select("version")
@@ -103,6 +112,60 @@ async def upload_resume(user_id: str, body: dict, uid: str = Depends(current_use
         "version": version,
         "health": resume_health(source),
     }
+
+
+@router.post("/resumes/{user_id}/upload-file")
+async def upload_resume_file(
+    user_id: str,
+    file: Annotated[UploadFile, File(...)],
+    variant_key: str = Form("base"),
+    uid: str = Depends(current_user_id),
+):
+    """PDF/DOCX/TXT upload: extract text server-side, then the standard pipeline."""
+    require_user(user_id, uid)
+    try:
+        variant = check_variant_key(variant_key)
+        data = await file.read()
+        source = extract_text(file.filename or "", data)
+    except ParseError as e:
+        raise HTTPException(400, str(e))
+    finally:
+        await file.close()
+    return _store_resume(supabase(), user_id, source, variant)
+
+
+@router.post("/resumes/{user_id}/from-tailored")
+async def save_tailored_variant(
+    user_id: str, body: dict, uid: str = Depends(current_user_id)
+):
+    """Role-specific variant: snapshot an existing tailored diff as a named variant.
+    No new LLM call — the diff already passed the fabrication gate."""
+    require_user(user_id, uid)
+    try:
+        variant = check_variant_key(body.get("variant_key", ""))
+    except ParseError as e:
+        raise HTTPException(400, str(e))
+    sb = supabase()
+    owner = (
+        sb.table("matches")
+        .select("user_id,tailored_diff_json")
+        .eq("id", body.get("match_id", ""))
+        .single()
+        .execute()
+        .data
+    )
+    if not owner:
+        raise HTTPException(404, "match not found")
+    require_user(owner.get("user_id", ""), uid)
+    m = owner
+    diff = (m.get("tailored_diff_json") or {}).get(
+        "diff", m.get("tailored_diff_json") or {}
+    )
+    bullets = diff.get("bullets") or []
+    if not bullets:
+        raise HTTPException(409, "no tailored diff yet — run tailoring first")
+    source = (diff.get("summary") or "") + "\n" + "\n".join(f"- {b}" for b in bullets)
+    return _store_resume(sb, user_id, source.strip(), variant)
 
 
 @router.get("/answers/{user_id}")

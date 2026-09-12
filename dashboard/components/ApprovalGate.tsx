@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { apiFetch } from "../lib/supabaseClient";
+import { apiFetch, currentUserId } from "../lib/supabaseClient";
 import { ResumeDiff } from "./ResumeDiff";
 
 export function ApprovalGate({ matchId }: { matchId: string }) {
@@ -8,6 +8,24 @@ export function ApprovalGate({ matchId }: { matchId: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [submitState, setSubmitState] = useState<"idle" | "running" | "failed" | "done">("idle");
+  const [variantKey, setVariantKey] = useState("");
+  const [variantMsg, setVariantMsg] = useState("");
+
+  const saveVariant = async () => {
+    const key = variantKey.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40);
+    if (!key) { setVariantMsg("Name the variant first (letters, digits, _)."); return; }
+    const uid = await currentUserId();
+    if (!uid) { setVariantMsg("Sign in first."); return; }
+    setVariantMsg("Saving…");
+    try {
+      const r = await apiFetch(`/resumes/${uid}/from-tailored`, {
+        method: "POST", body: JSON.stringify({ match_id: matchId, variant_key: key }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail ?? "save failed");
+      setVariantMsg(`Saved as variant "${j.variant_key}" v${j.version}.`);
+    } catch (e: any) { setVariantMsg(e.message ?? "Save failed."); }
+  };
 
   // Lane E instant diff: a pre-tailored diff (Lane B worker) renders with zero LLM wait.
   useEffect(() => {
@@ -108,6 +126,15 @@ export function ApprovalGate({ matchId }: { matchId: string }) {
           <p className="small muted">Receipt logged with timestamp, answers, resume version and attempt history. See Tracker.</p>
         </div>
       )}
+      <div className="card" style={{ marginTop: 12 }}>
+        <strong>Role-specific variant</strong>
+        <p className="small muted">Snapshot this tailored diff as a reusable variant (no new AI call — already gate-passed).</p>
+        <div className="row">
+          <input value={variantKey} onChange={(e) => setVariantKey(e.target.value)} placeholder="e.g. frontend_acme" aria-label="Variant name" style={{ flex: 1 }} />
+          <button className="btn" onClick={saveVariant} disabled={busy || !diff}>Save as variant</button>
+        </div>
+        {variantMsg && <p className="small muted">{variantMsg}</p>}
+      </div>
       <div className="row" style={{ marginTop: 12 }}>
         <button className="btn primary glow-orange" onClick={() => decide("approve")} disabled={busy}>Approve (manual submit)</button>
         <button className="btn" onClick={submitNow} disabled={busy || submitState === "running"}>
