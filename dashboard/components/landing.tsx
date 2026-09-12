@@ -316,8 +316,8 @@ export function Trust() {
 
 /* ---------- verified project metrics (plan item 55 — no fiction) ---------- */
 const PROOF = [
-  ["30", "API routes"],
-  ["167", "pytest tests"],
+  ["42", "API routes"],
+  ["178", "pytest tests"],
   ["91%", "test coverage"],
   ["4/4", "Chromium adapter E2E"],
   ["0", "fabrication tolerance"],

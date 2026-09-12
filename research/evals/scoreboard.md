@@ -2,7 +2,7 @@
 
 | Metric | 2026-09-12 advance pass |
 |---|---|
-| pytest | 167 passed (159 + 8 browser E2E), 1 skipped (live-RLS needs keys) |
+| pytest | 178 passed (170 + 8 browser E2E), 1 skipped (live-RLS needs keys) |
 | Coverage | 91% (gate 85 in CI) |
 | Lint/format | ruff clean, format clean (py39-pinned) |
 | Submit success (real Chromium, 4 adapters) | 4/4 PASS vs local fixtures |
@@ -11,4 +11,4 @@
 | Fuzz robustness | garbage-input suite over all parsers/normalizers; 2 real bugs found+fixed |
 | Invites per 100 apps | endpoint live (`/metrics/interviews/{user_id}`), awaiting real data |
 | Cost per verified submit | $0 infra + OpenRouter per-use |
-| Dashboard | tsc clean, oxlint 0 errors, build 11/11, 8 routes all 200 |
+| Dashboard | tsc clean, oxlint 0 errors, build 22/22, 18 routes all 200 |
