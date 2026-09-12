@@ -26,7 +26,16 @@ export default function Login() {
       <h1 style={{ marginTop: 0 }}>Job Agent</h1>
       <p className="muted small">Sign in with your Supabase account. API calls carry your session token.</p>
       {!hasSupabaseEnv() && (
-        <div className="error">Supabase env not configured — set user_id in localStorage for backend-only dev.</div>
+        <div className="card" style={{ marginTop: 12 }}>
+          <strong>Local tour mode</strong>
+          <p className="muted small">No login needed. Continue with the demo identity — the API runs in dev-bypass.</p>
+          <button className="btn primary" onClick={() => {
+            window.localStorage.setItem("user_id", "85cec785-c9e0-4b22-83cf-e6e27356e3b7");
+            window.location.href = "/home";
+          }}>
+            Enter without login →
+          </button>
+        </div>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
         <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" type="email" aria-label="Email" />
