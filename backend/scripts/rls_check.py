@@ -4,23 +4,41 @@ users (seed one row each first). Exits nonzero on ANY leak.
 
 Env: SUPABASE_URL, SUPABASE_ANON_KEY, USER_A_JWT, USER_B_JWT, USER_A_ID, USER_B_ID
 """
+
 from __future__ import annotations
+
 import os
 import sys
 
-TABLES = ["profiles", "resumes", "matches", "applications", "receipts",
-          "ats_credentials", "status_updates", "referral_drafts"]
+TABLES = [
+    "profiles",
+    "resumes",
+    "matches",
+    "applications",
+    "receipts",
+    "ats_credentials",
+    "status_updates",
+    "referral_drafts",
+]
 
 
 def client_for(jwt: str):
     from supabase import create_client
+
     c = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_ANON_KEY"])
     c.postgrest.auth(jwt)
     return c
 
 
 def main() -> int:
-    need = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "USER_A_JWT", "USER_B_JWT", "USER_A_ID", "USER_B_ID"]
+    need = [
+        "SUPABASE_URL",
+        "SUPABASE_ANON_KEY",
+        "USER_A_JWT",
+        "USER_B_JWT",
+        "USER_A_ID",
+        "USER_B_ID",
+    ]
     missing = [k for k in need if not os.environ.get(k)]
     if missing:
         print(f"missing env: {missing}")

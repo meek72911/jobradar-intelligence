@@ -5,6 +5,7 @@ Usage: python3 scripts/ats_validation.py  (run from backend/ so `app` imports)
 """
 
 from __future__ import annotations
+
 import asyncio
 import os
 import sys
@@ -22,9 +23,20 @@ FIXTURES = {
 ANSWERS = {"name": "Validation Bot", "email": "bot@example.com", "phone": "15551234567"}
 
 
+def _write_resume(path: str) -> None:
+    with open(path, "wb") as f:
+        f.write(b"%PDF-1.4 validation")
+
+
+def _write_report(path: str, text: str) -> None:
+    with open(path, "w") as f:
+        f.write(text + "\n")
+
+
 async def validate_one(ats: str) -> dict:
     from playwright.async_api import async_playwright
-    from app.adapters import greenhouse, lever, ashby, workday
+
+    from app.adapters import ashby, greenhouse, lever, workday
 
     mod = {
         "greenhouse": greenhouse,
@@ -36,8 +48,7 @@ async def validate_one(ats: str) -> dict:
     result: dict = {"ats": ats, "fixture": os.path.basename(fixture)}
     with tempfile.TemporaryDirectory() as tmp:
         resume = os.path.join(tmp, "resume.pdf")
-        with open(resume, "wb") as f:
-            f.write(b"%PDF-1.4 validation")
+        await asyncio.to_thread(_write_resume, resume)
         attempts: list = []
         # wrap flow to capture attempts AND time it
         orig = mod.submit_flow
@@ -58,7 +69,7 @@ async def validate_one(ats: str) -> dict:
                 t0 = time.monotonic()
                 try:
                     ok = await timed(page, f"file://{fixture}", ANSWERS, resume)
-                except Exception as e:  # noqa: BLE001 — recorded, not raised
+                except Exception as e:
                     ok, attempts = (
                         False,
                         attempts + [f"harness: {type(e).__name__}: {e}"],
@@ -103,8 +114,7 @@ def report(results: list[dict]) -> str:
 async def main() -> None:
     results = [await validate_one(ats) for ats in FIXTURES]
     out = os.path.join(os.getcwd(), "..", "research", "evals", "ats_validation.md")
-    with open(out, "w") as f:
-        f.write(report(results) + "\n")
+    await asyncio.to_thread(_write_report, out, report(results))
     print(report(results).split("</details>")[0])
     if not all(r["receipt_ok"] for r in results):
         sys.exit(1)
