@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture: Lever-like form</title></head>
+<body>
+<form id="application" onsubmit="document.getElementById('done').textContent='Thank you! Application received.'; return false;">
+  <input name="name" type="text">
+  <input name="email" type="email">
+  <input name="phone" type="tel">
+  <input name="resume" type="file">
+  <button type="submit">Submit application</button>
+</form>
+<p id="done"></p>
+</body>
+</html>

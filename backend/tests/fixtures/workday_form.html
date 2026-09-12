@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture: Workday-like wizard</title></head>
+<body>
+<div id="step-personal">
+  <input data-automation-id="legalNameSection_firstName" type="text">
+  <input data-automation-id="email" type="email">
+  <input data-automation-id="phone-number" type="tel">
+  <input data-automation-id="file-upload-input" type="file">
+  <button id="to-review">Next</button>
+</div>
+<div id="step-review" style="display:none">
+  <button data-automation-id="bottom-navigation-submit-button" id="submit">Submit</button>
+</div>
+<p id="done"></p>
+<script>
+document.getElementById('to-review').addEventListener('click', () => {
+  document.getElementById('step-personal').style.display = 'none';
+  document.getElementById('step-review').style.display = 'block';
+});
+document.getElementById('submit').addEventListener('click', () => {
+  document.getElementById('done').textContent = "Thank you, we'll be in touch.";
+});
+</script>
+</body>
+</html>

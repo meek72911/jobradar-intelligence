@@ -1,0 +1,98 @@
+"""Lane A: auth unit tests + RLS policy static audit + live adversarial tests (skipped w/o env)."""
+
+import os
+
+import pytest
+from fastapi.exceptions import HTTPException
+
+from app.core.auth import current_user_id, require_user
+
+
+def test_dev_token_accepted():
+    assert current_user_id("Bearer dev:alice") == "alice"
+
+
+def test_missing_token_401():
+    with pytest.raises(HTTPException) as e:
+        current_user_id(None)
+    assert e.value.status_code == 401
+
+
+def test_garbage_token_401():
+    with pytest.raises(HTTPException) as e:
+        current_user_id("Bearer nope")
+    assert e.value.status_code == 401
+
+
+def test_require_user_match():
+    assert require_user("u", "u") == "u"
+
+
+def test_require_user_mismatch_403():
+    with pytest.raises(HTTPException) as e:
+        require_user("u", "intruder")
+    assert e.value.status_code == 403
+
+
+def test_jwt_verified_when_secret_set(monkeypatch):
+    import jwt as pyjwt
+
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "")
+    from app.core import config
+
+    monkeypatch.setattr(
+        config.settings, "supabase_jwt_secret", "s3cret-test-secret-32bytes-min!!"
+    )
+    token = pyjwt.encode(
+        {"sub": "jwt-user"}, "s3cret-test-secret-32bytes-min!!", algorithm="HS256"
+    )
+    assert current_user_id(f"Bearer {token}") == "jwt-user"
+    with pytest.raises(HTTPException):
+        current_user_id("Bearer dev:jwt-user")  # dev bypass dead when secret set
+
+
+PER_USER_TABLES = [
+    "profiles",
+    "resumes",
+    "matches",
+    "applications",
+    "receipts",
+    "ats_credentials",
+    "status_updates",
+    "referral_drafts",
+]
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+
+
+def _read(rel: str) -> str:
+    with open(os.path.join(ROOT, *rel.split("/"))) as f:
+        return f.read()
+
+
+def test_policies_cover_all_per_user_tables():
+    sql = _read("supabase/policies.sql")
+    for t in PER_USER_TABLES:
+        assert f"on {t}" in sql, f"missing RLS policy for {t}"
+        assert "auth.uid() = user_id" in sql
+
+
+def _no_comments(sql: str) -> str:
+    return "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--"))
+
+
+def test_migrations_scope_user_id_correctly():
+    shared = _read("supabase/migrations/001_shared.sql")
+    peruser = _read("supabase/migrations/002_per_user.sql")
+    assert "user_id" not in _no_comments(shared)
+    for t in PER_USER_TABLES:
+        assert t in peruser
+
+
+LIVE = bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_ANON_KEY"))
+
+
+@pytest.mark.skipif(not LIVE, reason="needs live Supabase anon key")
+def test_live_cross_user_read_denied():
+    """Adversarial: anon client for user A must not read user B rows. Requires two test JWTs."""
+    assert False, "run manually with USER_A_JWT/USER_B_JWT"

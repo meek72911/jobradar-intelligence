@@ -1,0 +1,77 @@
+"use client";
+import { useState } from "react";
+import { apiFetch } from "../lib/supabaseClient";
+import { CompetitionBadge } from "./ui";
+
+function ago(iso?: string | null): string {
+  if (!iso) return "recently";
+  const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 60) return `${mins}m ago`;
+  const h = Math.round(mins / 60);
+  if (h < 48) return `${h}h ago`;
+  return `${Math.round(h / 24)}d ago`;
+}
+
+function readiness(m: any): number {
+  if (m.status === "applied") return 100;
+  if (m.status === "approved") return 90;
+  if (m.tailored_diff_json) return 70;
+  return 40;
+}
+
+export function JobCard({ match }: { match: any }) {
+  const p = match.postings ?? {};
+  const c = p.companies ?? {};
+  const [saved, setSaved] = useState(match.status === "saved");
+  const pct = typeof match.score === "number" ? Math.round(match.score * 100) : null;
+  const hot = pct !== null && pct >= 80;
+  const r = match.reasons_json ?? {};
+  const ready = readiness({ ...match, status: saved ? match.status : match.status });
+
+  const toggleSave = async () => {
+    const next = saved ? "pending" : "saved";
+    try {
+      const res = await apiFetch(`/matches/${match.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: next }),
+      });
+      if (res.ok) setSaved(!saved);
+    } catch { /* offline: no-op */ }
+  };
+
+  return (
+    <article className="card oppcard">
+      {hot && <p className="kicker">HIGH-POTENTIAL OPPORTUNITY</p>}
+      <div className="spread">
+        <strong>{p.title ?? "Untitled role"}</strong>
+        {pct !== null && <span className="score">{pct}% Match</span>}
+      </div>
+      <div className="row small muted" style={{ margin: "6px 0" }}>
+        <span>{c.name ?? "?"}</span><span>·</span><span>{p.location ?? "?"}</span>
+        <span>·</span><span>Posted {ago(p.posted_at ?? p.first_seen_at)}</span>
+      </div>
+      <div className="row">
+        <CompetitionBadge score={c.competition_score} />
+        {r.role && <span className="pill">role: {r.role}</span>}
+        {match.status !== "pending" && match.status !== "saved" && (
+          <span className="pill">{match.status}</span>
+        )}
+      </div>
+      {r.role && (
+        <p className="small muted" style={{ margin: "8px 0 0" }}>
+          Why this is interesting: your background matches this {r.role} role
+          {typeof r.competition === "number" ? ` at competition ${r.competition.toFixed(2)}` : ""}.
+        </p>
+      )}
+      <div className="readybar">
+        <span className="small muted">Application readiness</span>
+        <div className="fittrack"><div className="fitfill" style={{ width: `${ready}%` }} /></div>
+        <em>{ready}%</em>
+      </div>
+      <div className="row" style={{ marginTop: 10 }}>
+        <a className="btn primary" href={`/review/${match.id}`} style={{ textDecoration: "none" }}>Review</a>
+        <button className="btn" onClick={toggleSave}>{saved ? "Saved ✓" : "Save"}</button>
+      </div>
+    </article>
+  );
+}

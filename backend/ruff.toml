@@ -1,0 +1,6 @@
+# Bound to the deploy interpreter (system python3.9).
+# UP007/UP045 would emit 3.10 `X | Y` syntax (FastAPI evaluates dependency
+# annotations at import -> hard crash on 3.9). BLE001: adapters log every
+# catch into attempt logs by design. B006: FastAPI `{}` body defaults, never mutated.
+target-version = "py39"
+ignore = ["UP007", "UP045", "BLE001", "B006"]

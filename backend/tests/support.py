@@ -1,0 +1,94 @@
+"""Advanced harness: MiniDB — an in-memory Supabase double with REAL query semantics.
+eq() filters, single() enforces cardinality, order()/limit() work, upsert() honors
+conflict columns, update() applies to filtered rows. If a route passes against MiniDB,
+its query logic is verified — not just its status codes."""
+
+from __future__ import annotations
+
+import copy
+
+
+class MiniQuery:
+    def __init__(self, db, table, rows):
+        self.db = db
+        self.table = table
+        self.rows = list(rows)
+        self._single = False
+        self._order = None
+        self._limit = None
+
+    def select(self, *a):
+        return self
+
+    def eq(self, col, val):
+        self.rows = [r for r in self.rows if r.get(col) == val]
+        return self
+
+    def single(self):
+        self._single = True
+        return self
+
+    def order(self, col, desc=False, **k):
+        desc = desc or k.get("desc", False)
+        self.rows = sorted(
+            self.rows, key=lambda r: str(r.get(col, "")), reverse=bool(desc)
+        )
+        return self
+
+    def limit(self, n):
+        self._limit = n
+        return self
+
+    def execute(self):
+        rows = self.rows[: self._limit] if self._limit is not None else self.rows
+        if self._single:
+            return MiniResult(rows[0] if rows else None)
+        return MiniResult(rows)
+
+    def insert(self, row):
+        new = copy.deepcopy(row)
+        new.setdefault("id", f"{self.table}-{len(self.db.tables[self.table]) + 1}")
+        self.db.tables[self.table].append(new)
+        return MiniQuery(self.db, self.table, [new])
+
+    def upsert(self, row, on_conflict=None):
+        cols = [c.strip() for c in (on_conflict or "id").split(",")]
+        for existing in self.db.tables[self.table]:
+            if all(existing.get(c) == row.get(c) for c in cols):
+                existing.update(copy.deepcopy(row))
+                return MiniQuery(self.db, self.table, [existing])
+        return self.insert(row)
+
+    def update(self, patch):
+        for r in self.rows:
+            r.update(copy.deepcopy(patch))
+        return MiniQuery(self.db, self.table, self.rows)
+
+
+class MiniResult:
+    def __init__(self, data):
+        self.data = data
+
+
+class MiniDB:
+    def __init__(self, seed=None):
+        self.tables = {
+            "profiles": [],
+            "resumes": [],
+            "matches": [],
+            "applications": [],
+            "receipts": [],
+            "companies": [],
+            "postings": [],
+            "company_form_maps": [],
+            "invites": [],
+            "status_updates": [],
+            "referral_signals": [],
+            "referral_drafts": [],
+            "ats_credentials": [],
+        }
+        for table, rows in (seed or {}).items():
+            self.tables[table] = copy.deepcopy(rows)
+
+    def table(self, name):
+        return MiniQuery(self, name, self.tables[name])

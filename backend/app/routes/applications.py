@@ -1,0 +1,179 @@
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..core.auth import current_user_id, require_user
+from ..core.supabase import supabase
+from ..lib.fabcheck import check_tailored
+from ..lib.openrouter import tailor
+
+router = APIRouter()
+
+
+def _match_or_404(sb, match_id: str, uid: str) -> dict:
+    m = sb.table("matches").select("*").eq("id", match_id).single().execute().data
+    if not m:
+        raise HTTPException(404, "match not found")
+    require_user(m["user_id"], uid)
+    return m
+
+
+@router.post("/tailoring/run/{match_id}")
+async def tailoring_run(match_id: str, uid: str = Depends(current_user_id)):
+    sb = supabase()
+    m = (
+        sb.table("matches")
+        .select("*, postings(jd_text)")
+        .eq("id", match_id)
+        .single()
+        .execute()
+        .data
+    )
+    if not m:
+        raise HTTPException(404, "match not found")
+    require_user(m["user_id"], uid)
+    resume = (
+        sb.table("resumes")
+        .select("*")
+        .eq("user_id", m["user_id"])
+        .order("version", desc=True)
+        .limit(1)
+        .execute()
+        .data[0]
+    )
+    out = await tailor(resume["source_text"], (m["postings"] or {}).get("jd_text", ""))
+    check = check_tailored(out, resume["source_text"])
+    if not check["ok"]:
+        raise HTTPException(
+            422, f"tailoring blocked by fabrication check: {check['unsupported']}"
+        )
+    sb.table("matches").update(
+        {"tailored_diff_json": {"diff": out, "fabcheck": check}}
+    ).eq("id", match_id).execute()
+    return {"diff": out, "fabcheck": check}
+
+
+@router.post("/approvals/{match_id}/approve")
+async def approve(
+    match_id: str,
+    resume_version: int,
+    answers: dict = {},
+    uid: str = Depends(current_user_id),
+):
+    sb = supabase()
+    m = _match_or_404(sb, match_id, uid)
+    app = (
+        sb.table("applications")
+        .insert(
+            {
+                "user_id": m["user_id"],
+                "posting_id": m["posting_id"],
+                "resume_version": resume_version,
+                "intended_answers_json": answers,
+                "approval_state": "approved",
+            }
+        )
+        .execute()
+        .data[0]
+    )
+    sb.table("matches").update({"status": "approved"}).eq("id", match_id).execute()
+    return app
+
+
+@router.post("/approvals/{match_id}/reject")
+async def reject(match_id: str, uid: str = Depends(current_user_id)):
+    sb = supabase()
+    _match_or_404(sb, match_id, uid)
+    sb.table("matches").update({"status": "rejected"}).eq("id", match_id).execute()
+    return {"ok": True}
+
+
+@router.post("/applications/{app_id}/receipt")
+async def receipt(app_id: str, fields: dict = {}, uid: str = Depends(current_user_id)):
+    """Manual-submit receipt (Phase 1). Phase 2 Playwright calls same table with method=playwright."""
+    sb = supabase()
+    app = sb.table("applications").select("*").eq("id", app_id).single().execute().data
+    if not app:
+        raise HTTPException(404, "application not found")
+    require_user(app["user_id"], uid)
+    r = (
+        sb.table("receipts")
+        .insert(
+            {
+                "user_id": app["user_id"],
+                "application_id": app_id,
+                "method": "manual",
+                "fields_json": fields,
+            }
+        )
+        .execute()
+        .data[0]
+    )
+    sb.table("matches").update({"status": "applied"}).eq("user_id", app["user_id"]).eq(
+        "posting_id", app["posting_id"]
+    ).execute()
+    return r
+
+
+@router.get("/feed/{user_id}")
+async def feed(user_id: str, uid: str = Depends(current_user_id)):
+    require_user(user_id, uid)
+    sb = supabase()
+    return (
+        sb.table("matches")
+        .select("*, postings(*, companies(*))")
+        .eq("user_id", user_id)
+        .order("score", desc=True)
+        .limit(50)
+        .execute()
+        .data
+    )
+
+
+@router.get("/matches/{match_id}")
+async def get_match(match_id: str, uid: str = Depends(current_user_id)):
+    """Instant-diff UX: review page loads a pre-tailored diff with zero LLM wait."""
+    sb = supabase()
+    m = (
+        sb.table("matches")
+        .select("*, postings(*, companies(*))")
+        .eq("id", match_id)
+        .single()
+        .execute()
+        .data
+    )
+    if not m:
+        raise HTTPException(404, "match not found")
+    require_user(m["user_id"], uid)
+    return m
+
+
+ALLOWED_MATCH_STATUS = {"pending", "saved", "approved", "rejected"}
+
+
+@router.patch("/matches/{match_id}")
+async def set_match_status(
+    match_id: str, body: dict, uid: str = Depends(current_user_id)
+):
+    """Feed Save/unsave + review triage. Approved/applied flow through approvals/submit only."""
+    status = (body.get("status") or "").strip()
+    if status not in ALLOWED_MATCH_STATUS:
+        raise HTTPException(
+            400, f"status must be one of {sorted(ALLOWED_MATCH_STATUS)}"
+        )
+    sb = supabase()
+    _match_or_404(sb, match_id, uid)
+    sb.table("matches").update({"status": status}).eq("id", match_id).execute()
+    return {"ok": True, "status": status}
+
+
+@router.get("/tracker/{user_id}")
+async def tracker(user_id: str, uid: str = Depends(current_user_id)):
+    require_user(user_id, uid)
+    sb = supabase()
+    return (
+        sb.table("receipts")
+        .select("*, applications(*, postings(*, companies(*)))")
+        .eq("user_id", user_id)
+        .order("submitted_at", desc=True)
+        .execute()
+        .data
+    )

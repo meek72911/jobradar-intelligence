@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture: Greenhouse-like form</title></head>
+<body>
+<form id="application" onsubmit="document.getElementById('done').textContent='Thank you! Application received.'; return false;">
+  <input id="first_name" name="first_name" type="text">
+  <input id="last_name" name="last_name" type="text">
+  <input id="email" name="email" type="email">
+  <input id="phone" name="phone" type="tel">
+  <input id="resume" name="resume" type="file">
+  <button id="submit_app" type="submit">Submit Application</button>
+</form>
+<p id="done"></p>
+</body>
+</html>

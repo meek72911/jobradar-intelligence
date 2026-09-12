@@ -1,0 +1,199 @@
+from __future__ import annotations
+
+import httpx
+
+from ..core.logging import log
+from ..core.supabase import supabase
+from ..lib.rate_limit import throttle
+
+
+def new_status(ats: str) -> dict:
+    return {
+        "ats": ats,
+        "status": "ok",
+        "boards": 0,
+        "boardsOk": 0,
+        "jobsFound": 0,
+        "jobsEmitted": 0,
+        "errors": [],
+    }
+
+
+async def fetch_greenhouse_board(client: httpx.AsyncClient, token: str) -> list[dict]:
+    """?content=true embeds full JD HTML in the list response — no per-job calls."""
+    await throttle("boards-api.greenhouse.io")
+    r = await client.get(
+        f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true",
+        timeout=30,
+    )
+    r.raise_for_status()
+    return r.json().get("jobs", [])
+
+
+async def fetch_greenhouse_questions(
+    client: httpx.AsyncClient, token: str, job_id: str
+) -> dict:
+    """H1 harvester: full application form schema for one job — no browser needed."""
+    await throttle("boards-api.greenhouse.io")
+    r = await client.get(
+        f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs/{job_id}?questions=true",
+        timeout=30,
+    )
+    r.raise_for_status()
+    j = r.json()
+    return {
+        "questions": j.get("questions", []),
+        "location_questions": j.get("location_questions", []),
+        "compliance": j.get("compliance", []),
+    }
+
+
+def normalize_greenhouse(company_id: str, j: dict) -> dict:
+    loc = j.get("location") or {}
+    return {
+        "company_id": company_id,
+        "ats_job_id": str(j["id"]),
+        "title": j.get("title"),
+        "location": loc.get("name") if isinstance(loc, dict) else loc,
+        "url": j.get("absolute_url"),
+        "jd_text": j.get("content"),
+        "posted_at": j.get("first_published") or j.get("updated_at"),
+    }
+
+
+async def fetch_lever_board(client: httpx.AsyncClient, token: str) -> list[dict]:
+    """mode=json mandatory; default limit is 25 — ask for 200."""
+    await throttle("api.lever.co")
+    r = await client.get(
+        f"https://api.lever.co/v0/postings/{token}?mode=json&limit=200", timeout=30
+    )
+    r.raise_for_status()
+    data = r.json()
+    return data if isinstance(data, list) else data.get("data", [])
+
+
+def normalize_lever(company_id: str, j: dict) -> dict:
+    import datetime
+
+    posted = None
+    created = j.get("createdAt")
+    # epoch MILLISECONDS — not seconds, not ISO. Anything else -> None, never crash.
+    if isinstance(created, bool):
+        created = None
+    if isinstance(created, (int, float)):
+        try:
+            posted = datetime.datetime.fromtimestamp(
+                created / 1000, tz=datetime.timezone.utc
+            ).isoformat()
+        except (OverflowError, OSError, ValueError):
+            posted = None
+    return {
+        "company_id": company_id,
+        "ats_job_id": j.get("id"),
+        "title": j.get("text"),
+        "location": (j.get("categories") or {}).get("location"),
+        "url": j.get("hostedUrl"),
+        "jd_text": j.get("description") or j.get("descriptionPlain"),
+        "posted_at": posted,
+    }
+
+
+async def _poll(ats: str, fetch, normalize) -> dict:
+    st = new_status(ats)
+    sb = supabase()
+    companies = (
+        sb.table("companies").select("*").eq("ats_type", ats).execute().data or []
+    )
+    async with httpx.AsyncClient(timeout=30) as c:
+        for co in companies:
+            token = co.get("ats_board_token")
+            if not token:
+                continue
+            st["boards"] += 1
+            try:
+                jobs = await fetch(c, token)
+                st["boardsOk"] += 1
+                st["jobsFound"] += len(jobs)
+                for j in jobs:
+                    sb.table("postings").upsert(
+                        normalize(co["id"], j), on_conflict="company_id,ats_job_id"
+                    ).execute()
+                    st["jobsEmitted"] += 1
+                log.info(f"{ats} ok {co.get('name')}")
+            except Exception as e:
+                st["errors"].append(f"{ats}:{token}: {type(e).__name__}: {e}")
+                log.error(f"{ats} fail {co.get('name')}: {e}", exc_info=True)
+    if st["errors"] and st["boardsOk"] == 0 and st["boards"] > 0:
+        st["status"] = "failed"
+    elif st["errors"]:
+        st["status"] = "degraded"
+    return st
+
+
+async def run_greenhouse_discovery() -> dict:
+    return await _poll("greenhouse", fetch_greenhouse_board, normalize_greenhouse)
+
+
+async def run_lever_discovery() -> dict:
+    return await _poll("lever", fetch_lever_board, normalize_lever)
+
+
+async def harvest_form_maps() -> dict:
+    """H1+H2: pull form schemas into company_form_maps — free maps, zero browser time."""
+    from ..adapters.ashby import fetch_ashby_board
+
+    sb = supabase()
+    harvested, errors = 0, []
+    async with httpx.AsyncClient(timeout=30) as c:
+        gh = (
+            sb.table("companies")
+            .select("*")
+            .eq("ats_type", "greenhouse")
+            .execute()
+            .data
+            or []
+        )
+        for co in gh:
+            token = co.get("ats_board_token")
+            if not token:
+                continue
+            try:
+                jobs = await fetch_greenhouse_board(c, token)
+                if not jobs:
+                    continue
+                schema = await fetch_greenhouse_questions(c, token, str(jobs[0]["id"]))
+                sb.table("company_form_maps").upsert(
+                    {
+                        "company_id": co["id"],
+                        "ats_type": "greenhouse",
+                        "form_schema_json": schema,
+                    },
+                    on_conflict="company_id",
+                ).execute()
+                harvested += 1
+            except Exception as e:
+                errors.append(f"greenhouse:{token}: {e}")
+        ash = (
+            sb.table("companies").select("*").eq("ats_type", "ashby").execute().data
+            or []
+        )
+        for co in ash:
+            token = co.get("ats_board_token")
+            if not token:
+                continue
+            try:
+                jobs = await fetch_ashby_board(c, token)
+                if not jobs:
+                    continue
+                sb.table("company_form_maps").upsert(
+                    {
+                        "company_id": co["id"],
+                        "ats_type": "ashby",
+                        "form_schema_json": jobs[0].get("form_def", {}),
+                    },
+                    on_conflict="company_id",
+                ).execute()
+                harvested += 1
+            except Exception as e:
+                errors.append(f"ashby:{token}: {e}")
+    return {"harvested": harvested, "errors": errors}

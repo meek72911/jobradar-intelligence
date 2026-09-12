@@ -1,0 +1,64 @@
+# Decision Log (append-only)
+
+## 2026-09-11 — build-all kickoff (Chairman)
+- ADOPT lanes A–E as specified; kill list enforced at triage.
+- ADOPT Python core + thin TS edges (no rewrite; recorded in prior council).
+- ADOPT free-tier-only infra (Oracle free VM + self-hosted Steel path).
+- PARK replay build until 10 recorded submits; Red-Team conditions apply.
+- KILL auto-send permanently (charter violation).
+
+## 2026-09-11 — build-all complete (Chairman)
+- Lane A ADOPTED: JWT/dev-bypass auth on all user routes; 401/403 matrix tested;
+  policy-file audit + migration-scope tests green; live RLS adversarial test parked (needs keys).
+- Lane C ADOPTED: GH ?content=true/?questions=true, Lever mode=json+epoch-ms fix, Ashby
+  form-def capture, status blocks, HN parser, Workday cxs poller (limit-20 + unsafe-page
+  abort bugs caught by tests, fixed). Workday capped to in-DB companies per council amendment.
+- Lane B ADOPTED: fabcheck gate enforced in tailor route (422) + pretailor worker;
+  interview metric endpoint; calibration hook with PRD defaults.
+- Lane D ADOPTED: ActionCache, ReplayRecorder footing (full replay stays PARKED per backlog);
+  REAL Chromium E2E vs local fixture PASSED (first true browser verification).
+- Lane E ADOPTED: GET /matches/{id} (ownership-checked), instant pre-tailored diff on review,
+  tailor-all-pending on feed, 422 surfacing in gate UI.
+- Verify: 90 pytest passed + 1 env-skipped; tsc clean; next build 8/8; all dashboard routes 200.
+
+## 2026-09-12 — advance-level test/build pass (Chairman)
+- ADOPTED: ruff bound to py39 (UP007/UP045 would emit 3.10 syntax that crashes
+  FastAPI annotation evaluation at import — caught live, pinned in ruff.toml).
+- ADOPTED: MiniDB harness (real query semantics) + journey contracts; fixed 2 genuine
+  robustness bugs found by fuzz (Lever epoch trash, team_size type coercion).
+- ADOPTED: real-Chromium E2E for ALL 4 adapters vs local fixtures (4/4 PASS).
+- ADOPTED: CI (pytest+coverage gate 85 + ruff + tsc + oxlint + build), oxlint in dashboard.
+- Coverage 89% (up from 71%). Fuzz suite guards every parser/normalizer.
+
+## 2026-09-12 — production-readiness council audit (Chairman)
+- P0 FIXED: CORS middleware (env-driven origins) — verified via preflight.
+- P0 FIXED: blocking time.sleep in async workers -> async throttle (7 call sites).
+- P0 FIXED: dashboard had zero auth — added Supabase sign-in (/login), session gate
+  on (dash) layout, Bearer on all API calls, dev fallback preserved.
+- P1 DONE: backend Dockerfile (py3.12 + chromium) + compose api service + startup
+  env check (warns, never crashes); .env.example covers JWT/CORS/API-URL.
+- Smoke: API boots, CORS preflight 200, unauthed 401, no-env DB routes 500 with clear
+  SupabaseException (expected until keys provisioned).
+- REMAINING (not code): provision Supabase + apply migrations, create .env, warm
+  browser sessions, embeddings wiring, interview-rate data. See BACKLOG.
+
+## 2026-09-12 — JOBFLOW final improvement plan build (Chairman)
+- Positioning locked (items 1-4, 50-52): PRD + README + landing speak
+  "Apply where you're actually competitive"; auto-apply language removed.
+- Landing evolved, not redesigned (5-10): new hero copy, workflow mockup replaces
+  generic stats (11-14), fictional 10k/4.8 metrics deleted (53), verified CI metrics
+  strip added (55), trust section (46-47), 7-step workflow (56-57).
+- Approval signature (15-20): APPLICATION READY panel copy in review; "nothing
+  submits until you approve" on review + gate; no auto-submit implication anywhere.
+- Low-competition + matching UX (21-26): opportunity cards with score/competition/
+  freshness/readiness + Save; WHY-THIS-MATCH data via reasons_json.
+- Review rebuilt (30-32): JOB / APPLICATION REVIEW / VERIFIED FACTS / INTENDED
+  ANSWERS + Reject + Approve & Submit.
+- Approvals inbox (38-41): /approvals + nav badge count.
+- Tracker funnel (42-45): funnel + invites/100 + submission success + response rate.
+- Three.js kept + narrativized (58-62): signals converge on match-beacon; weak-device
+  static fallback; light-mask readability.
+- Foundations first (66-69): migration 004 (saved status), JWT/RLS tests re-green.
+- Validation (70-75): harness 4/4 PASS with latencies; 50-app protocol frozen with
+  pass/fail bars. Backend untouched architecturally (80) — only +PATCH match status
+  and +funnel endpoints (26 routes).

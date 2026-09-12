@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+node_modules/
+.next/
+dist/
+.env
+*.log
+.DS_Store
+playwright-report/
+test-results/

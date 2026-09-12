@@ -1,0 +1,76 @@
+"use client";
+import { useEffect, useState } from "react";
+import { apiFetch } from "../../../../lib/supabaseClient";
+import { ApprovalGate } from "../../../../components/ApprovalGate";
+import { CompetitionBadge } from "../../../../components/ui";
+
+export default function Review({ params }: { params: Promise<{ matchId: string }> }) {
+  const [matchId, setMatchId] = useState<string | null>(null);
+  const [match, setMatch] = useState<any>(null);
+  const [state, setState] = useState<"loading" | "error" | "ready">("loading");
+
+  useEffect(() => {
+    params.then(({ matchId }) => {
+      setMatchId(matchId);
+      apiFetch(`/matches/${matchId}`)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then((m) => { setMatch(m); setState("ready"); })
+        .catch(() => setState("error"));
+    });
+  }, [params]);
+
+  if (state === "loading") return <><div className="skel" style={{ height: 120, marginBottom: 12 }} /><div className="skel" style={{ height: 200 }} /></>;
+  if (state === "error" || !match || !matchId) {
+    return <div className="error">Couldn&apos;t load this match. <a href="/feed">Back to feed</a></div>;
+  }
+
+  const p = match.postings ?? {};
+  const c = p.companies ?? {};
+  const pct = typeof match.score === "number" ? Math.round(match.score * 100) : null;
+  const diff = match.tailored_diff_json?.diff ?? match.tailored_diff_json;
+  const verified = Array.isArray(diff?.bullets) ? diff.bullets : [];
+
+  return (
+    <div>
+      <h1 style={{ marginTop: 0 }}>Application Review <span className="muted small">nothing submits until you approve</span></h1>
+
+      <section className="card">
+        <p className="kicker">JOB</p>
+        <div className="spread">
+          <strong style={{ fontSize: 18 }}>{p.title}</strong>
+          {pct !== null && <span className="score">{pct}% Match</span>}
+        </div>
+        <div className="row small muted" style={{ margin: "6px 0" }}>
+          <span>{c.name}</span><span>·</span><span>{p.location}</span>
+        </div>
+        <div className="row"><CompetitionBadge score={c.competition_score} /></div>
+        {p.jd_text && (
+          <details style={{ marginTop: 10 }}>
+            <summary className="small" style={{ cursor: "pointer" }}>Job description</summary>
+            <p className="small muted" style={{ whiteSpace: "pre-wrap", maxHeight: 220, overflow: "auto" }}>
+              {String(p.jd_text).replace(/<[^>]+>/g, " ").slice(0, 3000)}
+            </p>
+          </details>
+        )}
+      </section>
+
+      <section className="card">
+        <p className="kicker">APPLICATION REVIEW</p>
+        <ApprovalGate matchId={matchId} />
+      </section>
+
+      <div className="cols">
+        <section className="card">
+          <p className="kicker">VERIFIED FACTS</p>
+          {verified.length === 0 && <p className="muted small">Run tailoring to verify facts against your source resume.</p>}
+          <ul>{verified.map((b: string, i: number) => <li key={i} className="small">✓ {b}</li>)}</ul>
+        </section>
+        <section className="card">
+          <p className="kicker">INTENDED ANSWERS</p>
+          <p className="small muted">Standard profile answers on file (name, contact, work authorization). Custom questions are answered per role at approval time and stored with the receipt.</p>
+          <p className="small"><strong>Nothing will be submitted until you approve this application.</strong></p>
+        </section>
+      </div>
+    </div>
+  );
+}
