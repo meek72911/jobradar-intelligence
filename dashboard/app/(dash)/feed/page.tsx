@@ -12,6 +12,7 @@ export default function Feed() {
   const [state, setState] = useState<State>("idle");
   const [mode, setMode] = useState("For you");
   const [box, setBox] = useState("All");
+  const [targets, setTargets] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     currentUserId().then((uid) => {
@@ -25,6 +26,10 @@ export default function Feed() {
         .then((r) => (r.ok ? r.json() : null))
         .then((b) => { if (b) setBrief(b); })
         .catch(() => {});
+      apiFetch(`/watchlist/${uid}`)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((w: any[]) => setTargets(new Set(w.map((x) => x.company_id))))
+        .catch(() => {});
     });
   }, []);
 
@@ -33,24 +38,33 @@ export default function Feed() {
     const t = m.postings?.posted_at ?? m.postings?.first_seen_at;
     return t ? (Date.now() - new Date(t).getTime()) / 3600000 : 1e9;
   };
+  const STARTUP_SOURCES = new Set(["yc", "wellfound", "hn", "producthunt", "startup"]);
+  const coSrc = (m: any) => String(m.postings?.companies?.source ?? "").toLowerCase();
+  const coId = (m: any) => m.postings?.company_id;
   const filtered = useMemo(() => {
     let list = items;
     // Saved box: All / Saved / Watch / Target Company (watchlist = target cos)
     if (box === "Saved") list = list.filter((m) => m.status === "saved");
     else if (box === "Watch") list = list.filter((m) => m.status === "watch");
+    else if (box === "Target Company") list = list.filter((m) => targets.has(m.postings?.company_id));
     else list = list.filter((m) => m.status !== "skipped");
-    // Discovery modes (§43): For you / Fresh / Low competition / Hidden gems
+    // Discovery modes (§43): For you / Fresh / Low competition / Startups /
+    // Target Companies / Hidden gems / All Jobs
     const sorted = [...list];
     if (mode === "Fresh") sorted.sort((a, b) => ageH(a) - ageH(b));
     else if (mode === "Low competition") sorted.sort((a, b) => compOf(a) - compOf(b));
+    else if (mode === "Startups")
+      sorted.sort((a, b) => Number(STARTUP_SOURCES.has(coSrc(b))) - Number(STARTUP_SOURCES.has(coSrc(a))));
+    else if (mode === "Target Companies") sorted.sort((a, b) => Number(targets.has(coId(b))) - Number(targets.has(coId(a))));
     else if (mode === "Hidden gems")
       sorted.sort((a, b) => (compOf(a) - ageH(a) / 1000) - (compOf(b) - ageH(b) / 1000));
-    else sorted.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    else if (mode !== "All Jobs") sorted.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     const s = q.toLowerCase();
     if (!s) return sorted;
     return sorted.filter((m) =>
       `${m.postings?.title} ${m.postings?.companies?.name} ${m.postings?.location}`.toLowerCase().includes(s));
-  }, [items, q, mode, box]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, q, mode, box, targets]);
 
   const pending = items.filter((m) => m.status === "pending").length;
   const [pre, setPre] = useState("");
@@ -94,12 +108,12 @@ export default function Feed() {
         <KpiCard label="Applied" value={String(items.filter((m) => m.status === "applied").length)} />
       </div>
       <div className="chips">
-        {["For you", "Fresh", "Low competition", "Hidden gems"].map((x) => (
+        {["For you", "Fresh", "Low competition", "Startups", "Target Companies", "Hidden gems", "All Jobs"].map((x) => (
           <button key={x} className={`chipbtn${mode === x ? " on" : ""}`} onClick={() => setMode(x)}>{x}</button>
         ))}
       </div>
       <div className="chips">
-        {["All", "Saved", "Watch"].map((x) => (
+        {["All", "Saved", "Watch", "Target Company"].map((x) => (
           <button key={x} className={`chipbtn${box === x ? " on" : ""}`} onClick={() => setBox(x)}>{x}</button>
         ))}
       </div>

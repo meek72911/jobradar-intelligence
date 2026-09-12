@@ -109,6 +109,18 @@ def content_hash(text: str) -> str:
     return hashlib.sha256((text or "").encode()).hexdigest()[:32]
 
 
+def stamp_seen(row: dict, now_iso: str) -> dict:
+    """§19-20: every sighting refreshes seen/verified timestamps + content hash."""
+    jd = row.get("jd_text") or ""
+    return {
+        **row,
+        "last_seen_at": now_iso,
+        "last_verified_at": now_iso,
+        "content_hash": content_hash(jd),
+        "verification": "VERIFIED",
+    }
+
+
 def canonical_key(posting: dict) -> str:
     """Dedup key (§12): requisition > ATS id > normalized employer+title+location."""
     for k in ("requisition_id", "ats_job_id"):

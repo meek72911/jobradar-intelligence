@@ -27,7 +27,23 @@ class Q:
         return self._data
 
     def upsert(self, row, **k):
+        row = dict(row)
+        row.setdefault("id", f"row-{len(self._data)}")
         self._data.append(row)
+        return self
+
+    def insert(self, row):
+        self._data.append(dict(row))
+        return self
+
+    def update(self, row):
+        return self
+
+    # version tracking reads latest hash then inserts
+    def order(self, *a, **k):
+        return self
+
+    def limit(self, *a):
         return self
 
 
@@ -37,6 +53,7 @@ class FakeSB:
             "companies": Q(companies),
             "postings": Q([]),
             "company_form_maps": Q([]),
+            "posting_versions": Q([]),
         }
 
     def table(self, name):

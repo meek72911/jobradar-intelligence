@@ -56,6 +56,7 @@ class MiniQuery:
         for existing in self.db.tables[self.table]:
             if all(existing.get(c) == row.get(c) for c in cols):
                 existing.update(copy.deepcopy(row))
+                existing.setdefault("id", f"{self.table}-{id(existing) % 100000}")
                 return MiniQuery(self.db, self.table, [existing])
         return self.insert(row)
 
@@ -100,6 +101,7 @@ class MiniDB:
             "council_reviews": [],
             "council_verdicts": [],
             "evidence_records": [],
+            "posting_versions": [],
         }
         for table, rows in (seed or {}).items():
             self.tables[table] = copy.deepcopy(rows)

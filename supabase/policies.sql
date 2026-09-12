@@ -68,3 +68,5 @@ alter table answer_library enable row level security;
 alter table user_settings enable row level security;
 create policy "own answers" on answer_library for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own settings" on user_settings for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+alter table ats_registry enable row level security;
+create policy "shared read" on ats_registry for select to authenticated using (true);

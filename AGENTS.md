@@ -14,3 +14,8 @@ Standalone repo. No shared code with ai-software-engineering-assistant. Never im
 - Supabase: shared tables (no user_id) vs per-user tables (user_id + RLS). Never add user_id to shared tables.
 - Approval gate mandatory — no autonomous-submit path, no skip toggle, ever.
 - Tailoring: facts-only from source resume. No fabricated employers/dates/metrics.
+
+## Test hygiene (learned 2026-09-12)
+- NEVER `source .env` in a test shell: real SUPABASE_JWT_SECRET kills the
+  dev-bypass and real SUPABASE_URL makes supabase() live — mass false failures.
+  Tests run with clean env (defaults only). Verify with `env | grep SUPABASE` empty.

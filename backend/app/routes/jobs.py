@@ -31,8 +31,7 @@ async def disco_lever():
 
 @router.post("/discovery/run/ashby")
 async def disco_ashby():
-    await run_ashby_discovery()
-    return {"ok": True}
+    return await run_ashby_discovery()
 
 
 @router.post("/discovery/run/workday")

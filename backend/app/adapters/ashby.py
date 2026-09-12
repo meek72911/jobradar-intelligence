@@ -41,7 +41,14 @@ async def fetch_ashby_board(client: httpx.AsyncClient, board: str) -> list[dict]
 
 
 async def run_ashby_discovery():
+    from datetime import datetime, timezone
+
+    from ..lib.canonical import stamp_seen
+    from ..workers.discovery import new_status, track_version
+
     sb = supabase()
+    st = new_status("ashby")
+    now_iso = datetime.now(timezone.utc).isoformat()
     companies = (
         sb.table("companies").select("*").eq("ats_type", "ashby").execute().data or []
     )
@@ -49,11 +56,36 @@ async def run_ashby_discovery():
         for co in companies:
             if not co.get("ats_board_token"):
                 continue
-            for j in await fetch_ashby_board(c, co["ats_board_token"]):
-                sb.table("postings").upsert(
-                    {"company_id": co["id"], **j}, on_conflict="company_id,ats_job_id"
-                ).execute()
-            log.info(f"ashby ok {co['name']}")
+            st["boards"] += 1
+            try:
+                jobs = await fetch_ashby_board(c, co["ats_board_token"])
+                st["boardsOk"] += 1
+                st["jobsFound"] += len(jobs)
+                for j in jobs:
+                    row = stamp_seen({"company_id": co["id"], **j}, now_iso)
+                    saved = (
+                        sb.table("postings")
+                        .upsert(row, on_conflict="company_id,ats_job_id")
+                        .execute()
+                        .data
+                        or []
+                    )
+                    if saved:
+                        track_version(
+                            sb, saved[0].get("id"), row.get("jd_text", ""), now_iso
+                        )
+                    st["jobsEmitted"] += 1
+                log.info(f"ashby ok {co['name']}")
+            except Exception as e:
+                st["errors"].append(
+                    f"ashby:{co.get('ats_board_token')}: {type(e).__name__}: {e}"
+                )
+                log.error(f"ashby fail {co.get('name')}: {e}", exc_info=True)
+    if st["errors"] and st["boardsOk"] == 0 and st["boards"] > 0:
+        st["status"] = "failed"
+    elif st["errors"]:
+        st["status"] = "degraded"
+    return st
 
 
 NAME = ["input[name='name']", "#name"]

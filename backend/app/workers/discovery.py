@@ -4,7 +4,40 @@ import httpx
 
 from ..core.logging import log
 from ..core.supabase import supabase
+from ..lib.canonical import stamp_seen
 from ..lib.rate_limit import throttle
+
+
+def track_version(sb, posting_id: str, jd_text: str, now_iso: str) -> str:
+    """§15: insert a posting_versions row only when content actually changed."""
+    from ..lib.canonical import version_changed
+
+    latest = (
+        sb.table("posting_versions")
+        .select("content_hash")
+        .eq("posting_id", posting_id)
+        .order("seen_at", desc=True)
+        .limit(1)
+        .execute()
+        .data
+        or []
+    )
+    old = latest[0].get("content_hash") if latest else None
+    changed, new_hash = version_changed(old, jd_text or "")
+    if changed:
+        sb.table("posting_versions").insert(
+            {
+                "posting_id": posting_id,
+                "content_hash": new_hash,
+                "jd_text": (jd_text or "")[:8000],
+                "seen_at": now_iso,
+            }
+        ).execute()
+        if old is not None:
+            sb.table("postings").update({"last_changed_at": now_iso}).eq(
+                "id", posting_id
+            ).execute()
+    return "NEW" if old is None else ("UPDATED" if changed else "UNCHANGED")
 
 
 def new_status(ats: str) -> dict:
@@ -99,8 +132,11 @@ def normalize_lever(company_id: str, j: dict) -> dict:
 
 
 async def _poll(ats: str, fetch, normalize) -> dict:
+    from datetime import datetime, timezone
+
     st = new_status(ats)
     sb = supabase()
+    now_iso = datetime.now(timezone.utc).isoformat()
     companies = (
         sb.table("companies").select("*").eq("ats_type", ats).execute().data or []
     )
@@ -115,9 +151,17 @@ async def _poll(ats: str, fetch, normalize) -> dict:
                 st["boardsOk"] += 1
                 st["jobsFound"] += len(jobs)
                 for j in jobs:
-                    sb.table("postings").upsert(
-                        normalize(co["id"], j), on_conflict="company_id,ats_job_id"
-                    ).execute()
+                    row = stamp_seen(normalize(co["id"], j), now_iso)
+                    saved = (
+                        sb.table("postings")
+                        .upsert(row, on_conflict="company_id,ats_job_id")
+                        .execute()
+                        .data
+                    )
+                    if saved:
+                        track_version(
+                            sb, saved[0].get("id"), row.get("jd_text", ""), now_iso
+                        )
                     st["jobsEmitted"] += 1
                 log.info(f"{ats} ok {co.get('name')}")
             except Exception as e:
