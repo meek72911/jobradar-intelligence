@@ -1,15 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..core.auth import current_user_id, require_user
-from ..core.supabase import supabase
+from ..core.supabase import single_or_none, supabase
 from ..lib.fabcheck import check_tailored
-from ..lib.openrouter import tailor
+from ..lib.openrouter import TailoringError, tailor
 
 router = APIRouter()
 
 
 def _match_or_404(sb, match_id: str, uid: str) -> dict:
-    m = sb.table("matches").select("*").eq("id", match_id).single().execute().data
+    m = single_or_none(sb.table("matches").select("*").eq("id", match_id))
     if not m:
         raise HTTPException(404, "match not found")
     require_user(m["user_id"], uid)
@@ -19,13 +19,8 @@ def _match_or_404(sb, match_id: str, uid: str) -> dict:
 @router.post("/tailoring/run/{match_id}")
 async def tailoring_run(match_id: str, uid: str = Depends(current_user_id)):
     sb = supabase()
-    m = (
-        sb.table("matches")
-        .select("*, postings(jd_text)")
-        .eq("id", match_id)
-        .single()
-        .execute()
-        .data
+    m = single_or_none(
+        sb.table("matches").select("*, postings(jd_text)").eq("id", match_id)
     )
     if not m:
         raise HTTPException(404, "match not found")
@@ -43,7 +38,12 @@ async def tailoring_run(match_id: str, uid: str = Depends(current_user_id)):
     if not resumes:
         raise HTTPException(404, "no resume on file — upload one first")
     resume = resumes[0]
-    out = await tailor(resume["source_text"], (m["postings"] or {}).get("jd_text", ""))
+    try:
+        out = await tailor(
+            resume["source_text"], (m["postings"] or {}).get("jd_text", "")
+        )
+    except TailoringError as e:
+        raise HTTPException(503, f"tailoring unavailable: {e}")
     check = check_tailored(out, resume["source_text"])
     if not check["ok"]:
         raise HTTPException(
@@ -94,7 +94,7 @@ async def reject(match_id: str, uid: str = Depends(current_user_id)):
 async def receipt(app_id: str, fields: dict = {}, uid: str = Depends(current_user_id)):
     """Manual-submit receipt (Phase 1). Phase 2 Playwright calls same table with method=playwright."""
     sb = supabase()
-    app = sb.table("applications").select("*").eq("id", app_id).single().execute().data
+    app = single_or_none(sb.table("applications").select("*").eq("id", app_id))
     if not app:
         raise HTTPException(404, "application not found")
     require_user(app["user_id"], uid)
@@ -136,13 +136,8 @@ async def feed(user_id: str, uid: str = Depends(current_user_id)):
 async def get_match(match_id: str, uid: str = Depends(current_user_id)):
     """Instant-diff UX: review page loads a pre-tailored diff with zero LLM wait."""
     sb = supabase()
-    m = (
-        sb.table("matches")
-        .select("*, postings(*, companies(*))")
-        .eq("id", match_id)
-        .single()
-        .execute()
-        .data
+    m = single_or_none(
+        sb.table("matches").select("*, postings(*, companies(*))").eq("id", match_id)
     )
     if not m:
         raise HTTPException(404, "match not found")

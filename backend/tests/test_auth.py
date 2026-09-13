@@ -146,3 +146,19 @@ LIVE = bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_ANON_KEY
 def test_live_cross_user_read_denied():
     """Adversarial: anon client for user A must not read user B rows. Requires two test JWTs."""
     assert False, "run manually with USER_A_JWT/USER_B_JWT"
+
+
+def test_single_or_none_maps_empty_to_none():
+    from app.core.supabase import single_or_none
+
+    class EmptyError(Exception):
+        pass
+
+    class Q:
+        def single(self):
+            return self
+
+        def execute(self):
+            raise EmptyError("PGRST116 zero rows")
+
+    assert single_or_none(Q()) is None

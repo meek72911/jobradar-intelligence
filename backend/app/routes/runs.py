@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ..core.auth import current_user_id, require_user
 from ..core.logging import log
-from ..core.supabase import supabase
+from ..core.supabase import single_or_none, supabase
 from ..lib.graph_runner import RunnerFailed, cancel_run, create_run, execute_run
 
 router = APIRouter()
@@ -53,14 +53,14 @@ def build_submit_nodes(app: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _load_app_or_404(sb: Any, app_id: str) -> dict[str, Any]:
-    app = sb.table("applications").select("*").eq("id", app_id).single().execute().data
+    app = single_or_none(sb.table("applications").select("*").eq("id", app_id))
     if not app:
         raise HTTPException(404, "application not found")
     return app
 
 
 def _load_run_or_404(sb: Any, run_id: str) -> dict[str, Any]:
-    run = sb.table("workflow_runs").select("*").eq("id", run_id).single().execute().data
+    run = single_or_none(sb.table("workflow_runs").select("*").eq("id", run_id))
     if not run:
         raise HTTPException(404, "run not found")
     return run

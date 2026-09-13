@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..core.auth import current_user_id, require_user
-from ..core.supabase import supabase
+from ..core.supabase import single_or_none, supabase
 from ..lib.evidence import extract_verification
 from ..lib.inbox import parse_status
 
@@ -19,13 +19,8 @@ async def inbox_parse(body: dict, uid: str = Depends(current_user_id)):
     row = None
     app_id = body.get("application_id")
     if app_id:
-        app = (
-            sb.table("applications")
-            .select("user_id")
-            .eq("id", app_id)
-            .single()
-            .execute()
-            .data
+        app = single_or_none(
+            sb.table("applications").select("user_id").eq("id", app_id)
         )
         if not app:
             raise HTTPException(404, "application not found")

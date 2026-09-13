@@ -96,11 +96,14 @@ def main():
         def feed():
             goto("/feed")
             page.get_by_text("Tailor all pending").wait_for(timeout=20000)
-            bar = page.locator(".chips").first
-            for chip in ["Fresh", "Hidden gems", "Watch"]:
-                bar.get_by_role("button", name=chip, exact=True).click()
+            modebar = page.locator(".chips").nth(0)
+            boxbar = page.locator(".chips").nth(1)
+            for chip in ["Fresh", "Hidden gems"]:
+                modebar.get_by_role("button", name=chip, exact=True).click()
                 page.wait_for_timeout(400)
-            bar.get_by_role("button", name="For you", exact=True).click()
+            boxbar.get_by_role("button", name="Watch", exact=True).click()
+            page.wait_for_timeout(400)
+            modebar.get_by_role("button", name="For you", exact=True).click()
             page.locator(".oppcard").first.wait_for(timeout=20000)
             assert page.locator(".oppcard").count() > 0
 
@@ -144,7 +147,7 @@ def main():
                     page.get_by_role("button", name=label, exact=False).count() >= 1
                 ), label
             page.get_by_role("button", name="Run tailoring", exact=False).click()
-            page.get_by_text(re.compile("blocked|failed|fabrication")).first.wait_for(
+            page.get_by_text(re.compile("blocked|failed|fabrication|unavailable|not configured")).first.wait_for(
                 timeout=30000
             )
 

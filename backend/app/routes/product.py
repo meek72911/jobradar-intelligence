@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from ..core.auth import current_user_id, require_user
 from ..core.logging import log
-from ..core.supabase import supabase
+from ..core.supabase import single_or_none, supabase
 from ..lib.council import ADVISORS, Budget, advise, complexity
 from ..lib.evidence import map_evidence, resume_health
 from ..lib.parsedocs import ParseError, check_variant_key, extract_text
@@ -146,13 +146,10 @@ async def save_tailored_variant(
     except ParseError as e:
         raise HTTPException(400, str(e))
     sb = supabase()
-    owner = (
+    owner = single_or_none(
         sb.table("matches")
         .select("user_id,tailored_diff_json")
         .eq("id", body.get("match_id", ""))
-        .single()
-        .execute()
-        .data
     )
     if not owner:
         raise HTTPException(404, "match not found")
@@ -332,13 +329,8 @@ async def run_council(match_id: str, uid: str = Depends(current_user_id)):
     from ..lib.opportunity import competition_level, freshness
 
     sb = supabase()
-    m = (
-        sb.table("matches")
-        .select("*, postings(*, companies(*))")
-        .eq("id", match_id)
-        .single()
-        .execute()
-        .data
+    m = single_or_none(
+        sb.table("matches").select("*, postings(*, companies(*))").eq("id", match_id)
     )
     if not m:
         raise HTTPException(404, "match not found")
@@ -421,13 +413,8 @@ async def run_council(match_id: str, uid: str = Depends(current_user_id)):
 async def evidence_map(match_id: str, uid: str = Depends(current_user_id)):
     """§41: every tailored claim -> source lines. Trust, rendered."""
     sb = supabase()
-    m = (
-        sb.table("matches")
-        .select("*, postings(jd_text)")
-        .eq("id", match_id)
-        .single()
-        .execute()
-        .data
+    m = single_or_none(
+        sb.table("matches").select("*, postings(jd_text)").eq("id", match_id)
     )
     if not m:
         raise HTTPException(404, "match not found")

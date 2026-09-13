@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from ..core.logging import log
-from ..core.supabase import supabase
+from ..core.supabase import single_or_none, supabase
 
 
 def days_old(posting: dict, now: datetime | None = None) -> int:
@@ -77,9 +77,7 @@ def score_posting(
 async def run_matching(user_id: str):
     """pgvector-ready rule pass (per-user). Writes matches with competition-aware scores."""
     sb = supabase()
-    profile = (
-        sb.table("profiles").select("*").eq("user_id", user_id).single().execute().data
-    )
+    profile = single_or_none(sb.table("profiles").select("*").eq("user_id", user_id))
     if not profile:
         log.warning(f"no profile for {user_id}")
         return {"matched": 0}
