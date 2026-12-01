@@ -52,6 +52,7 @@ class Engine:
         self.sim = SimIndex()
         self.hash_doc: dict[str, int] = {}
         self.fetched_per_domain: Counter = Counter()
+        self.enq_per_domain: Counter = Counter()
         self.m = Counter()
         self.lat: list[float] = []
         self.domains_visited: set[str] = set()
@@ -76,6 +77,8 @@ class Engine:
             self.store.db.execute("UPDATE crawl_frontier SET state='queued' WHERE state='done' AND next_fetch_at>0 AND next_fetch_at<=?", (time.time(),))
         for row in self.store.db.execute("SELECT domain, count(*) FROM crawl_frontier WHERE state IN ('done','failed','robots_blocked') GROUP BY domain"):
             self.fetched_per_domain[row[0]] = row[1]
+        for row in self.store.db.execute("SELECT domain, count(*) FROM crawl_frontier GROUP BY domain"):
+            self.enq_per_domain[row[0]] = row[1]
         for (h, i) in self.store.db.execute("SELECT content_hash,id FROM documents"):
             self.hash_doc[h] = i
         for rid, url, depth, prio in self.store.load_queued():
@@ -107,6 +110,10 @@ class Engine:
         dom = host
         self.domains_visited.add(registrable_domain(dom.split(':')[0]))
         try:
+            if self.fetched_per_domain[dom] >= cfg.max_pages_per_domain and item.depth > 0:
+                st.begin(); st.finish(item.row_id, "budget_skipped"); st.maybe_commit(cfg.batch_commit)
+                self.m["budget_skipped"] += 1
+                return
             rs = await self._robots_state(f, url)
             if rs == "retry":
                 self.m["robots_retry"] += 1
@@ -242,16 +249,18 @@ class Engine:
         # links
         if near is None and item.depth < cfg.max_depth:
             n = 0
-            for au, anchor in ex.links:
-                if n >= cfg.max_links_per_page:
+            cand = [(au, anchor, score(au, item.depth + 1, anchor, cfg.policy)) for au, anchor in ex.links
+                    if same_site(url, au) and is_crawlable_path(au)]
+            if cfg.policy != "fifo":
+                cand.sort(key=lambda c: -c[2])
+            for au, anchor, pr in cand:
+                if n >= cfg.max_links_per_page or self.enq_per_domain[dom] >= cfg.max_pages_per_domain * 3:
                     break
-                if not same_site(url, au) or not is_crawlable_path(au):
-                    continue
-                pr = score(au, item.depth + 1, anchor, cfg.policy)
                 rid = st.enqueue(au, 0, item.depth + 1, pr, url)
                 if rid is None:
                     self.m["dup_urls_removed"] += 1
                 else:
+                    self.enq_per_domain[dom] += 1
                     self.fr.push(canonicalize(au), item.depth + 1, anchor, rid, pr); n += 1
         st.finish(item.row_id, "done", time.time() + iv)
 

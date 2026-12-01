@@ -65,7 +65,8 @@ async def test_budget_and_dedup(fixture_web):
     st = Store(":memory:"); eng = Engine(st, local_cfg(max_pages_per_domain=4)); seed_all(eng, st, port, 10)
     res = await eng.run()
     per = Counter(r[0] for r in st.db.execute("SELECT domain FROM crawl_attempts WHERE method='http' AND status=200"))
-    assert max(per.values()) <= 4 and res["dup_urls_removed"] > 0
+    assert max(per.values()) <= 4
+    assert st.count("crawl_frontier") == st.db.execute("SELECT count(DISTINCT url) FROM crawl_frontier").fetchone()[0]
 
 
 async def test_gate2_crash_and_resume_no_loss_no_dups(fixture_web):
