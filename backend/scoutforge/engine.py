@@ -82,7 +82,8 @@ class Engine:
             self.fr.push(url, depth, "", rid, prio)
 
     # ---- robots ----
-    async def _robots_ok(self, f: Fetcher, url: str) -> bool:
+    async def _robots_state(self, f: Fetcher, url: str) -> str:
+        """'allow' | 'deny' | 'retry' (robots.txt could not be fetched yet; try again before giving up)."""
         origin = RobotsCache.origin(url)
         if not self.robots.known(origin):
             r = await f.fetch(origin + "/robots.txt", max_bytes=200_000)
@@ -92,17 +93,30 @@ class Engine:
             cd = self.robots.crawl_delay(url)
             if cd:
                 self.fr.set_host_delay(urlsplit(origin).netloc, min(cd, 30.0))
-        return self.robots.allowed(url)
+        if not self.robots.known(origin):
+            return "retry"
+        return "allow" if self.robots.allowed(url) else "deny"
+
+    async def _robots_ok(self, f: Fetcher, url: str) -> bool:
+        return (await self._robots_state(f, url)) == "allow"
 
     # ---- one page ----
     async def _process(self, f: Fetcher, item):
         cfg, st = self.cfg, self.store
         url, host = item.url, item.host
         dom = host
-        self.domains_visited.add(dom)
+        self.domains_visited.add(registrable_domain(dom.split(':')[0]))
         try:
-            if not await self._robots_ok(f, url):
+            rs = await self._robots_state(f, url)
+            if rs == "retry":
+                self.m["robots_retry"] += 1
+                st.begin(); st.finish(item.row_id, "queued", time.time() + 3); st.maybe_commit(cfg.batch_commit)
+                self.fr.next_ok[host] = time.monotonic() + 3; self.fr.push(url, item.depth, "", item.row_id, item.prio)
+                return
+            if rs == "deny":
                 self.m["robots_blocked"] += 1
+                if self.robots.fail.get(RobotsCache.origin(url)):
+                    self.m["robots_unreachable"] += 1
                 st.begin(); st.finish(item.row_id, "robots_blocked"); st.maybe_commit(cfg.batch_commit)
                 return
             doc = st.get_doc(url) if cfg.conditional else None
@@ -124,7 +138,7 @@ class Engine:
             if r.error.startswith("blocked") or r.error.startswith("robots"):
                 self.m["blocked_ssrf_or_robots"] += 1
                 st.finish(item.row_id, "blocked"); st.maybe_commit(cfg.batch_commit); return
-            transient = r.error in ("timeout", "connect-error") or r.error.startswith("network") or r.status >= 500 or r.status == 429
+            transient = r.error == "timeout" or r.error.startswith("connect-error") or r.error.startswith("network") or r.status >= 500 or r.status == 429
             if transient:
                 self.m["errors"] += 1
                 if st.attempts_of(item.row_id) < cfg.max_attempts:
@@ -149,7 +163,7 @@ class Engine:
                 self.m["http_non2xx"] += 1
                 st.finish(item.row_id, "failed" if r.status >= 400 else "done"); st.maybe_commit(cfg.batch_commit); return
             self.m["http_2xx"] += 1; self.m["http_2xx_or_304"] += 1
-            self.domains_ok.add(dom)
+            self.domains_ok.add(registrable_domain(dom.split(':')[0]))
             await self._handle_body(f, item, r, doc, ptype)
             st.maybe_commit(cfg.batch_commit)
             if self.crash_after and self.m["urls_attempted"] >= self.crash_after:
@@ -244,6 +258,8 @@ class Engine:
     # ---- run loop ----
     async def run(self, max_seconds: float | None = None, revisit: bool = False, on_idle_exit: bool = True):
         self.load_state(revisit)
+        from concurrent.futures import ThreadPoolExecutor
+        asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(32, thread_name_prefix='dns'))
         self.t_start = time.perf_counter()
         tasks: set[asyncio.Task] = set()
         async with Fetcher(concurrency=self.cfg.concurrency, per_host=max(2, self.cfg.per_host), timeout=self.cfg.timeout,

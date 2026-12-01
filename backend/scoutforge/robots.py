@@ -11,6 +11,7 @@ class RobotsCache:
     def __init__(self, ttl: float = 3600.0):
         self.ttl = ttl
         self._c: dict[str, tuple[float, urllib.robotparser.RobotFileParser | None]] = {}
+        self.fail: dict[str, int] = {}
 
     @staticmethod
     def origin(url: str) -> str:
@@ -22,6 +23,11 @@ class RobotsCache:
         return bool(e and time.time() - e[0] < self.ttl)
 
     def set_from(self, origin: str, status: int | None, text: str = "") -> None:
+        if status is None:                   # fetch error (timeout/DNS/connect): not a policy answer; caller retries then gives up
+            self.fail[origin] = self.fail.get(origin, 0) + 1
+            if self.fail[origin] < 2:
+                self._c.pop(origin, None)
+                return
         if status is None or status >= 500 or status == 429:
             rp = None                       # cannot confirm: disallow
         elif status == 200:

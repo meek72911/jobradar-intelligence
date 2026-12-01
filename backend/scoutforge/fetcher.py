@@ -13,7 +13,7 @@ from aiohttp.abc import AbstractResolver
 
 from app.people.safefetch import BlockedURL, _ip_is_public   # reuse the existing vetted SSRF primitives
 
-UA = "ScoutForgeBot/0.1 (+public business pages only; honors robots.txt)"
+UA = "ScoutForgeBot/0.1 (+https://github.com/meek72911/jobradar-intelligence; public business pages only; honors robots.txt)"
 TEXT = ("text/", "application/json", "application/xml", "application/xhtml", "application/ld+json")
 
 
@@ -37,6 +37,7 @@ class SafeResolver(AbstractResolver):
         self.suffix_map = suffix_map or {}        # e.g. {".test": "127.0.0.1"} for local fixtures only
         self.cache: dict[str, tuple[float, list[str]]] = {}
         self.dns_lookups = 0
+        self.dns_sem = asyncio.Semaphore(24)
 
     async def resolve(self, host, port=0, family=socket.AF_INET):
         ips = None
@@ -54,9 +55,12 @@ class SafeResolver(AbstractResolver):
             else:
                 self.dns_lookups += 1
                 try:
-                    infos = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
+                    async with self.dns_sem:
+                        infos = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
+                except socket.gaierror as e:
+                    raise OSError("dns-nxdomain" if e.errno in (socket.EAI_NONAME, getattr(socket, "EAI_NODATA", -5)) else "dns-transient")
                 except OSError:
-                    raise OSError("dns-failure")
+                    raise OSError("dns-transient")
                 ips = list(dict.fromkeys(i[4][0] for i in infos))
                 self.cache[host] = (time.time(), ips)
             if not self.allow_private and (not ips or not all(_ip_is_public(i) for i in ips)):
@@ -154,7 +158,7 @@ class Fetcher:
             except asyncio.TimeoutError:
                 r.error = "timeout"; break
             except aiohttp.ClientConnectorError as e:
-                r.error = "blocked:private-ip" if "blocked" in str(e) else "connect-error"; break
+                r.error = "blocked:private-ip" if "blocked" in str(e) else "connect-error:" + type(e).__name__ + ":" + str(getattr(e, "os_error", e))[:50]; break
             except (aiohttp.ClientError, OSError) as e:
                 r.error = "network:" + type(e).__name__; break
         else:
