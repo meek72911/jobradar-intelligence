@@ -1,0 +1,10 @@
+# Competitor / source-code findings (code read at HEAD, 2026-12-01/02; README claims not relied on)
+| Project | License | Discovery | Contact source | Verification | Takeaway |
+|---|---|---|---|---|---|
+| eracle/OpenOutreach | Apache-2.0 | Paid licensed provider (BetterContact); profile URLs stored, never visited | Provider + email finder | none of its own; sends mail from user mailbox | Not reusable for free discovery; sending is out of MVP scope. Copy only the idea of a written reason per lead. |
+| openenrich/openenrich | AGPL-3.0 | Company homepage/about/team/contact crawl with robots.txt | Published emails, pattern guesses, paid BYO providers | MX + SMTP RCPT with catch-all control; degrades to `pattern-only, verified:false` when port 25 blocked; reads enhanced SMTP codes | Good honesty model. AGPL: ideas only, no code copied. |
+| Samyrrrrrr990/openleads | AGPL-3.0 + commercial | OpenStreetMap Overpass/Nominatim, Wikidata, GitHub API | found / pattern / guessed labels | Own benchmark: 67% emails evidence-backed, 1% junk names | Strict person-name gate and provenance label are good; its "guessed" class is what we forbid. Ideas only. |
+| Sebastianrodaaa/open-hunter | MIT | Live crawl under robots.txt or Common Crawl | Emails seen on pages, pattern inference | syntax, gibberish, role/list, MX, SMTP RCPT, catch-all probe, 30-day cache | Closest fit and license-safe, but 1 commit; port ideas with attribution, do not depend on it. |
+| Apollo, Hunter, RocketReach, Snov.io, Prospeo | proprietary | Proprietary databases; often derived from professional networks | Databases + pattern + SMTP | vendor-specific | Out of scope: paid, closed data. Not researched from primary docs (no access to vendor internals); only public positioning is known. |
+
+Contact labels used here: PUBLICLY OBSERVED (page URL + date + snippet stored) is the only label shown. PATTERN-INFERRED, MAILBOX-DOMAIN CHECK (MX/SMTP is not proof a person owns a mailbox) and UNVERIFIED are deliberately not produced in the MVP; the DB schema rejects them.

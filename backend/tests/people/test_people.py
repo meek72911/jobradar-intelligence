@@ -237,3 +237,10 @@ def test_failure_modes_do_not_crash():
     st = svc.crawl_people(cid)
     assert st["people"] == 0
     assert svc.refresh_jobs(cid)["error"]
+
+
+def test_large_page_is_bounded_in_time():
+    import time
+    h = "<html><body>" + "".join(f'<div class="c"><h3>Person Name</h3><p>Engineer</p></div>' for _ in range(6000)) + "</body></html>"
+    t = time.time(); extract_page(h)
+    assert time.time() - t < 5

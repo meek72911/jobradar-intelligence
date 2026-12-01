@@ -3,6 +3,7 @@ row and a label from the allowed set (no inferred/guessed emails can be stored).
 from __future__ import annotations
 
 import sqlite3
+import threading
 from contextlib import contextmanager
 
 SCHEMA = """
@@ -37,19 +38,22 @@ class Store:
         self.path = path
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
+        self.lock = threading.RLock()
         self.db.executescript(SCHEMA)
 
     @contextmanager
     def tx(self):
-        try:
-            yield self.db
-            self.db.commit()
-        except Exception:
-            self.db.rollback()
-            raise
+        with self.lock:
+            try:
+                yield self.db
+                self.db.commit()
+            except Exception:
+                self.db.rollback()
+                raise
 
     def q(self, sql: str, args: tuple = ()) -> list[dict]:
-        return [dict(r) for r in self.db.execute(sql, args).fetchall()]
+        with self.lock:
+            return [dict(r) for r in self.db.execute(sql, args).fetchall()]
 
     def add_evidence(self, url: str, at: str, snippet: str, kind: str, status: int) -> int:
         cur = self.db.execute("INSERT INTO evidence(url,collected_at,snippet,kind,http_status) VALUES(?,?,?,?,?)",

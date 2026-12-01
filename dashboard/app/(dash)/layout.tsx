@@ -16,6 +16,7 @@ const GROUP_MAIN = [
 const GROUP_BUILD = [
   { href: "/resume", label: "Resume", icon: "resume" },
   { href: "/companies", label: "Companies", icon: "grid" },
+  { href: "/people", label: "People", icon: "grid" },
   { href: "/insights", label: "Insights", icon: "insights" },
 ];
 const GROUP_SYSTEM = [
