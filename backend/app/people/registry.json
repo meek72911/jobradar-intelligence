@@ -1,0 +1,8 @@
+[
+ {"name":"Druva","domain":"druva.com","ats":"greenhouse","slug":"druva"},
+ {"name":"Zscaler","domain":"zscaler.com","ats":"greenhouse","slug":"zscaler"},
+ {"name":"PubMatic","domain":"pubmatic.com","ats":"greenhouse","slug":"pubmatic"},
+ {"name":"Mindtickle","domain":"mindtickle.com","ats":"lever","slug":"mindtickle"},
+ {"name":"CRED","domain":"cred.club","ats":"lever","slug":"cred"},
+ {"name":"Meesho","domain":"meesho.com","ats":"lever","slug":"meesho"}
+]

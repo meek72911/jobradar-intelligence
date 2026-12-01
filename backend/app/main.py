@@ -12,6 +12,7 @@ from .routes.intel import router as intel_router
 from .routes.invites import router as invites_router
 from .routes.jobs import router as jobs_router
 from .routes.metrics import router as metrics_router
+from .routes.people import router as people_router
 from .routes.product import router as product_router
 from .routes.referral import router as referral_router
 from .routes.runs import router as runs_router
@@ -52,6 +53,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(jobs_router, tags=["jobs"])
+app.include_router(people_router, tags=["people"])
 app.include_router(apps_router, tags=["applications"])
 app.include_router(health_router, tags=["health"])
 app.include_router(submit_router, tags=["submit"])

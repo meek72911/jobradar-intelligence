@@ -18,3 +18,4 @@ test-results/
 .ralph-lock
 .ralph-pause
 .ralph-done
+backend/.data/
