@@ -77,3 +77,13 @@ def test_robots_conservative():
     rc.set_from(o, 503); assert not rc.allowed(o + "/x")
     rc.set_from(o, 404); assert rc.allowed(o + "/x")
     rc.set_from(o, 403); assert not rc.allowed(o + "/x")
+
+
+def test_heuristic_job_precision_filters():
+    from scoutforge.extract import clean_title, plausible_heuristic_job
+    assert clean_title("Advanced Process Engineer (Metal AM)Centennial, Colorado") == "Advanced Process Engineer (Metal AM)"
+    assert clean_title("Solutions EngineerFull-Time, San Francisco Bay Area & Remote") == "Solutions Engineer"
+    assert clean_title("Open role / 04Senior Software Engineer, Core TeamFull-Time•SF") == "Senior Software Engineer, Core Team"
+    assert not plausible_heuristic_job("https://kalibrr.com/x", "https://kalibrr.com/jobs/1/a", "Sales Associate")      # job board
+    assert not plausible_heuristic_job("https://a.com/c", "https://a.com/jobs/role/pm", "Product Manager Jobs")          # category page
+    assert plausible_heuristic_job("https://a.com/careers", "https://a.com/jobs/backend-engineer", "Backend Engineer")

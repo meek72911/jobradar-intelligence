@@ -16,6 +16,25 @@ CAREERS_ANCHOR = re.compile(r"^\s*(careers?|jobs|join( us| our team)?|we.re hiri
 TITLE_WORDS = re.compile(r"engineer|developer|scientist|designer|manager|analyst|architect|intern|lead|devops|sre|researcher|product|sales|marketing|support|recruiter", re.I)
 
 
+JOB_BOARDS = {"kalibrr.com", "weekday.works", "ycombinator.com", "workatastartup.com", "wellfound.com", "angel.co", "linkedin.com", "indeed.com",
+              "naukri.com", "glassdoor.com", "ziprecruiter.com", "monster.com", "foundit.in", "instahyre.com", "cutshort.io", "remoteok.com", "weworkremotely.com"}
+CATEGORY_TITLE = re.compile(r"\bjobs?\b|^top |^for \w+|^see |^view |^all |\bsolutions?\b|build stronger", re.I)
+CATEGORY_PATH = re.compile(r"-jobs\b|/role/|/roles/for-|/solutions/|/for-[a-z-]+$|/jobs/(role|search|category|location)", re.I)
+
+
+def clean_title(t: str) -> str:
+    t = re.sub(r"^Open role\s*/\s*\d+\s*", "", t)
+    t = re.sub(r"([a-z\)])([A-Z][a-z]+(?:,? [A-Z][a-z]+)*)$", r"\1", t) if re.search(r"[a-z\)][A-Z][a-z]", t) else t
+    t = re.split(r"\s*(?:Full-Time|Part-Time|Contract|Internship|•|\|)\s*", t)[0]
+    return t.strip(" -–,")[:120]
+
+
+def plausible_heuristic_job(page_url: str, apply_url: str, title: str) -> bool:
+    if registrable_domain(urlsplit(page_url).hostname or "") in JOB_BOARDS:
+        return False
+    return bool(title) and len(title) <= 90 and not CATEGORY_TITLE.search(title) and not CATEGORY_PATH.search(urlsplit(apply_url).path)
+
+
 @dataclass
 class Job:
     title: str
@@ -130,7 +149,9 @@ def extract(url: str, body: str) -> Extraction:
         for au, anchor in ex.links:
             if same_site(url, au) and JOB_URL.search(urlsplit(au).path) and 4 <= len(anchor) <= 120 and TITLE_WORDS.search(anchor) \
                     and urlsplit(au).path.rstrip("/") != urlsplit(url).path.rstrip("/"):
-                ex.jobs.append(Job(title=anchor, apply_url=au, method="link-heuristic", status="inferred"))
+                ct = clean_title(anchor)
+                if plausible_heuristic_job(url, au, ct):
+                    ex.jobs.append(Job(title=ct, apply_url=au, method="link-heuristic", status="inferred"))
     nscripts = len(LH.fromstring(body).xpath("//script[@src]")) if len(ex.text) < 400 else 0
     ex.js_shell = len(ex.text) < 400 and (nscripts > 0 or bool(re.search(r'id="(root|app|__next)"', body)))
     return ex
