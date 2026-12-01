@@ -1,0 +1,136 @@
+"""Deterministic extraction. JSON-LD first, then markup heuristics. Page text is data, never instructions.
+Claims carry a method and a status: 'verified' only for structured markup on the company's own domain;
+heuristic results are 'inferred' and never promoted."""
+from __future__ import annotations
+import json
+import re
+from dataclasses import dataclass, field
+from urllib.parse import urlsplit
+
+from lxml import html as LH
+
+from .urls import canonicalize, registrable_domain, same_site
+
+JOB_URL = re.compile(r"/(jobs?|positions?|openings?|roles?|vacanc\w+|careers?/[^/]+)/[^/?#]+", re.I)
+CAREERS_ANCHOR = re.compile(r"^\s*(careers?|jobs|join( us| our team)?|we.re hiring|open (roles|positions)|work with us)\s*$", re.I)
+TITLE_WORDS = re.compile(r"engineer|developer|scientist|designer|manager|analyst|architect|intern|lead|devops|sre|researcher|product|sales|marketing|support|recruiter", re.I)
+
+
+@dataclass
+class Job:
+    title: str
+    location: str = ""
+    apply_url: str = ""
+    description: str = ""
+    method: str = "heuristic"
+    status: str = "inferred"
+    date_posted: str = ""
+
+
+@dataclass
+class Extraction:
+    url: str
+    title: str = ""
+    company_name: str = ""
+    text: str = ""
+    links: list = field(default_factory=list)          # (abs_url, anchor)
+    careers_links: list = field(default_factory=list)
+    jobs: list = field(default_factory=list)
+    org: dict = field(default_factory=dict)
+    emails: list = field(default_factory=list)
+    js_shell: bool = False
+
+
+def _flatten(o):
+    if isinstance(o, list):
+        for i in o:
+            yield from _flatten(i)
+    elif isinstance(o, dict):
+        if "@graph" in o:
+            yield from _flatten(o["@graph"])
+        yield o
+
+
+def _type_is(o, name):
+    t = o.get("@type")
+    return name in (t if isinstance(t, list) else [t])
+
+
+def _loc(o):
+    jl = o.get("jobLocation")
+    if isinstance(jl, list):
+        jl = jl[0] if jl else None
+    if isinstance(jl, dict):
+        a = jl.get("address", jl)
+        if isinstance(a, dict):
+            return ", ".join(str(a.get(k)) for k in ("addressLocality", "addressRegion", "addressCountry") if a.get(k) and not isinstance(a.get(k), dict))
+        return str(a)
+    if o.get("jobLocationType") == "TELECOMMUTE":
+        return "Remote"
+    return ""
+
+
+def extract(url: str, body: str) -> Extraction:
+    ex = Extraction(url=url)
+    if not body or len(body) < 20:
+        return ex
+    try:
+        doc = LH.fromstring(body)
+    except Exception:
+        return ex
+    for bad in doc.xpath("//script[not(@type='application/ld+json')]|//style|//noscript|//template|//svg"):
+        if bad.tag == "script" or True:
+            pass
+    ld_blocks = [s.text_content() for s in doc.xpath("//script[@type='application/ld+json']")]
+    for bad in doc.xpath("//script|//style|//noscript|//template|//svg"):
+        bad.drop_tree()
+    t = doc.xpath("//title")
+    ex.title = (t[0].text_content().strip() if t else "")[:200]
+    ex.text = re.sub(r"\s+", " ", doc.text_content() or "").strip()[:200000]
+    host = urlsplit(url).hostname or ""
+    og = doc.xpath("//meta[@property='og:site_name']/@content")
+    if og:
+        ex.company_name = og[0].strip()
+    for blk in ld_blocks:
+        try:
+            data = json.loads(blk)
+        except Exception:
+            continue
+        for o in _flatten(data):
+            if _type_is(o, "Organization") or _type_is(o, "Corporation") or _type_is(o, "LocalBusiness"):
+                ex.org = {k: o.get(k) for k in ("name", "url", "description", "sameAs", "foundingDate") if o.get(k)}
+                if o.get("name") and not ex.company_name:
+                    ex.company_name = str(o["name"])[:120]
+            elif _type_is(o, "JobPosting") and o.get("title"):
+                au = canonicalize(str(o.get("url") or o.get("directApply") and url or ""), base=url) or url
+                io = o.get("identifier")
+                ex.jobs.append(Job(title=str(o["title"]).strip()[:200], location=_loc(o), apply_url=au,
+                                   description=re.sub(r"<[^>]+>", " ", str(o.get("description", "")))[:1500].strip(),
+                                   method="jsonld", status="verified" if same_site(url, au) else "inferred",
+                                   date_posted=str(o.get("datePosted", ""))))
+    if not ex.company_name and ex.title:
+        ex.company_name = re.split(r"\s[|\-–·]\s", ex.title)[0].strip()[:120]
+    seen = set()
+    for a in doc.xpath("//a[@href]"):
+        h = a.get("href", "").strip()
+        if h.startswith(("mailto:", "tel:", "javascript:", "#")):
+            if h.startswith("mailto:"):
+                ex.emails.append(h[7:].split("?")[0])
+            continue
+        au = canonicalize(h, base=url)
+        if not au or au in seen:
+            continue
+        seen.add(au)
+        anchor = " ".join(a.text_content().split())[:120]
+        ex.links.append((au, anchor))
+        if same_site(url, au):
+            if CAREERS_ANCHOR.match(anchor) or re.search(r"/(careers?|jobs)/?$", urlsplit(au).path, re.I):
+                ex.careers_links.append(au)
+    if not ex.jobs:                                  # heuristic job links (inferred only)
+        for au, anchor in ex.links:
+            if same_site(url, au) and JOB_URL.search(urlsplit(au).path) and 4 <= len(anchor) <= 120 and TITLE_WORDS.search(anchor) \
+                    and urlsplit(au).path.rstrip("/") != urlsplit(url).path.rstrip("/"):
+                ex.jobs.append(Job(title=anchor, apply_url=au, method="link-heuristic", status="inferred"))
+    nscripts = len(LH.fromstring(body).xpath("//script[@src]")) if len(ex.text) < 400 else 0
+    ex.js_shell = len(ex.text) < 400 and (nscripts > 0 or bool(re.search(r'id="(root|app|__next)"', body)))
+    return ex

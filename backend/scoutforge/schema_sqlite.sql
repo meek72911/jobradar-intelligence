@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS research_missions(id INTEGER PRIMARY KEY, objective TEXT, plan_json TEXT, status TEXT DEFAULT 'active', created_at TEXT);
+CREATE TABLE IF NOT EXISTS discovered_domains(domain TEXT PRIMARY KEY, mission_id INTEGER, source TEXT, source_ref TEXT, first_seen TEXT, last_seen TEXT, status TEXT DEFAULT 'new', company_id TEXT);
+CREATE TABLE IF NOT EXISTS crawl_frontier(id INTEGER PRIMARY KEY, mission_id INTEGER, url TEXT UNIQUE, domain TEXT, depth INTEGER, priority REAL, state TEXT DEFAULT 'queued', lease_until REAL, attempts INTEGER DEFAULT 0, next_fetch_at REAL DEFAULT 0, discovered_from TEXT, first_seen TEXT, last_seen TEXT);
+CREATE INDEX IF NOT EXISTS ix_frontier_state ON crawl_frontier(state, next_fetch_at);
+CREATE TABLE IF NOT EXISTS crawl_attempts(id INTEGER PRIMARY KEY, url TEXT, domain TEXT, ts REAL, status INTEGER, error TEXT, latency_ms REAL, bytes INTEGER, method TEXT, conditional INTEGER, retry INTEGER);
+CREATE TABLE IF NOT EXISTS fetch_strategies(domain TEXT, page_type TEXT, method TEXT, successes INTEGER DEFAULT 0, failures INTEGER DEFAULT 0, updated_at TEXT, PRIMARY KEY(domain,page_type));
+CREATE TABLE IF NOT EXISTS documents(id INTEGER PRIMARY KEY, url TEXT UNIQUE, domain TEXT, page_type TEXT, etag TEXT, last_modified TEXT, content_hash TEXT, simhash TEXT, filtered_hash TEXT, first_seen TEXT, last_seen TEXT, fetch_count INTEGER DEFAULT 0, change_count INTEGER DEFAULT 0, interval_s REAL DEFAULT 3600, dup_of INTEGER);
+CREATE TABLE IF NOT EXISTS document_versions(id INTEGER PRIMARY KEY, document_id INTEGER, observed_at TEXT, content_hash TEXT, filtered_hash TEXT, text_excerpt TEXT, raw_gz BLOB);
+CREATE TABLE IF NOT EXISTS extracted_entities(id INTEGER PRIMARY KEY, document_id INTEGER, kind TEXT, key TEXT, data_json TEXT, observed_at TEXT, UNIQUE(document_id,kind,key));
+CREATE TABLE IF NOT EXISTS evidence(id INTEGER PRIMARY KEY, subject_kind TEXT, subject_id TEXT, claim TEXT, value TEXT, source_url TEXT, document_id INTEGER, observed_at TEXT, method TEXT, status TEXT, UNIQUE(subject_id,claim,value,source_url));
+CREATE TABLE IF NOT EXISTS company_identity(company_id TEXT PRIMARY KEY, domain TEXT UNIQUE, name TEXT, first_seen TEXT, last_seen TEXT, status TEXT DEFAULT 'candidate');
+CREATE TABLE IF NOT EXISTS job_identity(job_id TEXT PRIMARY KEY, company_id TEXT, title TEXT, location TEXT, apply_url TEXT, source_url TEXT, first_seen TEXT, last_seen TEXT, status TEXT DEFAULT 'open', evidence_method TEXT);
+CREATE TABLE IF NOT EXISTS change_events(id INTEGER PRIMARY KEY, document_id INTEGER, url TEXT, observed_at TEXT, kind TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS benchmark_runs(id INTEGER PRIMARY KEY, name TEXT, started_at TEXT, config_json TEXT, results_json TEXT, synthetic INTEGER);
