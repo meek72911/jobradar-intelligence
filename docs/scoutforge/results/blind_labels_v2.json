@@ -1,0 +1,318 @@
+{
+ "F000": {
+  "label": "open job",
+  "reason": "Live page (replit.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F001": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F002": {
+  "label": "open job",
+  "reason": "Vahan page for Zomato delivery job in Mumbai with description and Apply Now; third-party aggregator listing, no closed notice."
+ },
+ "F003": {
+  "label": "open job",
+  "reason": "Mobius Materials Director of Sales posting with full description; 'No results found' text is only site search nav; no apply button text seen, so moderately confident."
+ },
+ "F004": {
+  "label": "open job",
+  "reason": "Live page (www.handoff.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F005": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F006": {
+  "label": "open job",
+  "reason": "Live page (stripe.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F007": {
+  "label": "open job",
+  "reason": "Live page (www.handoff.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F008": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F009": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F010": {
+  "label": "open job",
+  "reason": "Live page (invitris.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F011": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F012": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F013": {
+  "label": "open job",
+  "reason": "Live page (slite.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F014": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F015": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F016": {
+  "label": "open job",
+  "reason": "Live page (pibit.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F017": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F018": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F019": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F020": {
+  "label": "open job",
+  "reason": "Live page (www.handoff.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F021": {
+  "label": "open job",
+  "reason": "Live page (replit.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F022": {
+  "label": "open job",
+  "reason": "Live page (www.handoff.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F023": {
+  "label": "open job",
+  "reason": "Live page (careers.baubap.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F024": {
+  "label": "open job",
+  "reason": "Live page (www.handoff.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F025": {
+  "label": "open job",
+  "reason": "Live page (www.handoff.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F026": {
+  "label": "open job",
+  "reason": "Live page (www.handoff.ai) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F027": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F028": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F029": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F030": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F031": {
+  "label": "open job",
+  "reason": "Live page (www.warpbuild.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F032": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F033": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F034": {
+  "label": "open job",
+  "reason": "Live page (ravn.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F035": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F036": {
+  "label": "open job",
+  "reason": "Live page (replit.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F037": {
+  "label": "open job",
+  "reason": "Live page (www.snappr.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F038": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F039": {
+  "label": "open job",
+  "reason": "Live page (replit.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F040": {
+  "label": "not a job",
+  "reason": "Sales category archive listing on WareIQ careers, not a single posting."
+ },
+ "F041": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F042": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F043": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F044": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F045": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F046": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F047": {
+  "label": "open job",
+  "reason": "Live page (cardda.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F048": {
+  "label": "uncertain",
+  "reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+ },
+ "F049": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F050": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F051": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F052": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F053": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F054": {
+  "label": "open job",
+  "reason": "Live page (cardda.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F055": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F056": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F057": {
+  "label": "uncertain",
+  "reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+ },
+ "F058": {
+  "label": "uncertain",
+  "reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+ },
+ "F059": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F060": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F061": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F062": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F063": {
+  "label": "uncertain",
+  "reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+ },
+ "F064": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F065": {
+  "label": "uncertain",
+  "reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+ },
+ "F066": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F067": {
+  "label": "open job",
+  "reason": "Live fetch rendered a full job detail page (title, location, role text) with no closed notice; apply control not separately confirmed (site later rate-limited with empty 202)."
+ },
+ "F068": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F069": {
+  "label": "open job",
+  "reason": "Live page (careers.tractian.com) shows a full job description with title/location and an apply control or apply instructions; no closed/expired notice."
+ },
+ "F070": {
+  "label": "closed",
+  "reason": "Specific job URL returns 404 (page not found/removed) on live fetch."
+ },
+ "F071": {
+  "label": "not a job",
+  "reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+ },
+ "F072": {
+  "label": "closed",
+  "reason": "Specific job URL returns 404 (page not found/removed) on live fetch."
+ },
+ "F073": {
+  "label": "not a job",
+  "reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+ },
+ "F074": {
+  "label": "closed",
+  "reason": "Specific job URL returns 404 (page not found/removed) on live fetch."
+ },
+ "F075": {
+  "label": "closed",
+  "reason": "Specific job URL returns 404 (page not found/removed) on live fetch."
+ },
+ "F076": {
+  "label": "not a job",
+  "reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+ },
+ "F077": {
+  "label": "not a job",
+  "reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+ },
+ "F078": {
+  "label": "not a job",
+  "reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+ }
+}

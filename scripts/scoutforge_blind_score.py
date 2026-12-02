@@ -18,6 +18,8 @@ Definitions (fixed before scoring):
 import json, math, sys
 
 ROOT = "docs/scoutforge/results/"
+import sys as _s
+SUF = _s.argv[1] if len(_s.argv) > 1 else ""
 
 def wilson(k, n, z=1.96):
     if n == 0: return (0.0, 0.0, 0.0)
@@ -28,8 +30,8 @@ def wilson(k, n, z=1.96):
     return (p, max(0.0, c - h), min(1.0, c + h))
 
 def main():
-    labels = {i["id"]: i for i in json.load(open(ROOT + "blind_labels.json"))}
-    sealed = json.load(open(ROOT + "sealed_assigned_states.json"))["items"]
+    labels = {(i.get("id") or i.get("sample_id")): i for i in json.load(open(ROOT + f"blind_labels{SUF}.json"))}
+    sealed = json.load(open(ROOT + f"sealed_assigned_states{SUF}.json"))["items"]
     rows = []
     for s in sealed:
         lab = labels[s["sample_id"]]
@@ -71,7 +73,7 @@ def main():
         "as_active_or_structured": len(avso), "recall_lenient": round(len(avso) / max(len(open_items), 1), 4),
         "open_by_state": {s: sum(1 for r in open_items if r["state"] == s) for s in sorted(by_state)},
     }
-    json.dump(out, open(ROOT + "blind_scoring.json", "w"), indent=1)
+    json.dump(out, open(ROOT + f"blind_scoring{SUF}.json", "w"), indent=1)
     print(json.dumps(out["states"], indent=1))
     print(json.dumps(out["recall"], indent=1))
     print(f"false_positives={len(out['false_positives'])} uncertain={len(out['uncertain'])}")

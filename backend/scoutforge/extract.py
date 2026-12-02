@@ -20,7 +20,8 @@ JOB_BOARDS = {"kalibrr.com", "weekday.works", "ycombinator.com", "workatastartup
               "naukri.com", "glassdoor.com", "ziprecruiter.com", "monster.com", "foundit.in", "instahyre.com", "cutshort.io", "remoteok.com", "weworkremotely.com",
               "standout.work"}   # hand review 2026-12-02: aggregator, not a company site
 CATEGORY_TITLE = re.compile(r"\bjobs?\b|^top |^for \w+|^see |^view |^all |\bsolutions?\b|build stronger", re.I)
-CATEGORY_PATH = re.compile(r"-jobs\b|/role/|/roles/for-|/solutions/|/for-[a-z-]+$|/jobs/(role|search|category|location)", re.I)
+CATEGORY_PATH = re.compile(r"-jobs\b|/role/|/roles/for-|/solutions/|/for-[a-z-]+$|/jobs/(role|search|category|location)"
+                           r"|/careers?/(dept|departments?|category|categories|teams?|functions?)/", re.I)
 # Marketing "/roles/<plural-persona>" pages (agent.nexus/roles/sales, mezmo/roles/platform-engineers):
 # product-audience pages, not postings. Trailing-s slug under /roles/ unless a known real-role ending.
 PERSONA_ROLES = re.compile(r"/roles/[a-z0-9-]*s$", re.I)

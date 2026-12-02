@@ -65,3 +65,14 @@ def test_ashby_rendered_page_promotes_via_is_detail_url():
     sig, _ = trust.detail_signal(ex.text)
     assert sig == "open"
     assert is_detail_url("https://jobs.ashbyhq.com/ryvn/fc9bac77-7913-4182-bbe6-c7889ec7ca76")
+
+
+def test_department_and_category_listing_paths_rejected():
+    # blind review round 2 (2026-12-02): wufoo /careers/dept/* and wareiq /careers/category/* are
+    # department/category archives, not postings; they must never become jobs (or "closed" jobs on 404).
+    for u in ("https://wufoo.com/careers/dept/sales", "https://wufoo.com/careers/dept/engineering",
+              "https://wufoo.com/careers/dept/product-design-research",
+              "https://wareiq.com/careers/category/sales"):
+        assert not plausible_heuristic_job("https://x.com/careers", u, "Sales"), u
+    # real postings under /careers/ still pass
+    assert plausible_heuristic_job("https://x.com/careers", "https://acme.com/careers/backend-engineer", "Backend Engineer")

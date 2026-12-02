@@ -1,0 +1,135 @@
+{
+ "n": 79,
+ "states": {
+  "active_verified": {
+   "n": 40,
+   "decided": 40,
+   "strict_precision": 1.0,
+   "strict_ci95": [
+    0.9124,
+    1
+   ],
+   "real_job_precision": 1.0,
+   "real_job_ci95": [
+    0.9124,
+    1
+   ],
+   "false_positives": 0,
+   "uncertain": 0
+  },
+  "candidate": {
+   "n": 30,
+   "decided": 25,
+   "strict_precision": 0.96,
+   "strict_ci95": [
+    0.8046,
+    0.9929
+   ],
+   "real_job_precision": 0.96,
+   "real_job_ci95": [
+    0.8046,
+    0.9929
+   ],
+   "false_positives": 1,
+   "uncertain": 5
+  },
+  "closed": {
+   "n": 9,
+   "decided": 9,
+   "strict_precision": 0.4444,
+   "strict_ci95": [
+    0.1888,
+    0.7334
+   ],
+   "real_job_precision": 0.4444,
+   "real_job_ci95": [
+    0.1888,
+    0.7334
+   ],
+   "false_positives": 5,
+   "uncertain": 0
+  }
+ },
+ "false_positives": [
+  {
+   "id": "F040",
+   "state": "candidate",
+   "url": "https://wareiq.com/careers/category/sales",
+   "reviewer_reason": "Sales category archive listing on WareIQ careers, not a single posting."
+  },
+  {
+   "id": "F071",
+   "state": "closed",
+   "url": "https://wufoo.com/careers/dept/sales",
+   "reviewer_reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+  },
+  {
+   "id": "F073",
+   "state": "closed",
+   "url": "https://wufoo.com/careers/dept/marketing",
+   "reviewer_reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+  },
+  {
+   "id": "F076",
+   "state": "closed",
+   "url": "https://wufoo.com/careers/dept/engineering",
+   "reviewer_reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+  },
+  {
+   "id": "F077",
+   "state": "closed",
+   "url": "https://wufoo.com/careers/dept/product",
+   "reviewer_reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+  },
+  {
+   "id": "F078",
+   "state": "closed",
+   "url": "https://wufoo.com/careers/dept/product-design-research",
+   "reviewer_reason": "Wufoo /careers/dept/* department listing URL; live fetch returns 404 Page not found."
+  }
+ ],
+ "uncertain": [
+  {
+   "id": "F048",
+   "state": "candidate",
+   "url": "https://revolutpeople.com/terraapi/public/careers/position/senior-software-engineer-8ce3647c-ecaf-4c86-8db4-18de83a3fdcd",
+   "reviewer_reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+  },
+  {
+   "id": "F057",
+   "state": "candidate",
+   "url": "https://revolutpeople.com/terraapi/public/careers/position/ai-engineer-3697daad-8b48-4d68-b0f8-a6940778fa59",
+   "reviewer_reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+  },
+  {
+   "id": "F058",
+   "state": "candidate",
+   "url": "https://revolutpeople.com/terraapi/public/careers/position/ai-and-health-researcher-18edb6b3-193e-4202-8e3c-aa7f9193aa59",
+   "reviewer_reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+  },
+  {
+   "id": "F063",
+   "state": "candidate",
+   "url": "https://revolutpeople.com/terraapi/public/careers/position/sales-strategist-5e671f38-4570-4cdd-95a8-9d521a233370",
+   "reviewer_reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+  },
+  {
+   "id": "F065",
+   "state": "candidate",
+   "url": "https://revolutpeople.com/terraapi/public/careers/position/designer-a1a647ce-9ba4-4029-8cfd-d2ec5ad1d3c5",
+   "reviewer_reason": "Live fetch blocked by Revolut 403 security check (JS/cookies); could not see page content."
+  }
+ ],
+ "recall": {
+  "open_vacancy_items": 64,
+  "as_active_verified": 40,
+  "recall_strict": 0.625,
+  "as_active_or_structured": 40,
+  "recall_lenient": 0.625,
+  "open_by_state": {
+   "active_verified": 40,
+   "candidate": 24,
+   "closed": 0
+  }
+ }
+}
