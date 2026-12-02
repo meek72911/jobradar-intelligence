@@ -24,7 +24,7 @@ CATEGORY_PATH = re.compile(r"-jobs\b|/role/|/roles/for-|/solutions/|/for-[a-z-]+
 
 def clean_title(t: str) -> str:
     t = re.sub(r"^Open role\s*/\s*\d+\s*", "", t)
-    t = re.sub(r"([a-z\)])([A-Z][a-z]+(?:,? [A-Z][a-z]+)*)$", r"\1", t) if re.search(r"[a-z\)][A-Z][a-z]", t) else t
+    t = re.sub(r"((?:Engineer|Developer|Manager|Designer|Scientist|Analyst|Lead|Architect|Intern|Director|Executive|Recruiter|Specialist|Officer|\)))([A-Z][a-z]+(?:,? [A-Z][a-z]+)*)$", r"\1", t)
     t = re.split(r"\s*(?:Full-Time|Part-Time|Contract|Internship|•|\|)\s*", t)[0]
     return t.strip(" -–,")[:120]
 
