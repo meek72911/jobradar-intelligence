@@ -4,6 +4,8 @@ import { apiFetch, currentUserId } from "../../../lib/supabaseClient";
 import { JobCard } from "../../../components/JobCard";
 import { EmptyState, HealthBanner, KpiCard } from "../../../components/ui";
 
+const tailoringEnabled = process.env.NEXT_PUBLIC_ENABLE_TAILORING !== "false";
+
 type State = "idle" | "loading" | "error" | "ready";
 
 export default function Feed() {
@@ -126,7 +128,7 @@ export default function Feed() {
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter this view…" aria-label="Filter matches" style={{ flex: 1, maxWidth: 320 }} />
-        <button className="btn" onClick={pretailorAll}>Tailor all pending</button>
+        {tailoringEnabled && <button className="btn" onClick={pretailorAll}>Tailor all pending</button>}
       </div>
       {pre && <p className="small muted">{pre}</p>}
       {state === "idle" && <EmptyState title="Sign in first" hint="Go to /login, or set user_id in localStorage for backend-only dev." />}

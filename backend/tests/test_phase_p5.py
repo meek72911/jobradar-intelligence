@@ -88,6 +88,16 @@ def test_personal_ranking_needs_samples():
 def _db():
     return MiniDB(
         seed={
+            "profiles": [
+                {
+                    "user_id": "u",
+                    "location": "Pune",
+                    "locations": ["Pune", "India", "Remote"],
+                    "work_authorization": "India",
+                    "target_roles": ["AI Engineer"],
+                    "seniority": "entry",
+                }
+            ],
             "matches": [
                 {
                     "id": "m1",
@@ -98,7 +108,8 @@ def _db():
                     "reasons_json": {"role": "AI Engineer", "competition": 0.1},
                     "postings": {
                         "title": "AI Engineer",
-                        "location": "Remote",
+                        "location": "Remote - India",
+                        "verification": "VERIFIED",
                         "companies": {"name": "Acme"},
                     },
                 },
@@ -110,8 +121,9 @@ def _db():
                     "status": "pending",
                     "reasons_json": {},
                     "postings": {
-                        "title": "Other",
-                        "location": "X",
+                        "title": "AI Engineer, Integrations",
+                        "location": "Mumbai",
+                        "verification": "VERIFIED",
                         "companies": {"name": "Big"},
                     },
                 },
@@ -239,3 +251,78 @@ def test_brief_uses_home_location_and_ignores_closed_matches():
     assert brief["checked"] == 3
     assert brief["matched"] == 1
     assert [job["title"] for job in brief["top"]] == ["India"]
+
+
+def test_brief_rechecks_feed_eligibility_for_existing_matches(monkeypatch):
+    db = _db()
+    profile = db.tables["profiles"][0]
+    profile["location"] = ""
+    profile["locations"] = ["Remote"]
+    company = {"name": "Acme"}
+
+    base = {
+        "title": "AI Engineer",
+        "location": "Remote - India",
+        "verification": "VERIFIED",
+        "companies": company,
+    }
+    cases = [
+        ("right", base),
+        ("foreign", {**base, "location": "Remote - US"}),
+        ("no-country", {**base, "location": "Remote"}),
+        ("senior", {**base, "title": "Senior AI Engineer"}),
+        (
+            "experience",
+            {**base, "jd_text": "Five years required; 5+ years of experience."},
+        ),
+        ("wrong-role", {**base, "title": "Sales Engineer"}),
+        ("unverified", {**base, "verification": "UNCERTAIN"}),
+        ("closed", {**base, "verification": "EXPIRED"}),
+    ]
+    db.tables["matches"] = [
+        {
+            "id": key,
+            "user_id": "u",
+            "score": 0.95,
+            "reasons_json": {"competition": 0.1},
+            "postings": posting,
+        }
+        for key, posting in cases
+    ]
+
+    # MiniDB does not implement SELECT projections. Apply the projection here
+    # so a missing profile field fails as it would against PostgREST.
+    table = db.table
+
+    def project_profile(name):
+        query = table(name)
+        if name == "profiles":
+            execute = query.execute
+
+            def select(columns):
+                def execute_projection():
+                    result = execute()
+                    if result.data is not None:
+                        result.data = {
+                            key: result.data[key]
+                            for key in columns.split(",")
+                            if key in result.data
+                        }
+                    return result
+
+                monkeypatch.setattr(query, "execute", execute_projection)
+                return query
+
+            monkeypatch.setattr(query, "select", select)
+        return query
+
+    monkeypatch.setattr(db, "table", project_profile)
+    _wire(db)
+    with TestClient(app) as client:
+        brief = client.get("/brief/u", headers=AUTH).json()
+        feed = client.get("/feed/u", headers=AUTH).json()
+
+    assert brief["checked"] == len(cases)
+    assert brief["matched"] == 1
+    assert [job["title"] for job in brief["top"]] == ["AI Engineer"]
+    assert [match["id"] for match in feed] == ["right"]

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiFetch, currentUserId } from "../lib/supabaseClient";
 import { ResumeDiff } from "./ResumeDiff";
 
+const tailoringEnabled = process.env.NEXT_PUBLIC_ENABLE_TAILORING !== "false";
 const automatedSubmitEnabled = process.env.NEXT_PUBLIC_ENABLE_AUTOMATED_SUBMIT === "true";
 
 function officialUrl(value: string | null): string | null {
@@ -86,6 +87,7 @@ export function ApprovalGate({ matchId, postingId, postingUrl, matchStatus, expi
 
   // Lane E instant diff: a pre-tailored diff (Lane B worker) renders with zero LLM wait.
   useEffect(() => {
+    if (!tailoringEnabled) return;
     apiFetch(`/matches/${matchId}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((m) => { if (m?.tailored_diff_json) setDiff(m.tailored_diff_json); })
@@ -180,11 +182,12 @@ export function ApprovalGate({ matchId, postingId, postingUrl, matchStatus, expi
   return (
     <div>
       <div className="row">
-        <button className="btn" onClick={tailor} disabled={busy}>Run tailoring (facts-only)</button>
+        {tailoringEnabled && <button className="btn" onClick={tailor} disabled={busy}>Run tailoring (facts-only)</button>}
         {canDecide && <span className="muted small">Keys: A approve · R reject</span>}
       </div>
       {err && !err.startsWith("SUBMIT_FAILED:") && <div role="alert" className="error" style={{ marginTop: 12 }}>{err}</div>}
-      <div className="card" style={{ marginTop: 12 }}>
+      {!tailoringEnabled && <p className="small muted">AI tailoring is off. Review the role here, then apply on the employer’s site using your own resume.</p>}
+      {tailoringEnabled && <div className="card" style={{ marginTop: 12 }}>
         <ResumeDiff diff={diff} />
         {diff?.cover_letter && (
           <>
@@ -192,7 +195,7 @@ export function ApprovalGate({ matchId, postingId, postingUrl, matchStatus, expi
             <p className="small" style={{ whiteSpace: "pre-wrap" }}>{diff.cover_letter}</p>
           </>
         )}
-      </div>
+      </div>}
       {automatedSubmitEnabled && submitState === "running" && (
         <div className="card" style={{ marginTop: 12 }}>
           <strong>APPLICATION RUNNING</strong>
@@ -215,7 +218,7 @@ export function ApprovalGate({ matchId, postingId, postingUrl, matchStatus, expi
           <p className="small muted">Receipt logged with timestamp, answers, resume version and attempt history. See Tracker.</p>
         </div>
       )}
-      <div className="card" style={{ marginTop: 12 }}>
+      {tailoringEnabled && <div className="card" style={{ marginTop: 12 }}>
         <strong>Role-specific variant</strong>
         <p className="small muted">Snapshot this tailored diff as a reusable variant (no new AI call — already gate-passed).</p>
         <div className="row">
@@ -223,7 +226,7 @@ export function ApprovalGate({ matchId, postingId, postingUrl, matchStatus, expi
           <button className="btn" onClick={saveVariant} disabled={busy || !diff}>Save as variant</button>
         </div>
         {variantMsg && <p className="small muted">{variantMsg}</p>}
-      </div>
+      </div>}
       {lookup === "loading" && <p role="status" className="muted small">Loading approved application…</p>}
       {lookup === "failed" && (
         <div role="alert" className="error" style={{ marginTop: 12 }}>

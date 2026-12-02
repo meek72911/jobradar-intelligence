@@ -18,7 +18,9 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
     sb = supabase()
     profile = (
         single_or_none(
-            sb.table("profiles").select("location,locations").eq("user_id", user_id)
+            sb.table("profiles")
+            .select("location,locations,work_authorization,target_roles,seniority")
+            .eq("user_id", user_id)
         )
         or {}
     )

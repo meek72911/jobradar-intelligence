@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, currentUserId } from "../../lib/supabaseClient";
 
+const tailoringEnabled = process.env.NEXT_PUBLIC_ENABLE_TAILORING !== "false";
+
 const STEPS = ["Profile", "Resume", "Job preferences", "Automation", "Email (optional)", "Done"];
 
 export default function Onboarding() {
@@ -58,7 +60,7 @@ export default function Onboarding() {
       const uid = await currentUserId();
       if (uid) {
         await apiFetch(`/settings/${uid}`, {
-          method: "PUT", body: JSON.stringify({ discovery_on: true, auto_tailor_on: true }),
+          method: "PUT", body: JSON.stringify({ discovery_on: true, auto_tailor_on: tailoringEnabled }),
         }).catch(() => null);
       }
     }
@@ -113,7 +115,8 @@ export default function Onboarding() {
       {step === 3 && (
         <div className="card">
           <strong>Automation defaults</strong>
-          <p className="small muted">Discovery ON · Auto-tailoring ON · Approval required ALWAYS ON (no switch exists). Tune anytime in Automation.</p>
+          <p className="small muted">Discovery on · {tailoringEnabled ? "Auto-tailoring on" : "AI tailoring off"} · Approval always required.</p>
+          {!tailoringEnabled && <p className="small muted">You can review and approve roles, apply on the employer’s site with your own resume, and track your applications here.</p>}
         </div>
       )}
       {step === 4 && (

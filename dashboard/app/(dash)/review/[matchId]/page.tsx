@@ -5,6 +5,8 @@ import { ApprovalGate } from "../../../../components/ApprovalGate";
 import { CompetitionBadge } from "../../../../components/ui";
 import { WhyPanel } from "../../../../components/WhyPanel";
 
+const tailoringEnabled = process.env.NEXT_PUBLIC_ENABLE_TAILORING !== "false";
+
 export default function Review({ params }: { params: Promise<{ matchId: string }> }) {
   const [matchId, setMatchId] = useState<string | null>(null);
   const [match, setMatch] = useState<any>(null);
@@ -31,10 +33,12 @@ export default function Review({ params }: { params: Promise<{ matchId: string }
   const diff = match.tailored_diff_json?.diff ?? match.tailored_diff_json;
   const verified = Array.isArray(diff?.bullets) ? diff.bullets : [];
   const readiness: [string, boolean][] = [
-    ["Job verified", Boolean(p.url)],
+    ["Job verified", p.verification === "VERIFIED"],
     ["Match reviewed", true],
-    ["Resume ready", verified.length > 0],
-    ["Resume facts verified", Boolean(match.tailored_diff_json?.fabcheck?.ok ?? verified.length > 0)],
+    ...(tailoringEnabled ? [
+      ["Resume ready", verified.length > 0],
+      ["Resume facts verified", Boolean(match.tailored_diff_json?.fabcheck?.ok ?? verified.length > 0)],
+    ] satisfies [string, boolean][] : []),
     ["Answers ready", true],
     ["Required fields", Boolean(p.url)],
   ];
@@ -85,19 +89,23 @@ export default function Review({ params }: { params: Promise<{ matchId: string }
               <span className="muted">{label}</span><strong>{ok ? "✓" : "○"}</strong>
             </div>
           ))}
-          <p className="small muted">{readyCount}/{readiness.length} ready — {readyCount === readiness.length ? "READY TO REVIEW" : "run tailoring to complete"}</p>
+          <p className="small muted">{readyCount}/{readiness.length} ready — {readyCount === readiness.length ? "READY TO REVIEW" : tailoringEnabled ? "run tailoring to complete" : "check the outstanding items"}</p>
         </section>
       </div>
 
       <div className="cols">
-        <section className="card">
-          <p className="kicker">VERIFIED FACTS</p>
-          {verified.length === 0 && <p className="muted small">Run tailoring to verify facts against your source resume.</p>}
-          <ul>{verified.map((b: string, i: number) => <li key={i} className="small">✓ {b}</li>)}</ul>
-        </section>
+        {tailoringEnabled && (
+          <section className="card">
+            <p className="kicker">VERIFIED FACTS</p>
+            {verified.length === 0 && <p className="muted small">Run tailoring to verify facts against your source resume.</p>}
+            <ul>{verified.map((b: string, i: number) => <li key={i} className="small">✓ {b}</li>)}</ul>
+          </section>
+        )}
         <section className="card">
           <p className="kicker">INTENDED ANSWERS</p>
-          <p className="small muted">Standard profile answers on file (name, contact, work authorization). Custom questions are answered per role at approval time and stored with the receipt.</p>
+          <p className="small muted">{tailoringEnabled
+            ? "Standard profile answers on file (name, contact, work authorization). Custom questions are answered per role at approval time and stored with the receipt."
+            : "Enter the employer’s required answers on its application site. JobRadar records your application after you apply."}</p>
           <p className="small"><strong>Nothing will be submitted until you approve this application.</strong></p>
         </section>
       </div>

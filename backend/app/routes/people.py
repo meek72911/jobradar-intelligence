@@ -82,6 +82,8 @@ def companies(uid: str = Depends(current_user_id)):
 
 @router.post("/companies")
 def add_company(body: AddCompany, uid: str = Depends(current_user_id)):
+    if os.environ.get("JOBRADAR_MANUAL_HOST") == "1":
+        raise HTTPException(403, "Shared company intake is managed by the operator")
     doms = [body.domain.lower().strip(), *[d.lower().strip() for d in body.alt_domains]]
     if not all(DOMAIN_RE.match(d) for d in doms):
         raise HTTPException(422, "invalid domain")

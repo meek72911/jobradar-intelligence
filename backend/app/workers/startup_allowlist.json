@@ -1,0 +1,114 @@
+[
+  {
+    "name": "Peppermint Robotics",
+    "website": "https://www.peppermintrobotics.com/",
+    "tier": "pune",
+    "careers_url": "https://www.peppermintrobotics.com/europe/careers",
+    "location_source": "https://www.peppermintrobotics.com/europe/careers",
+    "signal": {
+      "type": "funding_announcement",
+      "value": "2026-11-04",
+      "source": "https://www.peppermintrobotics.com/north-america/blog/pre-series-b",
+      "checked_on": "2026-12-02"
+    },
+    "board": null
+  },
+  {
+    "name": "Definedge Securities",
+    "website": "https://www.definedgesecurities.com/",
+    "tier": "pune",
+    "careers_url": "https://www.definedgesecurities.com/career/",
+    "location_source": "https://www.definedgesecurities.com/",
+    "signal": {
+      "type": "funding_announcement",
+      "value": "2026-09-22",
+      "source": "https://www.definedgesecurities.com/press/",
+      "checked_on": "2026-12-02"
+    },
+    "board": null
+  },
+  {
+    "name": "Cradlewise",
+    "website": "https://cradlewise.com/",
+    "tier": "pune",
+    "careers_url": "https://cradlewise.com/en-IN/careers",
+    "location_source": "https://cradlewise.com/en-IN/careers",
+    "signal": {
+      "type": "funding_announcement",
+      "value": "2026-09-09",
+      "source": "https://www.3one4capital.com/blogs/re-engineering-the-modern-nursery-cradlewise-raises-12-million-to-scale-the-smart-infant-sleep-system",
+      "checked_on": "2026-12-02"
+    },
+    "board": null
+  },
+  {
+    "name": "Phronesis AI Lab",
+    "website": "https://phronesisailab.com/",
+    "tier": "pune",
+    "careers_url": "https://phronesisailab.com/careers/",
+    "location_source": "https://phronesisailab.com/company/",
+    "signal": {
+      "type": "founded",
+      "value": "2026",
+      "source": "https://phronesisailab.com/company/",
+      "checked_on": "2026-12-02"
+    },
+    "board": null
+  },
+  {
+    "name": "Prepreater",
+    "website": "https://prepreater.com/",
+    "tier": "pune",
+    "careers_url": "https://prepreater.com/careers",
+    "location_source": "https://prepreater.com/about",
+    "signal": {
+      "type": "founded",
+      "value": "2024",
+      "source": "https://prepreater.com/about",
+      "checked_on": "2026-12-02"
+    },
+    "board": null
+  },
+  {
+    "name": "DeepIntent",
+    "website": "https://deepintent.com/",
+    "tier": "pune",
+    "careers_url": "https://deepintent.com/careers",
+    "location_source": "https://deepintent.com/contact-us",
+    "signal": {
+      "type": "funding_announcement",
+      "value": "2025-09-09",
+      "source": "https://deepintent.com/news/deepintent-vitruvian-partners-strategic-investment",
+      "checked_on": "2026-12-02"
+    },
+    "board": {
+      "ats": "greenhouse",
+      "token": "deepintent",
+      "url": "https://job-boards.greenhouse.io/deepintent",
+      "owner_page": "https://deepintent.com/careers",
+      "ownership_link": "https://boards.greenhouse.io/embed/job_board/js?for=deepintent",
+      "checked_on": "2026-12-02"
+    }
+  },
+  {
+    "name": "Prodigal",
+    "website": "https://www.prodigaltech.com/",
+    "tier": "india",
+    "careers_url": "https://www.prodigaltech.com/careers",
+    "location_source": "https://www.prodigaltech.com/careers",
+    "signal": {
+      "type": "founded",
+      "value": "2018",
+      "source": "https://www.prodigaltech.com/our-story",
+      "checked_on": "2026-12-02"
+    },
+    "board": {
+      "ats": "greenhouse",
+      "token": "prodigal",
+      "url": "https://job-boards.greenhouse.io/prodigal",
+      "owner_page": "https://www.prodigaltech.com/careers",
+      "checked_on": "2026-12-02",
+      "ownership_link": "https://job-boards.greenhouse.io/prodigal/jobs/5260510007"
+    }
+  }
+]

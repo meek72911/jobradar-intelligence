@@ -1,6 +1,8 @@
 """Logged-in product routes: profile, resumes, answers, settings, companies,
 applications, inbox, council. All user-scoped + ownership-checked."""
 
+import json
+from datetime import datetime, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -12,6 +14,7 @@ from ..core.supabase import single_or_none, supabase
 from ..lib.council import ADVISORS, Budget, advise, complexity
 from ..lib.evidence import map_evidence, resume_health
 from ..lib.parsedocs import ParseError, check_variant_key, extract_text
+from ..workers.startup_intake import MANIFEST, plan_startups
 
 router = APIRouter()
 _council_budget = Budget()
@@ -249,6 +252,38 @@ async def clear_imported_mail(user_id: str, uid: str = Depends(current_user_id))
     sb = supabase()
     sb.table("status_updates").delete().eq("user_id", user_id).execute()
     return {"ok": True}
+
+
+@router.get("/startups")
+async def recent_startups(uid: str = Depends(current_user_id)):
+    """Evidence-backed watchlist, separate from verified jobs and referrals."""
+    as_of = datetime.now(timezone.utc).date()
+    try:
+        rows = plan_startups(json.loads(MANIFEST.read_text(encoding="utf-8")), as_of)
+    except (OSError, ValueError, KeyError) as exc:
+        log.error("Startup evidence unavailable: %s", type(exc).__name__)
+        raise HTTPException(
+            503, "Startup evidence is temporarily unavailable"
+        ) from None
+    fields = (
+        "name",
+        "tier",
+        "website",
+        "careers_url",
+        "location_source",
+        "signal",
+        "recent_signal",
+        "board_state",
+        "register",
+    )
+    return {
+        "as_of": as_of.isoformat(),
+        "candidates": [
+            {field: row[field] for field in fields}
+            for row in rows
+            if row["recent_signal"]
+        ],
+    }
 
 
 @router.get("/companies")
