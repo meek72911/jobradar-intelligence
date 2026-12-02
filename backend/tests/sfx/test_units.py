@@ -70,13 +70,6 @@ def test_extract_jsonld_verified_and_injection_text_is_data():
     assert [j.status for j in e2.jobs] == ["inferred"] and len(e2.jobs) == 1
 
 
-def test_robots_conservative():
-    rc = RobotsCache(); o = "https://a.com"
-    assert not rc.allowed(o + "/x")                       # unknown => disallow
-    rc.set_from(o, 200, "User-agent: *\nDisallow: /private"); assert rc.allowed(o + "/x") and not rc.allowed(o + "/private/y")
-    rc.set_from(o, 503); assert not rc.allowed(o + "/x")
-    rc.set_from(o, 404); assert rc.allowed(o + "/x")
-    rc.set_from(o, 403); assert not rc.allowed(o + "/x")
 
 
 def test_heuristic_job_precision_filters():

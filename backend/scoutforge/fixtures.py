@@ -106,14 +106,20 @@ def make_app(n_domains: int, state: dict | None = None):
 
     async def handler(req: web.Request):
         state["hits"] += 1
+        state.setdefault("paths", []).append((req.host, req.path))
         host = req.host
         n = domain_n(host)
         path = req.path
         if n is None or n >= n_domains:
             return web.Response(status=404, text="no such host")
         k = kind(n)
+        if path == "/robots.txt" and state.get("robots_text") is not None:
+            return web.Response(text=state["robots_text"])
         if path == "/robots.txt":
             return web.Response(text="User-agent: *\nDisallow: /careers\nDisallow: /jobs\n" if k == "norobots_careers" else "User-agent: *\nDisallow: /private\nCrawl-delay: 0\n")
+        m = re.match(r"^/hop/(\d+)$", path)
+        if m:
+            raise web.HTTPFound(f"http://c{m.group(1)}.test:{req.url.port}/careers")
         if path == "/redir":
             raise web.HTTPFound("/")
         if host.startswith("www."):

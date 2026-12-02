@@ -72,9 +72,62 @@ class SafeResolver(AbstractResolver):
         pass
 
 
+class _Null:
+    async def __aenter__(self): return None
+    async def __aexit__(self, *a): return False
+
+
+class HostGate:
+    """Enforces real per-host concurrency and request spacing for EVERY request (pages, robots.txt, redirect hops).
+    Spacing is start-to-start; per-host delay can be raised (Crawl-delay) and is never capped."""
+    def __init__(self, delay: float = 1.0, per_host: int = 1):
+        self.delay, self.per_host = delay, per_host
+        self.host_delay: dict[str, float] = {}
+        self._sem: dict[str, asyncio.Semaphore] = {}
+        self._next: dict[str, float] = {}
+        self.max_inflight_seen: dict[str, int] = {}
+        self._inflight: dict[str, int] = {}
+        self.min_gap_seen: dict[str, float] = {}
+        self._last_start: dict[str, float] = {}
+
+    def set_delay(self, host: str, d: float):
+        self.host_delay[host] = max(d, self.delay)
+        if host in self._last_start:                      # apply immediately to the next request
+            self._next[host] = max(self._next.get(host, 0.0), self._last_start[host] + self.host_delay[host])
+
+    def slot(self, host: str):
+        return _Slot(self, host)
+
+
+class _Slot:
+    def __init__(self, g: HostGate, host: str):
+        self.g, self.h = g, host
+
+    async def __aenter__(self):
+        g, h = self.g, self.h
+        sem = g._sem.setdefault(h, asyncio.Semaphore(g.per_host))
+        await sem.acquire()
+        wait = g._next.get(h, 0.0) - time.monotonic()
+        if wait > 0:
+            await asyncio.sleep(wait)
+        now = time.monotonic()
+        g._next[h] = now + g.host_delay.get(h, g.delay)
+        if h in g._last_start:
+            gap = now - g._last_start[h]
+            g.min_gap_seen[h] = min(g.min_gap_seen.get(h, 1e9), gap)
+        g._last_start[h] = now
+        g._inflight[h] = g._inflight.get(h, 0) + 1
+        g.max_inflight_seen[h] = max(g.max_inflight_seen.get(h, 0), g._inflight[h])
+
+    async def __aexit__(self, *a):
+        self.g._inflight[self.h] -= 1
+        self.g._sem[self.h].release()
+
+
 class Fetcher:
     def __init__(self, *, concurrency: int = 64, per_host: int = 2, timeout: float = 10.0, max_bytes: int = 1_000_000,
-                 max_redirects: int = 4, allow_private: bool = False, suffix_map: dict | None = None, allow_any_port: bool = False):
+                 max_redirects: int = 4, allow_private: bool = False, suffix_map: dict | None = None, allow_any_port: bool = False, gate: HostGate | None = None):
+        self.gate = gate
         self.resolver = SafeResolver(allow_private, suffix_map=suffix_map)
         self.allow_private, self.allow_any_port = allow_private, allow_any_port
         self.max_bytes, self.max_redirects = max_bytes, max_redirects
@@ -92,7 +145,11 @@ class Fetcher:
         await self.session.close()
 
     def _vet(self, url: str) -> str | None:
-        sp = urlsplit(url)
+        try:
+            sp = urlsplit(url)
+            _ = sp.port
+        except ValueError:
+            return "blocked:malformed-url"
         if sp.scheme not in ("http", "https"):
             return "blocked:bad-scheme"
         if sp.username or sp.password:
@@ -115,12 +172,13 @@ class Fetcher:
             return "blocked:blocked-host"
         return None
 
-    async def fetch(self, url: str, etag: str = "", last_modified: str = "", max_bytes: int | None = None, robots_ok=None) -> Resp:
+    async def fetch(self, url: str, etag: str = "", last_modified: str = "", max_bytes: int | None = None, robots_ok=None, max_redirects: int | None = None) -> Resp:
         r = Resp(url=url)
         t0 = time.perf_counter()
         cur = url
         mb = max_bytes or self.max_bytes
-        for hop in range(self.max_redirects + 1):
+        mr = self.max_redirects if max_redirects is None else max_redirects
+        for hop in range(mr + 1):
             err = self._vet(cur)
             if err:
                 r.error = err; break
@@ -132,7 +190,8 @@ class Fetcher:
             if hop == 0 and last_modified:
                 hdr["If-Modified-Since"] = last_modified
             try:
-                async with self.session.get(cur, headers=hdr, allow_redirects=False) as resp:
+                gate_cm = self.gate.slot(urlsplit(cur).netloc.lower()) if self.gate else _Null()
+                async with gate_cm, self.session.get(cur, headers=hdr, allow_redirects=False) as resp:
                     r.status = resp.status
                     r.headers = {k.lower(): v for k, v in resp.headers.items() if k.lower() in ("etag", "last-modified", "content-type", "retry-after", "location", "x-robots-tag")}
                     if resp.status in (301, 302, 303, 307, 308):
@@ -158,7 +217,7 @@ class Fetcher:
             except asyncio.TimeoutError:
                 r.error = "timeout"; break
             except aiohttp.ClientConnectorError as e:
-                r.error = "blocked:private-ip" if "blocked" in str(e) else "connect-error:" + type(e).__name__ + ":" + str(getattr(e, "os_error", e))[:50]; break
+                r.error = "blocked:private-ip" if "blocked" in (str(e) + repr(getattr(e, "os_error", ""))) else "connect-error:" + type(e).__name__ + ":" + str(getattr(e, "os_error", e))[:50]; break
             except (aiohttp.ClientError, OSError) as e:
                 r.error = "network:" + type(e).__name__; break
         else:

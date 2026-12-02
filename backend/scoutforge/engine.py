@@ -7,13 +7,16 @@ from urllib.parse import urlsplit
 
 from . import changes
 from .extract import extract
-from .fetcher import Fetcher
+from .fetcher import Fetcher, HostGate
 from .frontier import Frontier, classify, score
 from .identity import company_id, job_id
 from .robots import RobotsCache
 from .simhash import SimIndex, simhash
 from .store import Store, now_iso
 from .urls import canonicalize, is_crawlable_path, registrable_domain, same_site
+
+
+MAX_ROBOTS_BYTES = 500 * 1024
 
 
 class SimulatedCrash(Exception):
@@ -37,6 +40,7 @@ class Config:
         self.max_revisit = 30 * 86400.0
         self.conditional = True
         self.batch_commit = 200
+        self.skip_crawl_delay_over = 300.0   # hosts demanding a longer Crawl-delay are skipped, never hammered
         self.browser = None                 # BrowserFetcher or None
         self.allow_private = False          # TEST/BENCH ONLY: local fixtures
         self.suffix_map = None
@@ -89,13 +93,16 @@ class Engine:
         """'allow' | 'deny' | 'retry' (robots.txt could not be fetched yet; try again before giving up)."""
         origin = RobotsCache.origin(url)
         if not self.robots.known(origin):
-            r = await f.fetch(origin + "/robots.txt", max_bytes=200_000)
+            r = await f.fetch(origin + "/robots.txt", max_bytes=MAX_ROBOTS_BYTES, max_redirects=5)
             self.m["http_requests"] += 1; self.m["robots_requests"] += 1
             self.store.log_attempt(origin + "/robots.txt", urlsplit(origin).netloc, r.status, r.error, r.latency_ms, r.nbytes, "robots", False, 0)
             self.robots.set_from(origin, r.status if not r.error else None, r.body)
             cd = self.robots.crawl_delay(url)
             if cd:
-                self.fr.set_host_delay(urlsplit(origin).netloc, min(cd, 30.0))
+                h = urlsplit(origin).netloc.lower()
+                self.fr.set_host_delay(h, cd)            # no cap: honour the site's Crawl-delay
+                f.gate.set_delay(h, cd)
+                self.m["crawl_delay_hosts"] += 1
         if not self.robots.known(origin):
             return "retry"
         return "allow" if self.robots.allowed(url) else "deny"
@@ -119,6 +126,11 @@ class Engine:
                 self.m["robots_retry"] += 1
                 st.begin(); st.finish(item.row_id, "queued", time.time() + 3); st.maybe_commit(cfg.batch_commit)
                 self.fr.next_ok[host] = time.monotonic() + 3; self.fr.push(url, item.depth, "", item.row_id, item.prio)
+                return
+            cdv = self.robots.crawl_delay(url)
+            if rs == "allow" and cdv and cdv > cfg.skip_crawl_delay_over:
+                self.m["skipped_crawl_delay"] += 1
+                st.begin(); st.finish(item.row_id, "skipped_crawl_delay"); st.maybe_commit(cfg.batch_commit)
                 return
             if rs == "deny":
                 self.m["robots_blocked"] += 1
@@ -271,7 +283,8 @@ class Engine:
         asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(32, thread_name_prefix='dns'))
         self.t_start = time.perf_counter()
         tasks: set[asyncio.Task] = set()
-        async with Fetcher(concurrency=self.cfg.concurrency, per_host=max(2, self.cfg.per_host), timeout=self.cfg.timeout,
+        self.gate = HostGate(self.cfg.per_host_delay, self.cfg.per_host)
+        async with Fetcher(gate=self.gate, concurrency=self.cfg.concurrency, per_host=max(2, self.cfg.per_host), timeout=self.cfg.timeout,
                            max_bytes=self.cfg.max_bytes, allow_private=self.cfg.allow_private,
                            suffix_map=self.cfg.suffix_map, allow_any_port=self.cfg.allow_any_port) as f:
             self.fetcher = f
