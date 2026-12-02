@@ -26,7 +26,12 @@ STATES = (CANDIDATE, STRUCTURED, ACTIVE, CLOSED, STALE, REJECTED)
 
 # Deliberately specific: the bare word "apply" appears in nav junk and marketing copy.
 OPEN_RE = re.compile(r"\bapply (now|online|today|here|for this (job|role|position))\b"
-                     r"|submit (your )?application|fill (out|in) the application|application form below", re.I)
+                     r"|submit (your )?application|fill (out|in) the application|application form below"
+                     r"|easy apply|i.m interested", re.I)
+# Standalone capital-A "Apply": real career sites overwhelmingly label the button just "Apply".
+# Case-sensitive so prose like "we apply ML" does not match; safe because detail_signal only
+# runs on pages already identified as job detail pages. itertext keeps the button its own token.
+APPLY_CTA = re.compile(r"(?<![A-Za-z])Apply(?![A-Za-z])")   # capital-A token: the button; lowercase prose 'apply' stays out
 CLOSED_RE = re.compile(r"no longer available|no longer accepting|position (has been|is|was) filled"
                        r"|role (has been|is|was) filled|applications? (are )?(now )?closed"
                        r"|this (job|role|position|posting|vacancy) (is|has been) (closed|filled|removed)"
@@ -43,6 +48,8 @@ def detail_signal(text: str) -> tuple[str | None, str]:
     m = OPEN_RE.search(t)
     if m:
         return "open", f"open signal: '{m.group(0)}'"
+    if APPLY_CTA.search(t):
+        return "open", "open signal: standalone 'Apply' button"
     return None, "no open/closed signals on detail page"
 
 
