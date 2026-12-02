@@ -53,16 +53,18 @@ async def run(args) -> dict:
     srv = start_server(port, args.domains)
     proc = psutil.Process()
     db = args.db or ":memory:"
-    if db != ":memory:" and os.path.exists(db):
+    fresh = not (args.resume and db != ":memory:" and os.path.exists(db))
+    if db != ":memory:" and os.path.exists(db) and fresh:
         os.remove(db)
     store = Store(db)
     cfg = Config(policy=args.policy, concurrency=args.concurrency, per_host_delay=args.host_delay, max_pages_per_domain=args.budget,
                  allow_private=True, allow_any_port=True, suffix_map={".test": "127.0.0.1"}, conditional=True, timeout=args.timeout)
     eng = Engine(store, cfg)
-    mid = store.add_mission("bench", {"synthetic": True})
-    for i in range(args.domains):
-        eng.seed(mid, f"c{i}.test", "fixture", scheme="http", port=port)
-    store.commit()
+    if fresh:
+        mid = store.add_mission("bench", {"synthetic": True})
+        for i in range(args.domains):
+            eng.seed(mid, f"c{i}.test", "fixture", scheme="http", port=port)
+        store.commit()
     cpu0 = proc.cpu_times(); t0 = time.time(); peak = [0]
     async def sampler():
         while True:
@@ -91,6 +93,7 @@ def main():
     ap.add_argument("--budget", type=int, default=8); ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--timeout", type=float, default=10.0); ap.add_argument("--max-seconds", type=float, default=None)
     ap.add_argument("--db", default=""); ap.add_argument("--out", default="")
+    ap.add_argument("--resume", action="store_true", help="continue an existing --db instead of starting over (chunked long runs)")
     a = ap.parse_args()
     r = asyncio.run(run(a))
     if a.out:
