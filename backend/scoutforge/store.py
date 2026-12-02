@@ -25,6 +25,9 @@ class Store:
         self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript((Path(__file__).parent / "schema_sqlite.sql").read_text())
         self.db.executescript("CREATE INDEX IF NOT EXISTS ix_doc_hash ON documents(content_hash); CREATE INDEX IF NOT EXISTS ix_front_dom ON crawl_frontier(domain);")
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(job_identity)")}
+        if "trust_state" not in cols:                    # migrate DBs written before trust states
+            self.db.execute("ALTER TABLE job_identity ADD COLUMN trust_state TEXT DEFAULT 'candidate'")
         self._pending = 0
 
     # --- batching -------------------------------------------------------
@@ -140,6 +143,40 @@ class Store:
             else:
                 self.db.execute("UPDATE job_identity SET last_seen=? WHERE job_id=?", (t, job_id))
         return c.rowcount > 0
+
+    def job_state(self, job_id) -> str | None:
+        r = self.db.execute("SELECT trust_state FROM job_identity WHERE job_id=?", (job_id,)).fetchone()
+        return r[0] if r else None
+
+    def set_trust(self, job_id, to_state, reason, source_url="") -> bool:
+        """Write a trust transition + its explanation. No-op when the state already holds."""
+        cur = self.job_state(job_id)
+        if cur is None or cur == to_state:
+            return False
+        self.db.execute("INSERT INTO job_trust_events(job_id,from_state,to_state,reason,source_url,observed_at) VALUES(?,?,?,?,?,?)",
+                        (job_id, cur, to_state, reason[:300], source_url, now_iso()))
+        self.db.execute("UPDATE job_identity SET trust_state=? WHERE job_id=?", (to_state, job_id))
+        return True
+
+    def apply_trust_event(self, job_id, event, reason, source_url="") -> bool:
+        from . import trust
+        cur = self.job_state(job_id)
+        if cur is None:
+            return False
+        new, why = trust.transition(cur, event, reason)
+        if why is None or new == cur:
+            return False
+        return self.set_trust(job_id, new, why, source_url)
+
+    def mark_stale(self, cutoff_iso: str) -> int:
+        """candidate/structured_observed/active_verified jobs not re-confirmed since cutoff -> stale."""
+        rows = self.db.execute("SELECT job_id FROM job_identity WHERE last_seen<? AND trust_state IN ('candidate','structured_observed','active_verified')", (cutoff_iso,)).fetchall()
+        for (jid,) in rows:
+            self.set_trust(jid, "stale", f"not re-confirmed since {cutoff_iso}")
+        return len(rows)
+
+    def jobs_by_apply_url(self, url: str) -> list:
+        return [r[0] for r in self.db.execute("SELECT job_id FROM job_identity WHERE apply_url=?", (url,))]
 
     def add_evidence(self, kind, subject_id, claim, value, source_url, doc_id, method, status):
         self.db.execute("INSERT OR IGNORE INTO evidence(subject_kind,subject_id,claim,value,source_url,document_id,observed_at,method,status) VALUES(?,?,?,?,?,?,?,?,?)",

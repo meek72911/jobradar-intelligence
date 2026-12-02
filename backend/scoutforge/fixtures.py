@@ -46,6 +46,9 @@ def jobs_of(n: int, version: int = 0) -> list[tuple[str, str]]:
 def slug(t, l): return re.sub(r"[^a-z0-9]+", "-", f"{t}-{l}".lower()).strip("-")
 
 
+CLOSED_DOMAINS: set[int] = set()   # tests opt in: these domains' job detail pages say the role is closed
+
+
 def domain_n(host: str) -> int | None:
     m = re.match(r"^(?:www\.)?c(\d+)\.test$", host.split(":")[0])
     return int(m.group(1)) if m else None
@@ -98,7 +101,9 @@ def render(n: int, path: str, version: int = 0) -> tuple[int, str, str]:
                     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "JobPosting", "title": t, "description": f"<p>{lorem(n, t, 40)}</p>",
                           "datePosted": "2026-11-01", "jobLocation": {"@type": "Place", "address": {"addressLocality": l.split(",")[0], "addressCountry": "IN"}},
                           "url": f"http://c{n}.test/jobs/{m.group(1)}"}) + "</script>"
-                return 200, "text/html", page(f"{t} at {name}", nav + f"<h1>{t}</h1><p>{l}</p><p>{lorem(n, t, 80)}</p>", ld)
+                if n in CLOSED_DOMAINS:
+                    return 200, "text/html", page(f"{t} at {name}", nav + f"<h1>{t}</h1><p>This position is no longer available.</p><p>{lorem(n, t, 60)}</p>", ld)
+                return 200, "text/html", page(f"{t} at {name}", nav + f"<h1>{t}</h1><p>{l}</p><p>{lorem(n, t, 80)}</p><button>Apply now</button>", ld)
     return 404, "text/html", page("Not found", "nope")
 
 

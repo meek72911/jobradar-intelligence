@@ -6,6 +6,7 @@ from collections import Counter
 from urllib.parse import urlsplit
 
 from . import changes
+from . import trust
 from .extract import extract
 from .fetcher import Fetcher, HostGate
 from .frontier import Frontier, classify, score
@@ -192,6 +193,13 @@ class Engine:
                 return
             if not (200 <= r.status < 300) or r.error:
                 self.m["http_non2xx"] += 1
+                if r.status in (404, 410):
+                    gone = set(st.jobs_by_apply_url(url))
+                    pj = job_id(company_id(dom), "", "", url)
+                    if st.job_state(pj):
+                        gone.add(pj)
+                    for jid in gone:
+                        st.apply_trust_event(jid, "gone", f"apply URL returned HTTP {r.status}", url)
                 st.finish(item.row_id, "failed" if r.status >= 400 else "done"); st.maybe_commit(cfg.batch_commit); return
             self.m["http_2xx"] += 1; self.m["http_2xx_or_304"] += 1
             self.domains_ok.add(registrable_domain(dom.split(':')[0]))
@@ -259,14 +267,26 @@ class Engine:
         for cl in ex.careers_links[:3]:
             st.add_evidence("company", cid, "careers_url", cl, url, did, "link", "inferred")
         useful = False
+        sig, sig_reason = trust.detail_signal(ex.text)
         for j in ex.jobs[:100]:
             jid = job_id(cid, j.title, j.location, j.apply_url)
             new = st.upsert_job(jid, cid, j.title, j.location, j.apply_url, url, j.method)
             st.add_entity(did, "job", jid, {"title": j.title, "location": j.location, "apply_url": j.apply_url, "method": j.method})
             st.add_evidence("job", jid, "open_role", j.title, url, did, j.method, j.status)
+            if new:
+                st.set_trust(jid, trust.initial_state(j.method), f"first seen via {j.method} on a crawled page", url)
+            elif j.method == "jsonld":
+                st.apply_trust_event(jid, "structured_seen", "JSON-LD JobPosting seen again", url)
             self.m["jobs_seen"] += 1; useful = True
             if not new:
                 self.m["job_dup_merged"] += 1
+        if sig:                                           # this page IS a known job's own detail page
+            targets = set(st.jobs_by_apply_url(url))
+            path_jid = job_id(cid, "", "", url)            # detail-path identity ignores title/location/scheme/port
+            if st.job_state(path_jid):
+                targets.add(path_jid)
+            for jid in targets:
+                st.apply_trust_event(jid, "detail_open" if sig == "open" else "detail_closed", sig_reason, url)
         if ex.org or ex.careers_links or name:
             useful = useful or bool(ex.org)
         if useful:

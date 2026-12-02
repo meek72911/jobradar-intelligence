@@ -105,7 +105,7 @@ def extract(url: str, body: str) -> Extraction:
         bad.drop_tree()
     t = doc.xpath("//title")
     ex.title = (t[0].text_content().strip() if t else "")[:200]
-    ex.text = re.sub(r"\s+", " ", doc.text_content() or "").strip()[:200000]
+    ex.text = re.sub(r"\s+", " ", " ".join(t for t in doc.itertext())).strip()[:200000]   # itertext keeps element boundaries ("fast</p><button>Apply" must not glue into "fastApply")
     host = urlsplit(url).hostname or ""
     og = doc.xpath("//meta[@property='og:site_name']/@content")
     if og:

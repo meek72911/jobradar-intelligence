@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS document_versions(id INTEGER PRIMARY KEY, document_id
 CREATE TABLE IF NOT EXISTS extracted_entities(id INTEGER PRIMARY KEY, document_id INTEGER, kind TEXT, key TEXT, data_json TEXT, observed_at TEXT, UNIQUE(document_id,kind,key));
 CREATE TABLE IF NOT EXISTS evidence(id INTEGER PRIMARY KEY, subject_kind TEXT, subject_id TEXT, claim TEXT, value TEXT, source_url TEXT, document_id INTEGER, observed_at TEXT, method TEXT, status TEXT, UNIQUE(subject_id,claim,value,source_url));
 CREATE TABLE IF NOT EXISTS company_identity(company_id TEXT PRIMARY KEY, domain TEXT UNIQUE, name TEXT, first_seen TEXT, last_seen TEXT, status TEXT DEFAULT 'candidate');
-CREATE TABLE IF NOT EXISTS job_identity(job_id TEXT PRIMARY KEY, company_id TEXT, title TEXT, location TEXT, apply_url TEXT, source_url TEXT, first_seen TEXT, last_seen TEXT, status TEXT DEFAULT 'open', evidence_method TEXT);
+CREATE TABLE IF NOT EXISTS job_identity(job_id TEXT PRIMARY KEY, company_id TEXT, title TEXT, location TEXT, apply_url TEXT, source_url TEXT, first_seen TEXT, last_seen TEXT, status TEXT DEFAULT 'open', evidence_method TEXT, trust_state TEXT DEFAULT 'candidate');
+CREATE TABLE IF NOT EXISTS job_trust_events(id INTEGER PRIMARY KEY, job_id TEXT, from_state TEXT, to_state TEXT, reason TEXT, source_url TEXT, observed_at TEXT);
+CREATE INDEX IF NOT EXISTS ix_trust_events_job ON job_trust_events(job_id);
 CREATE TABLE IF NOT EXISTS change_events(id INTEGER PRIMARY KEY, document_id INTEGER, url TEXT, observed_at TEXT, kind TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS benchmark_runs(id INTEGER PRIMARY KEY, name TEXT, started_at TEXT, config_json TEXT, results_json TEXT, synthetic INTEGER);
