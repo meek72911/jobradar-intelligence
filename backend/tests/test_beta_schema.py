@@ -64,9 +64,15 @@ def beta_cursor(tmp_path):
                         staging.execute(migration_sql)
                     staging.execute((SUPABASE / "policies.sql").read_text())
                     staging.execute("""
-                        grant usage on schema public to anon, authenticated, service_role;
+                        select has_table_privilege('service_role', 'applications', 'UPDATE'),
+                            has_table_privilege('service_role', 'postings', 'INSERT'),
+                            has_table_privilege('authenticated', 'applications', 'UPDATE'),
+                            has_table_privilege('anon', 'postings', 'SELECT')
+                    """)
+                    assert staging.fetchone() == (True, True, False, False)
+                    staging.execute("""
+                        grant usage on schema public to anon, authenticated;
                         grant select, insert, update on profiles, matches to authenticated;
-                        grant select, insert, update on companies, postings to service_role;
                     """)
                     yield staging
             finally:

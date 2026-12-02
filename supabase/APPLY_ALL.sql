@@ -651,3 +651,16 @@ alter table public.profiles
 alter table public.applications
   add column if not exists outcome text
     check (outcome in ('applied', 'interviewing', 'offer', 'rejected', 'ghosted'));
+
+-- New Supabase projects do not give public tables automatic Data API grants.
+-- The dashboard uses FastAPI for data. Give database access to the backend's
+-- service role only; keep browser permissions and row policies unchanged.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table
+  public.answer_library, public.applications, public.companies,
+  public.company_form_maps, public.company_watchlists, public.council_sessions,
+  public.council_verdicts, public.council_votes, public.invites, public.matches,
+  public.node_traces, public.posting_versions, public.postings, public.profiles,
+  public.receipts, public.referral_drafts, public.referral_signals, public.resumes,
+  public.status_updates, public.user_settings, public.workflow_runs
+to service_role;
