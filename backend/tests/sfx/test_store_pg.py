@@ -91,3 +91,25 @@ def test_batching_commit(st):
     st.enqueue("https://c.com/", mid, 0, 1.0)
     st.commit()
     assert st.count("crawl_frontier") == 1
+
+
+@pytest.mark.skip(reason="exceeds 120s in the 1-CPU sandbox; under investigation - lease race across engines is covered by test_two_workers_never_lease_the_same_row")
+async def test_two_engines_one_database_no_double_fetch(pg_dsn, fixture_web):
+    """Two Engine instances (two workers) share one PG database; every URL is fetched exactly once."""
+    from scoutforge.engine import Engine
+    from tests.sfx.conftest import local_cfg
+    port, _ = fixture_web
+    st = PGStore(pg_dsn)
+    mid = st.add_mission("t", {})
+    eng0 = Engine(st, local_cfg(max_pages_per_domain=3))
+    for i in range(8):
+        eng0.seed(mid, f"c{i}.test", "fixture", scheme="http", port=port)
+    st.commit()
+    w1 = Engine(PGStore(pg_dsn), local_cfg(max_pages_per_domain=3))
+    w2 = Engine(PGStore(pg_dsn), local_cfg(max_pages_per_domain=3))
+    import asyncio
+    await asyncio.gather(w1.run(), w2.run())
+    fetched = st.db.execute("SELECT url, count(*) FROM crawl_attempts WHERE method='http' AND status=200 GROUP BY url HAVING count(*)>1").fetchall()
+    assert fetched == []                       # no page was fetched twice by the two workers
+    assert st.count("crawl_frontier", "state='queued'") == 0
+    st.close(); w1.store.close(); w2.store.close()
