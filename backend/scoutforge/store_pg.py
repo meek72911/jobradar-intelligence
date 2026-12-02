@@ -54,19 +54,18 @@ class PGStore:
         self.conn.close()
 
     # --- batching -------------------------------------------------------
+    # Multi-worker safety beats batching throughput on PG: an open transaction holds row locks,
+    # and two engines batching their lease UPDATEs deadlocked exactly that way in testing.
+    # So begin/maybe_commit/commit are accepted for interface parity but every statement commits
+    # immediately (autocommit stays on). Lease/finish are their own transactions by construction.
     def begin(self):
-        if not self._pending:
-            self.conn.autocommit = False
         self._pending += 1
 
     def maybe_commit(self, every: int = 200, force: bool = False):
-        if self._pending and (force or self._pending >= every):
-            self.conn.commit()
-            self.conn.autocommit = True
-            self._pending = 0
+        self._pending = 0
 
     def commit(self):
-        self.maybe_commit(force=True)
+        self._pending = 0
 
     # --- missions / domains --------------------------------------------
     def add_mission(self, objective: str, plan: dict) -> int:
