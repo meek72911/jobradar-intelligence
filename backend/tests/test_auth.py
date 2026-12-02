@@ -1,15 +1,36 @@
 """Lane A: auth unit tests + RLS policy static audit + live adversarial tests (skipped w/o env)."""
 
+import json
 import os
 
+import jwt as pyjwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.exceptions import HTTPException
 
+from app.core import auth, config
 from app.core.auth import current_user_id, require_user
 
 
 def test_dev_token_accepted():
     assert current_user_id("Bearer dev:alice") == "alice"
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [
+        ("supabase_url", "https://proj.supabase.co"),
+        ("supabase_service_key", "test-service-key"),
+        ("supabase_jwt_secret", "test-legacy-secret"),
+    ],
+)
+def test_dev_token_rejected_if_any_supabase_auth_setting_is_configured(
+    monkeypatch, setting, value
+):
+    monkeypatch.setattr(config.settings, setting, value)
+    with pytest.raises(HTTPException) as error:
+        current_user_id("Bearer dev:alice")
+    assert error.value.status_code == 401
 
 
 def test_missing_token_401():
@@ -35,11 +56,6 @@ def test_require_user_mismatch_403():
 
 
 def test_jwt_verified_when_secret_set(monkeypatch):
-    import jwt as pyjwt
-
-    monkeypatch.setenv("SUPABASE_JWT_SECRET", "")
-    from app.core import config
-
     monkeypatch.setattr(
         config.settings, "supabase_jwt_secret", "s3cret-test-secret-32bytes-min!!"
     )
@@ -55,10 +71,6 @@ def test_jwt_verified_when_secret_set(monkeypatch):
 
 
 def test_jwt_rejects_foreign_issuer(monkeypatch):
-    import jwt as pyjwt
-
-    from app.core import config
-
     monkeypatch.setattr(
         config.settings, "supabase_jwt_secret", "s3cret-test-secret-32bytes-min!!"
     )
@@ -71,6 +83,38 @@ def test_jwt_rejects_foreign_issuer(monkeypatch):
     with pytest.raises(HTTPException) as e:
         current_user_id(f"Bearer {token}")
     assert e.value.status_code == 401
+
+
+def test_es256_jwks_verified_without_legacy_secret(monkeypatch):
+    project_url = "https://jwks-test.supabase.co"
+    issuer = f"{project_url}/auth/v1"
+    monkeypatch.setattr(config.settings, "supabase_url", f"{project_url}/")
+    monkeypatch.setattr(config.settings, "supabase_jwt_secret", "")
+    monkeypatch.setattr(auth, "_jwks_client", auth._jwks_client.__wrapped__)
+    private_key = ec.generate_private_key(ec.SECP256R1())
+    public_jwk = json.loads(
+        pyjwt.algorithms.ECAlgorithm.to_jwk(private_key.public_key())
+    )
+    public_jwk.update(kid="test-signing-key", alg="ES256", use="sig")
+
+    def fetch_jwks(client):
+        assert client.uri == f"{issuer}/.well-known/jwks.json"
+        return {"keys": [public_jwk]}
+
+    monkeypatch.setattr(pyjwt.PyJWKClient, "fetch_data", fetch_jwks)
+    for token_issuer in (issuer, "https://other.supabase.co/auth/v1"):
+        token = pyjwt.encode(
+            {"sub": "alice", "iss": token_issuer},
+            private_key,
+            algorithm="ES256",
+            headers={"kid": "test-signing-key"},
+        )
+        if token_issuer == issuer:
+            assert current_user_id(f"Bearer {token}") == "alice"
+        else:
+            with pytest.raises(HTTPException) as error:
+                current_user_id(f"Bearer {token}")
+            assert error.value.status_code == 401
 
 
 PER_USER_TABLES = [

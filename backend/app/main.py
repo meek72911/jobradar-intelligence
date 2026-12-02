@@ -27,13 +27,12 @@ async def lifespan(app: FastAPI):
         for k, v in {
             "SUPABASE_URL": settings.supabase_url,
             "SUPABASE_SERVICE_KEY": settings.supabase_service_key,
-            "SUPABASE_JWT_SECRET": settings.supabase_jwt_secret,
             "OPENROUTER_API_KEY": settings.openrouter_api_key,
         }.items()
         if not v
     ]
     if missing:
-        log.warning(f"starting with missing env (dev-bypass/degraded mode): {missing}")
+        log.warning(f"starting with missing configuration: {missing}")
     else:
         log.info("env check ok")
     yield

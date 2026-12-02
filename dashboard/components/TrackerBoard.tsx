@@ -1,6 +1,38 @@
+"use client";
+
+import { useState } from "react";
+import { apiFetch } from "../lib/supabaseClient";
 import { StatusPill } from "./ui";
 
-const COLS = ["Applied", "Interviewing", "Offer", "Rejected/Ghosted"];
+const OUTCOMES = {
+  applied: "Applied",
+  interviewing: "Interviewing",
+  offer: "Offer",
+  rejected: "Rejected",
+  ghosted: "Ghosted",
+} as const;
+type Outcome = keyof typeof OUTCOMES;
+
+const COLS: { label: string; outcomes: Outcome[] }[] = [
+  { label: "Applied", outcomes: ["applied"] },
+  { label: "Interviewing", outcomes: ["interviewing"] },
+  { label: "Offer", outcomes: ["offer"] },
+  { label: "Rejected/Ghosted", outcomes: ["rejected", "ghosted"] },
+];
+
+type TrackerApplication = {
+  id: string;
+  approval_state: string;
+  outcome?: Outcome | null;
+  postings?: { title?: string | null } | null;
+};
+
+type TrackerReceipt = {
+  method?: string;
+  fields_json?: { ok?: boolean | null } | null;
+  submitted_at?: string;
+  applications?: TrackerApplication | null;
+};
 
 const FUNNEL_STEPS: [string, string][] = [
   ["matches", "Strong matches"],
@@ -11,9 +43,41 @@ const FUNNEL_STEPS: [string, string][] = [
   ["offers", "Offer"],
 ];
 
-export function TrackerBoard({ rows, funnel }: { rows: any[]; funnel?: any }) {
-  const by = (s: string) => rows.filter((r) =>
-    (r.status ?? (r.method === "manual" ? "Applied" : "Applied")).toLowerCase().startsWith(s.toLowerCase().slice(0, 5)));
+export function TrackerBoard({ rows, funnel }: { rows: TrackerReceipt[]; funnel?: any }) {
+  const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
+  const [saving, setSaving] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const submitted = new Map<string, TrackerReceipt & { applications: TrackerApplication }>();
+
+  for (const row of rows) {
+    const application = row.applications;
+    const ok = row.fields_json?.ok;
+    const successful = ok === undefined ? row.method === "manual" : ok === true;
+    if (successful && application?.approval_state === "approved" && !submitted.has(application.id)) {
+      submitted.set(application.id, { ...row, applications: application });
+    }
+  }
+
+  async function saveOutcome(application: TrackerApplication, outcome: Outcome) {
+    setSaving(application.id);
+    setError("");
+    setNotice("");
+    try {
+      const response = await apiFetch(`/applications/${encodeURIComponent(application.id)}/outcome`, {
+        method: "PATCH",
+        body: JSON.stringify({ outcome }),
+      });
+      if (!response.ok) throw new Error("Outcome update failed");
+      setOutcomes((current) => ({ ...current, [application.id]: outcome }));
+      setNotice(`Outcome saved: ${OUTCOMES[outcome]}.`);
+    } catch {
+      setError("Could not save the outcome. Select it again to retry.");
+    } finally {
+      setSaving(null);
+    }
+  }
+
   return (
     <div>
       <h1 style={{ marginTop: 0 }}>Tracker</h1>
@@ -35,19 +99,43 @@ export function TrackerBoard({ rows, funnel }: { rows: any[]; funnel?: any }) {
           </div>
         </>
       )}
-      {rows.length === 0 && (
-        <div className="empty"><strong>No receipts yet.</strong><p className="small">Approve in review, submit manually, then log receipt.</p></div>
+      {submitted.size === 0 && (
+        <div className="empty"><strong>No submitted applications yet.</strong><p className="small">Approve in review, submit manually, then log receipt.</p></div>
       )}
-      {COLS.map((c) => (
-        <div key={c} className="card">
-          <div className="spread"><strong>{c}</strong><StatusPill status={String(by(c).length)} /></div>
-          {by(c).map((r) => (
-            <div key={r.id} className="small muted" style={{ padding: "6px 0", borderTop: "1px solid var(--border)" }}>
-              {r.applications?.postings?.title ?? "role"} — {r.method} — {r.submitted_at ? new Date(r.submitted_at).toLocaleString() : ""}
-            </div>
-          ))}
-        </div>
-      ))}
+      {error && <div className="error" role="alert">{error}</div>}
+      {notice && <p className="small" role="status">{notice}</p>}
+      {COLS.map((column) => {
+        const items = Array.from(submitted.values()).filter(({ applications }) =>
+          column.outcomes.includes(outcomes[applications.id] ?? applications.outcome ?? "applied"));
+        return (
+          <div key={column.label} className="card">
+            <div className="spread"><strong>{column.label}</strong><StatusPill status={String(items.length)} /></div>
+            {items.map(({ applications, method, submitted_at }) => {
+              const title = applications.postings?.title ?? "Role";
+              return (
+                <div key={applications.id} className="row small" style={{ padding: "8px 0", borderTop: "1px solid var(--border)" }}>
+                  <div style={{ flex: "1 1 160px", minWidth: 0, overflowWrap: "anywhere" }}>
+                    <strong>{title}</strong>
+                    <div className="muted">
+                      {method}{submitted_at ? ` · ${new Date(submitted_at).toLocaleString()}` : ""}
+                    </div>
+                  </div>
+                  <select
+                    aria-label={`Outcome for ${title}`}
+                    value={outcomes[applications.id] ?? applications.outcome ?? "applied"}
+                    disabled={saving !== null}
+                    onChange={(event) => void saveOutcome(applications, event.target.value as Outcome)}
+                    style={{ background: "var(--surface-2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "8px", font: "inherit" }}
+                  >
+                    {(Object.keys(OUTCOMES) as Outcome[]).map((key) => <option key={key} value={key}>{OUTCOMES[key]}</option>)}
+                  </select>
+                  {saving === applications.id && <span className="muted" role="status">Saving…</span>}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
     </div>
   );
 }

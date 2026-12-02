@@ -9,6 +9,8 @@ from ..core.supabase import single_or_none, supabase
 
 router = APIRouter()
 
+APPLICATION_SUBMIT_SELECT = "*, postings(url, verification, companies(ats_type))"
+
 ADAPTERS = {
     "greenhouse": greenhouse,
     "lever": lever,
@@ -35,9 +37,13 @@ def find_success_receipt(sb, app_id: str):
     for receipt in existing:
         fields = receipt.get("fields_json") or {}
         ok_flag = receipt.get("ok") if "ok" in receipt else fields.get("ok")
-        if ok_flag:
+        if receipt.get("method") == "manual" or ok_flag:
             return receipt
     return None
+
+
+def posting_expired(app: dict) -> bool:
+    return (app.get("postings") or {}).get("verification") == "EXPIRED"
 
 
 def write_receipt_and_mark(sb, app: dict, ats: str, ok: bool, attempts: list):
@@ -68,9 +74,7 @@ async def submit_application(
 ):
     sb = supabase()
     app = single_or_none(
-        sb.table("applications")
-        .select("*, postings(url, companies(ats_type))")
-        .eq("id", app_id)
+        sb.table("applications").select(APPLICATION_SUBMIT_SELECT).eq("id", app_id)
     )
     if not app:
         raise HTTPException(404, "application not found")
@@ -82,8 +86,11 @@ async def submit_application(
     existing = find_success_receipt(sb, app_id)
     if existing:
         return {"ok": True, "duplicate": True, "receipt": existing, "attempts": []}
-    ats = ((app.get("postings") or {}).get("companies") or {}).get("ats_type", "")
-    job_url = (app.get("postings") or {}).get("url", "")
+    if posting_expired(app):
+        raise HTTPException(409, "posting expired")
+    posting = app.get("postings") or {}
+    ats = (posting.get("companies") or {}).get("ats_type", "")
+    job_url = posting.get("url", "")
     answers = {
         **(app.get("intended_answers_json") or {}),
         **(body.get("answers") or {}),

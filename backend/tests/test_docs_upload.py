@@ -1,9 +1,12 @@
-"""File upload + per-job variant creator tests (binary fixtures committed)."""
+"""File upload and per-job variant creator tests with synthetic documents."""
 
 import io
 
 import pytest
+from docx import Document
 from fastapi.testclient import TestClient
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 import app.routes.product as product_mod
 from app.lib.parsedocs import ParseError, check_variant_key, extract_text
@@ -11,19 +14,49 @@ from app.main import app
 from tests.support import MiniDB
 
 AUTH = {"Authorization": "Bearer dev:u"}
-FX = "tests/fixtures/"
+SYNTHETIC_TEXT = (
+    "At fictional Acme, built a realtime inference pipeline for a sample project."
+)
 
 
-def test_pdf_extracts_real_text():
-    with open(FX + "resume.pdf", "rb") as f:
-        text = extract_text("resume.pdf", f.read())
+@pytest.fixture
+def pdf_bytes():
+    writer = PdfWriter()
+    page = writer.add_blank_page(612, 792)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {
+            NameObject("/Font"): DictionaryObject(
+                {
+                    NameObject("/F1"): DictionaryObject(
+                        {
+                            NameObject("/Type"): NameObject("/Font"),
+                            NameObject("/Subtype"): NameObject("/Type1"),
+                            NameObject("/BaseFont"): NameObject("/Helvetica"),
+                        }
+                    )
+                }
+            )
+        }
+    )
+    stream = DecodedStreamObject()
+    stream.set_data(f"BT /F1 12 Tf 72 720 Td ({SYNTHETIC_TEXT}) Tj ET".encode())
+    page.replace_contents(stream)
+    output = io.BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+def test_pdf_extracts_real_text(pdf_bytes):
+    text = extract_text("resume.pdf", pdf_bytes)
     assert "realtime inference pipeline" in text and "Acme" in text
 
 
 def test_docx_extracts_real_text():
-    with open(FX + "resume.docx", "rb") as f:
-        text = extract_text("cv.docx", f.read())
-    assert "realtime inference pipeline" in text
+    document = Document()
+    document.add_paragraph(SYNTHETIC_TEXT)
+    output = io.BytesIO()
+    document.save(output)
+    assert "realtime inference pipeline" in extract_text("cv.docx", output.getvalue())
 
 
 def test_rejections():
@@ -64,24 +97,22 @@ def _db():
     )
 
 
-def test_upload_file_route():
+def test_upload_file_route(pdf_bytes):
     product_mod.supabase = lambda: _db()
     c = TestClient(app, raise_server_exceptions=False)
-    with open(FX + "resume.pdf", "rb") as f:
-        r = c.post(
-            "/resumes/u/upload-file",
-            files={"file": ("resume.pdf", f, "application/pdf")},
-            data={"variant_key": "ai_eng"},
-            headers=AUTH,
-        )
+    r = c.post(
+        "/resumes/u/upload-file",
+        files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
+        data={"variant_key": "ai_eng"},
+        headers=AUTH,
+    )
     assert r.status_code == 200, r.text
     assert r.json()["variant_key"] == "ai_eng" and r.json()["version"] == 1
-    with open(FX + "resume.pdf", "rb") as f:
-        r = c.post(
-            "/resumes/u/upload-file",
-            files={"file": ("x.exe", f, "application/octet-stream")},
-            headers=AUTH,
-        )
+    r = c.post(
+        "/resumes/u/upload-file",
+        files={"file": ("x.exe", pdf_bytes, "application/octet-stream")},
+        headers=AUTH,
+    )
     assert r.status_code == 400
     r = c.post(
         "/resumes/u/upload-file",

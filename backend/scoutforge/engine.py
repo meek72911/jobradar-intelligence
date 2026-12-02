@@ -358,7 +358,7 @@ class Engine:
                 if crashed:
                     for t in tasks: t.cancel()
                     break
-            if tasks and not crashed:
+            if tasks:
                 await asyncio.gather(*tasks, return_exceptions=True)
         self.elapsed = time.perf_counter() - self.t_start
         if self.cfg.browser is not None:

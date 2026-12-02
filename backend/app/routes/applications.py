@@ -1,15 +1,27 @@
+from __future__ import annotations
+
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field, ValidationError
 
 from ..core.auth import current_user_id, require_user
 from ..core.supabase import single_or_none, supabase
 from ..lib.fabcheck import check_tailored
 from ..lib.openrouter import TailoringError, tailor
+from ..workers.matching import posting_eligible
+from .submit import find_success_receipt
 
 router = APIRouter()
 
 
-def _match_or_404(sb, match_id: str, uid: str) -> dict:
-    m = single_or_none(sb.table("matches").select("*").eq("id", match_id))
+class ApprovalPayload(BaseModel):
+    resume_version: int
+    answers: dict = Field(default_factory=dict)
+
+
+def _match_or_404(sb, match_id: str, uid: str, *, columns: str = "*") -> dict:
+    m = single_or_none(sb.table("matches").select(columns).eq("id", match_id))
     if not m:
         raise HTTPException(404, "match not found")
     require_user(m["user_id"], uid)
@@ -58,12 +70,26 @@ async def tailoring_run(match_id: str, uid: str = Depends(current_user_id)):
 @router.post("/approvals/{match_id}/approve")
 async def approve(
     match_id: str,
-    resume_version: int,
-    answers: dict = {},
+    resume_version: Optional[int] = None,
+    answers: Optional[dict] = None,
     uid: str = Depends(current_user_id),
 ):
+    """Accept the dashboard JSON payload or the legacy query version and flat answers."""
+    answers = answers or {}
+    if resume_version is None:
+        try:
+            payload = ApprovalPayload.model_validate(answers)
+        except ValidationError as e:
+            raise HTTPException(
+                422, "Expected resume_version and an answers object"
+            ) from e
+        resume_version = payload.resume_version
+        answers = payload.answers
+
     sb = supabase()
-    m = _match_or_404(sb, match_id, uid)
+    m = _match_or_404(sb, match_id, uid, columns="*, postings(verification)")
+    if (m.get("postings") or {}).get("verification") == "EXPIRED":
+        raise HTTPException(409, "This posting is no longer open")
     app = (
         sb.table("applications")
         .insert(
@@ -98,19 +124,26 @@ async def receipt(app_id: str, fields: dict = {}, uid: str = Depends(current_use
     if not app:
         raise HTTPException(404, "application not found")
     require_user(app["user_id"], uid)
-    r = (
-        sb.table("receipts")
-        .insert(
-            {
-                "user_id": app["user_id"],
-                "application_id": app_id,
-                "method": "manual",
-                "fields_json": fields,
-            }
+    if app.get("approval_state") != "approved":
+        raise HTTPException(
+            403, "application must be approved before recording a receipt"
         )
-        .execute()
-        .data[0]
-    )
+    r = find_success_receipt(sb, app_id)
+    if not r:
+        r = (
+            sb.table("receipts")
+            .upsert(
+                {
+                    "user_id": app["user_id"],
+                    "application_id": app_id,
+                    "method": "manual",
+                    "fields_json": {**fields, "ok": True},
+                },
+                on_conflict="application_id",
+            )
+            .execute()
+            .data[0]
+        )
     sb.table("matches").update({"status": "applied"}).eq("user_id", app["user_id"]).eq(
         "posting_id", app["posting_id"]
     ).execute()
@@ -121,15 +154,34 @@ async def receipt(app_id: str, fields: dict = {}, uid: str = Depends(current_use
 async def feed(user_id: str, uid: str = Depends(current_user_id)):
     require_user(user_id, uid)
     sb = supabase()
-    return (
-        sb.table("matches")
-        .select("*, postings(*, companies(*))")
-        .eq("user_id", user_id)
-        .order("score", desc=True)
-        .limit(50)
-        .execute()
-        .data
+    profile = (
+        single_or_none(
+            sb.table("profiles").select("location,locations").eq("user_id", user_id)
+        )
+        or {}
     )
+    matches = []
+    offset = 0
+    page_size = 100
+    while len(matches) < 50:
+        page = (
+            sb.table("matches")
+            .select("*, postings!inner(*, companies(*))")
+            .eq("user_id", user_id)
+            .order("score", desc=True)
+            .order("id")
+            .range(offset, offset + page_size - 1)
+            .execute()
+            .data
+            or []
+        )
+        matches.extend(
+            row for row in page if posting_eligible(row.get("postings") or {}, profile)
+        )
+        if len(page) < page_size:
+            break
+        offset += page_size
+    return matches[:50]
 
 
 @router.get("/matches/{match_id}")

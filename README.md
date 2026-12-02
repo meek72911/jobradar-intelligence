@@ -35,6 +35,32 @@ adapter E2E · 22/22 production build · 18 dashboard routes · 0 fabrication to
 5. Dashboard: `cd dashboard && npm install && npm run dev`
 6. Run workers via API: `POST /sourcing/run`, `POST /discovery/run/greenhouse`, `POST /matching/run`.
 
+## Greenhouse beta and staging
+
+Apply the ordered migrations and `policies.sql` on the isolated Supabase project. Keep the
+Supabase service key on the backend. Configure the dashboard for the same project and API.
+
+Set the dashboard's public URL, key and API origin before building; put the backend
+service key only in the backend environment and whitelist only the staging dashboard in
+`CORS_ORIGINS`. Keep `NEXT_PUBLIC_ENABLE_AUTOMATED_SUBMIT` unset for the manual beta.
+
+Use an employer-verified Greenhouse board (Prodigal's board token is `prodigal`) and
+an onboarded staging test account. Do not seed the example company on staging. Run these
+commands from `backend/` with staging credentials in the process environment:
+
+```sh
+python -m app.workers.staging_check
+python -m app.workers.refresh --user-id <SUPABASE_USER_UUID>
+```
+
+The first command reads required columns and counts configured Greenhouse boards without
+fetching user data. It does not verify that the boards are live or that the importer works.
+Run a successful refresh before enabling the staging schedule; alert on a nonzero exit.
+The refresh reports source health and the match count. In the browser, verify that a
+signed-in India profile can save, review and approve an eligible listing, open its official
+application, and record the outcome. Verify that a second account cannot read the first
+account's shortlist. Do not send a real application from the staging smoke test.
+
 ## Structure
 - `supabase/` — shared tables (no user_id) vs per-user tables (user_id + RLS).
 - `backend/` — FastAPI orchestration + BullMQ workers.

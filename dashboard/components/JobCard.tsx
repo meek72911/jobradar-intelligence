@@ -22,6 +22,9 @@ function readiness(m: any): number {
 export function JobCard({ match }: { match: any }) {
   const p = match.postings ?? {};
   const c = p.companies ?? {};
+  const officialUrl = typeof p.url === "string" && /^https?:\/\//i.test(p.url) ? p.url : null;
+  const lastVerified = typeof p.last_verified_at === "string" && Number.isFinite(Date.parse(p.last_verified_at))
+    ? p.last_verified_at : null;
   const [saved, setSaved] = useState(match.status === "saved");
   const [gone, setGone] = useState(match.status === "skipped" || match.status === "watch" ? match.status : null);
   const pct = typeof match.score === "number" ? Math.round(match.score * 100) : null;
@@ -65,7 +68,8 @@ export function JobCard({ match }: { match: any }) {
       </div>
       <div className="row small muted" style={{ margin: "6px 0" }}>
         <span>{c.name ?? "?"}</span><span>·</span><span>{p.location ?? "?"}</span>
-        <span>·</span><span>Posted {ago(p.posted_at ?? p.first_seen_at)}</span>
+        {p.posted_at && <span>Posted {ago(p.posted_at)}</span>}
+        <span>{lastVerified ? <>Last checked <time dateTime={lastVerified}>{ago(lastVerified)}</time></> : "Verification pending"}</span>
       </div>
       <div className="row">
         <CompetitionBadge score={c.competition_score} />
@@ -76,7 +80,7 @@ export function JobCard({ match }: { match: any }) {
       </div>
       {r.role && (
         <p className="small muted" style={{ margin: "8px 0 0" }}>
-          Why this is interesting: your background matches this {r.role} role
+          The title matches your {r.role} preference
           {typeof r.competition === "number" ? ` at competition ${r.competition.toFixed(2)}` : ""}.
         </p>
       )}
@@ -87,6 +91,7 @@ export function JobCard({ match }: { match: any }) {
       </div>
       <div className="row" style={{ marginTop: 10 }}>
         <a className="btn primary" href={`/review/${match.id}`} style={{ textDecoration: "none" }}>Review</a>
+        {officialUrl && <a className="btn" href={officialUrl} target="_blank" rel="noreferrer">Official posting</a>}
         <button className="btn" onClick={toggleSave}>{saved ? "Saved ✓" : "Save"}</button>
         <button className="btn" onClick={() => triage("watch")}>{gone === "watch" ? "Watching" : "Watch"}</button>
         <button className="btn" onClick={() => triage("skipped")}>Skip</button>

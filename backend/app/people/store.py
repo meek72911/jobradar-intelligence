@@ -1,5 +1,6 @@
 """SQLite evidence store. Schema itself enforces: every contact row has an evidence
 row and a label from the allowed set (no inferred/guessed emails can be stored)."""
+
 from __future__ import annotations
 
 import sqlite3
@@ -55,7 +56,11 @@ class Store:
         with self.lock:
             return [dict(r) for r in self.db.execute(sql, args).fetchall()]
 
-    def add_evidence(self, url: str, at: str, snippet: str, kind: str, status: int) -> int:
-        cur = self.db.execute("INSERT INTO evidence(url,collected_at,snippet,kind,http_status) VALUES(?,?,?,?,?)",
-                              (url, at, snippet[:400], kind, status))
+    def add_evidence(
+        self, url: str, at: str, snippet: str, kind: str, status: int
+    ) -> int:
+        cur = self.db.execute(
+            "INSERT INTO evidence(url,collected_at,snippet,kind,http_status) VALUES(?,?,?,?,?)",
+            (url, at, snippet[:400], kind, status),
+        )
         return int(cur.lastrowid)

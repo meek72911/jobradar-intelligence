@@ -53,7 +53,11 @@ def build_submit_nodes(app: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _load_app_or_404(sb: Any, app_id: str) -> dict[str, Any]:
-    app = single_or_none(sb.table("applications").select("*").eq("id", app_id))
+    from .submit import APPLICATION_SUBMIT_SELECT
+
+    app = single_or_none(
+        sb.table("applications").select(APPLICATION_SUBMIT_SELECT).eq("id", app_id)
+    )
     if not app:
         raise HTTPException(404, "application not found")
     return app
@@ -77,6 +81,13 @@ async def submit_run(
         raise HTTPException(
             403, "approval gate: application must be approved before submit"
         )
+    from .submit import find_success_receipt, posting_expired
+
+    prior = None
+    if posting_expired(app):
+        prior = find_success_receipt(sb, app_id)
+        if prior is None:
+            raise HTTPException(409, "posting expired")
     run = await create_run(
         sb,
         graph="submit_application",
@@ -97,12 +108,9 @@ async def submit_run(
             "receipt_note": "existing SUCCEEDED run; lookup receipts by application_id",
             "receipts": receipts,
         }
-    nodes = build_submit_nodes(app)
     # Canonical duplicate rule: receipts are the enforcement point. A prior ok
     # receipt for this application stops the run before any browser launches.
-    from .submit import find_success_receipt
-
-    prior = find_success_receipt(sb, app_id)
+    prior = prior or find_success_receipt(sb, app_id)
     if prior:
         return {
             "run_id": run["id"],
@@ -111,7 +119,7 @@ async def submit_run(
             "receipt": prior,
         }
     try:
-        await execute_run(sb, run, nodes, context={"sb": sb})
+        await execute_run(sb, run, build_submit_nodes(app), context={"sb": sb})
     except RunnerFailed as e:
         log.warning(f"submit run {run.get('id')} failed: {e}")
     return {"run_id": run["id"], "status": run.get("status")}

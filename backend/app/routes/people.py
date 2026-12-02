@@ -1,4 +1,5 @@
 """JobRadar Intelligence API: typed responses, additive routes under /people."""
+
 from __future__ import annotations
 
 import json
@@ -23,12 +24,26 @@ DOMAIN_RE = re.compile(r"^(?=.{4,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,24}$")
 def get_service() -> Service:
     global _svc
     if _svc is None:
-        path = os.environ.get("PEOPLE_DB", str(Path(__file__).resolve().parents[2] / ".data" / "people.db"))
+        path = os.environ.get(
+            "PEOPLE_DB",
+            str(Path(__file__).resolve().parents[2] / ".data" / "people.db"),
+        )
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        _svc = Service(Store(path), SafeFetcher(min_interval=float(os.environ.get("PEOPLE_MIN_INTERVAL", "1.0"))))
-        for c in json.loads((Path(__file__).resolve().parents[1] / "people" / "registry.json").read_text()):
-            _svc.upsert_company(c["name"], c["domain"], c["ats"], c["slug"], c.get("alt_domains"))
+        _svc = Service(
+            Store(path),
+            SafeFetcher(
+                min_interval=float(os.environ.get("PEOPLE_MIN_INTERVAL", "1.0"))
+            ),
+        )
+        for c in json.loads(
+            (
+                Path(__file__).resolve().parents[1] / "people" / "registry.json"
+            ).read_text()
+        ):
+            _svc.upsert_company(
+                c["name"], c["domain"], c["ats"], c["slug"], c.get("alt_domains")
+            )
     return _svc
 
 
@@ -45,17 +60,24 @@ class Refresh(BaseModel):
 
 
 @router.get("/search")
-def search(q: str = Query(min_length=2, max_length=300), limit: int = Query(20, ge=1, le=50),
-           uid: str = Depends(current_user_id)):
+def search(
+    q: str = Query(min_length=2, max_length=300),
+    limit: int = Query(20, ge=1, le=50),
+    uid: str = Depends(current_user_id),
+):
     return run_search(get_service(), q, limit)
 
 
 @router.get("/companies")
 def companies(uid: str = Depends(current_user_id)):
     s = get_service().s
-    return {"companies": s.q("SELECT c.id,c.name,c.domain,c.ats,c.crawled_at,c.jobs_at,"
-                             "(SELECT count(*) FROM jobs j WHERE j.company_id=c.id) jobs,"
-                             "(SELECT count(*) FROM people p WHERE p.company_id=c.id) people FROM companies c ORDER BY c.name")}
+    return {
+        "companies": s.q(
+            "SELECT c.id,c.name,c.domain,c.ats,c.crawled_at,c.jobs_at,"
+            "(SELECT count(*) FROM jobs j WHERE j.company_id=c.id) jobs,"
+            "(SELECT count(*) FROM people p WHERE p.company_id=c.id) people FROM companies c ORDER BY c.name"
+        )
+    }
 
 
 @router.post("/companies")
@@ -65,7 +87,11 @@ def add_company(body: AddCompany, uid: str = Depends(current_user_id)):
         raise HTTPException(422, "invalid domain")
     if body.ats not in ("", "greenhouse", "lever", "ashby"):
         raise HTTPException(422, "unsupported ats")
-    return {"id": get_service().upsert_company(body.name, doms[0], body.ats, body.slug, doms[1:])}
+    return {
+        "id": get_service().upsert_company(
+            body.name, doms[0], body.ats, body.slug, doms[1:]
+        )
+    }
 
 
 @router.post("/refresh")
@@ -73,7 +99,10 @@ def refresh(body: Refresh, uid: str = Depends(current_user_id)):
     svc = get_service()
     if not svc.company_row(body.company_id):
         raise HTTPException(404, "unknown company")
-    return {"jobs": svc.refresh_jobs(body.company_id), "people": svc.crawl_people(body.company_id)}
+    return {
+        "jobs": svc.refresh_jobs(body.company_id),
+        "people": svc.crawl_people(body.company_id),
+    }
 
 
 @router.get("/person/{pid}")

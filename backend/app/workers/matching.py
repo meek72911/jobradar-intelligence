@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
+from html import unescape
 
 from ..core.logging import log
 from ..core.supabase import single_or_none, supabase
@@ -43,11 +45,57 @@ def title_match(title: str, target_roles: list[str]) -> tuple[bool, str | None]:
     return (True, None) if not target_roles else (False, None)
 
 
-def location_ok(posting_loc: str | None, allowed: list[str]) -> bool:
-    if not allowed:
-        return True
+_INDIA = re.compile(
+    r"\b(?:india|pune|mumbai|bengaluru|bangalore|delhi|gurugram|gurgaon|"
+    r"hyderabad|chennai|noida|kolkata|ahmedabad)\b",
+    re.IGNORECASE,
+)
+_US = r"(?:u\.?s(?:\.?a)?|united states(?: of america)?)"
+_US_LOCATION = re.compile(rf"\b{_US}\b", re.IGNORECASE)
+_US_REMOTE_DESCRIPTION = re.compile(
+    rf"\b(?:remote(?:\s+work)?\s+(?:only\s+)?(?:within|in|from)|"
+    rf"must\s+(?:be (?:based|located)|reside|live)\s+in|"
+    rf"(?:legally\s+)?authorized\s+to\s+work\s+in)\s+(?:the\s+)?{_US}\b"
+    r"(?!\.?\s*(?:or|and|/|,)\s*(?:in |from )?india\b)"
+    rf"|\b{_US}\s+only\b",
+    re.IGNORECASE,
+)
+
+
+def location_ok(
+    posting_loc: str | None, allowed: list[str], description: str = "", home: str = ""
+) -> bool:
+    allowed = [value.strip().lower() for value in allowed if value.strip()]
     loc = (posting_loc or "").lower()
-    return any(a.lower() in loc or "remote" in loc for a in allowed)
+    local_match = any(value != "remote" and value in loc for value in allowed)
+    if not re.search(r"\bremote\b", loc):
+        return not allowed or local_match
+    regions = " ".join([home, *allowed])
+    india = bool(_INDIA.search(regions))
+    if not india and (
+        not allowed or allowed != ["remote"] or _US_LOCATION.search(home)
+    ):
+        return True
+    if _US_LOCATION.search(loc) and not (india and _INDIA.search(loc)):
+        return False
+    text = re.sub(r"<[^>]*>", " ", unescape(description))
+    if _US_REMOTE_DESCRIPTION.search(" ".join(text.split())):
+        return False
+    return (
+        local_match
+        or loc.strip() == "remote"
+        or (india and bool(_INDIA.search(loc)))
+        or bool(re.search(r"\b(?:worldwide|global|anywhere)\b", loc))
+    )
+
+
+def posting_eligible(posting: dict, profile: dict) -> bool:
+    return posting.get("verification") != "EXPIRED" and location_ok(
+        posting.get("location"),
+        profile.get("locations") or [],
+        posting.get("jd_text") or "",
+        profile.get("location") or "",
+    )
 
 
 def score_posting(
@@ -58,7 +106,7 @@ def score_posting(
     hit, role = title_match(posting.get("title", ""), roles)
     if not hit:
         return None
-    if not location_ok(posting.get("location"), profile.get("locations") or []):
+    if not posting_eligible(posting, profile):
         return None
     co = posting.get("companies") or {}
     comp = competition_score(co.get("team_size"), days_old(posting, now))
@@ -84,6 +132,9 @@ async def run_matching(user_id: str):
     postings = (
         sb.table("postings")
         .select("*, companies(name, team_size)")
+        .neq("verification", "EXPIRED")
+        .order("last_seen_at", desc=True, nullsfirst=False)
+        .order("id")
         .limit(200)
         .execute()
         .data

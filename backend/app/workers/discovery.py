@@ -60,7 +60,15 @@ async def fetch_greenhouse_board(client: httpx.AsyncClient, token: str) -> list[
         timeout=30,
     )
     r.raise_for_status()
-    return r.json().get("jobs", [])
+    payload = r.json()
+    jobs = payload.get("jobs")
+    total = payload.get("meta", {}).get("total")
+    if not isinstance(jobs, list) or type(total) is not int or total != len(jobs):
+        raise ValueError("incomplete Greenhouse board snapshot")
+    ids = {str(job["id"]) for job in jobs}
+    if len(ids) != total:
+        raise ValueError("duplicate jobs in Greenhouse board snapshot")
+    return jobs
 
 
 async def fetch_greenhouse_questions(
@@ -136,7 +144,6 @@ async def _poll(ats: str, fetch, normalize) -> dict:
 
     st = new_status(ats)
     sb = supabase()
-    now_iso = datetime.now(timezone.utc).isoformat()
     companies = (
         sb.table("companies").select("*").eq("ats_type", ats).execute().data or []
     )
@@ -147,35 +154,58 @@ async def _poll(ats: str, fetch, normalize) -> dict:
                 continue
             st["boards"] += 1
             try:
+                now_iso = datetime.now(timezone.utc).isoformat()
                 jobs = await fetch(c, token)
                 st["boardsOk"] += 1
                 st["jobsFound"] += len(jobs)
                 rows = [stamp_seen(normalize(co["id"], j), now_iso) for j in jobs]
-                # Bulk upsert in chunks (1 request per 100 postings, not 3 each).
                 saved_ids: dict[str, str] = {}
-                for k in range(0, len(rows), 100):
-                    chunk = rows[k : k + 100]
-                    res = (
-                        sb.table("postings")
-                        .upsert(chunk, on_conflict="company_id,ats_job_id")
+                known: dict[str, str | None] = {}
+                if ats == "greenhouse":
+                    saved = (
+                        sb.rpc(
+                            "reconcile_greenhouse_board",
+                            {
+                                "p_company_id": co["id"],
+                                "p_board_token": token,
+                                "p_observed_at": now_iso,
+                                "p_jobs": rows,
+                            },
+                        )
                         .execute()
                         .data
                         or []
                     )
-                    for r in res:
-                        if r.get("ats_job_id") and r.get("id"):
-                            saved_ids[r["ats_job_id"]] = r["id"]
-                # Version tracking in bulk: one read of known hashes, inserts only.
+                    saved_ids = {r["ats_job_id"]: r["id"] for r in saved}
+                    known = {r["ats_job_id"]: r["previous_hash"] for r in saved}
+                else:
+                    # Lever remains a bounded fetch and cannot confirm omitted jobs.
+                    for k in range(0, len(rows), 100):
+                        saved = (
+                            sb.table("postings")
+                            .upsert(
+                                rows[k : k + 100], on_conflict="company_id,ats_job_id"
+                            )
+                            .execute()
+                            .data
+                            or []
+                        )
+                        saved_ids.update(
+                            (r["ats_job_id"], r["id"])
+                            for r in saved
+                            if r.get("ats_job_id") and r.get("id")
+                        )
+                    if saved_ids:
+                        known = {
+                            r.get("ats_job_id"): r.get("content_hash")
+                            for r in sb.table("postings")
+                            .select("ats_job_id,content_hash")
+                            .eq("company_id", co["id"])
+                            .execute()
+                            .data
+                            or []
+                        }
                 if saved_ids:
-                    known = {
-                        r.get("ats_job_id"): r.get("content_hash")
-                        for r in sb.table("postings")
-                        .select("ats_job_id,content_hash")
-                        .eq("company_id", co["id"])
-                        .execute()
-                        .data
-                        or []
-                    }
                     versions, changed_ids = [], []
                     for row in rows:
                         pid = saved_ids.get(row["ats_job_id"])
@@ -192,7 +222,7 @@ async def _poll(ats: str, fetch, normalize) -> dict:
                                     "seen_at": now_iso,
                                 }
                             )
-                            if old is not None:
+                            if old is not None and ats != "greenhouse":
                                 changed_ids.append(pid)
                     for k in range(0, len(versions), 100):
                         sb.table("posting_versions").insert(
@@ -202,7 +232,9 @@ async def _poll(ats: str, fetch, normalize) -> dict:
                         sb.table("postings").update({"last_changed_at": now_iso}).eq(
                             "id", pid
                         ).execute()
-                st["jobsEmitted"] += len(rows)
+                st["jobsEmitted"] += (
+                    len(saved_ids) if ats == "greenhouse" else len(rows)
+                )
                 log.info(f"{ats} ok {co.get('name')}")
             except Exception as e:
                 st["errors"].append(f"{ats}:{token}: {type(e).__name__}: {e}")

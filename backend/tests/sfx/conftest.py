@@ -1,4 +1,3 @@
-import asyncio
 import pytest
 from aiohttp import web
 
@@ -19,6 +18,13 @@ async def fixture_web(unused_tcp_port):
 
 def local_cfg(**kw):
     from scoutforge.engine import Config
-    base = dict(allow_private=True, allow_any_port=True, suffix_map={".test": "127.0.0.1"}, per_host_delay=0.0, concurrency=32)
+
+    base = {
+        "allow_private": True,
+        "allow_any_port": True,
+        "suffix_map": {".test": "127.0.0.1"},
+        "per_host_delay": 0.0,
+        "concurrency": 32,
+    }
     base.update(kw)
     return Config(**base)

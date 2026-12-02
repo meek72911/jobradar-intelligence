@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 
+from app.workers import matching
 from app.workers.matching import days_old, location_ok, score_posting, title_match
+from tests.support import MiniDB
 
 NOW = datetime(2026, 9, 11, tzinfo=timezone.utc)
 
@@ -31,8 +33,17 @@ def test_empty_roles_match_all():
     assert title_match("Anything", [])[0] is True
 
 
-def test_location_remote_passes():
-    assert location_ok("Remote - US", ["Bengaluru"]) is True
+def test_india_remote_eligibility():
+    locations = ["Pune", "Remote"]
+    assert not location_ok("Remote - US", locations)
+    assert not location_ok("US, Remote", locations)
+    assert not location_ok(
+        "Remote", locations, "<p>Remote within the United States</p>"
+    )
+    assert location_ok("Remote", locations, "Remote within the United States or India.")
+    assert location_ok("Remote - India", locations)
+    assert location_ok("Remote - Worldwide", locations)
+    assert location_ok("Remote", locations)
 
 
 def test_location_filter_blocks():
@@ -64,3 +75,55 @@ def test_score_returns_none_on_filter_miss():
         score_posting({"title": "Accountant"}, {"target_roles": ["engineer"]}, NOW)
         is None
     )
+
+
+def test_remote_only_profile_needs_country_context_for_us_roles():
+    assert not location_ok("Remote — US", ["Remote"])
+    assert not location_ok(
+        "Remote", ["Remote"], "Candidates must live in the United States"
+    )
+    assert not location_ok(
+        "Remote",
+        ["Remote"],
+        "Only applicants legally authorized to work in the United States will be considered.",
+        "Pune",
+    )
+    assert location_ok("Remote - India", ["Remote"], home="Pune")
+    assert location_ok("Remote - US", ["Remote"], home="United States")
+    assert not location_ok("Hybrid - Pune", ["Remote"], home="Pune")
+
+
+async def test_matching_checks_active_postings_after_many_closures(monkeypatch):
+    db = MiniDB(
+        seed={
+            "profiles": [
+                {
+                    "user_id": "india",
+                    "target_roles": ["Engineer"],
+                    "locations": ["Remote"],
+                }
+            ],
+            "postings": [
+                {
+                    "id": f"old-{i}",
+                    "title": "Engineer",
+                    "location": "Remote",
+                    "verification": "EXPIRED",
+                    "last_seen_at": NOW.isoformat(),
+                }
+                for i in range(210)
+            ]
+            + [
+                {
+                    "id": "new",
+                    "title": "Engineer",
+                    "location": "Remote",
+                    "verification": "VERIFIED",
+                    "last_seen_at": NOW.isoformat(),
+                }
+            ],
+        }
+    )
+    monkeypatch.setattr(matching, "supabase", lambda: db)
+    assert await matching.run_matching("india") == {"matched": 1}
+    assert [row["posting_id"] for row in db.tables["matches"]] == ["new"]

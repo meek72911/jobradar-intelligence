@@ -191,3 +191,51 @@ def test_analytics_from_real_outcomes():
     a = c.get("/analytics/u", headers=AUTH).json()
     assert a["sources"][0]["interview_rate"] == 1.0
     assert a["personal"]["response_rate"] == 1.0
+
+
+def test_brief_uses_home_location_and_ignores_closed_matches():
+    db = _db()
+    db.tables["profiles"] = [
+        {"user_id": "u", "location": "Pune", "locations": ["Remote"]},
+    ]
+    db.tables["matches"] = [
+        {
+            "id": "closed",
+            "user_id": "u",
+            "score": 0.99,
+            "reasons_json": {"competition": 0.1},
+            "postings": {
+                "title": "Closed",
+                "location": "Remote - India",
+                "verification": "EXPIRED",
+            },
+        },
+        {
+            "id": "foreign",
+            "user_id": "u",
+            "score": 0.95,
+            "reasons_json": {"competition": 0.1},
+            "postings": {
+                "title": "US only",
+                "location": "Remote - US",
+                "verification": "VERIFIED",
+            },
+        },
+        {
+            "id": "open",
+            "user_id": "u",
+            "score": 0.9,
+            "reasons_json": {"competition": 0.0},
+            "postings": {
+                "title": "India",
+                "location": "Remote - India",
+                "verification": "VERIFIED",
+            },
+        },
+    ]
+    _wire(db)
+    with TestClient(app) as client:
+        brief = client.get("/brief/u", headers=AUTH).json()
+    assert brief["checked"] == 3
+    assert brief["matched"] == 1
+    assert [job["title"] for job in brief["top"]] == ["India"]

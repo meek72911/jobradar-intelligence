@@ -66,7 +66,14 @@ export default function Review({ params }: { params: Promise<{ matchId: string }
 
       <section className="card">
         <p className="kicker">APPLICATION REVIEW</p>
-        <ApprovalGate matchId={matchId} />
+        <ApprovalGate
+          key={matchId}
+          matchId={matchId}
+          postingId={match.posting_id}
+          postingUrl={p.url ?? null}
+          matchStatus={match.status}
+          expired={p.verification === "EXPIRED"}
+        />
       </section>
 
       <div className="cols">

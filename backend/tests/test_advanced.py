@@ -332,12 +332,19 @@ def _route_client(monkeypatch):
     )
     monkeypatch.setattr(disc_mod, "supabase", lambda: db)
 
+    def reconcile(name, params):
+        assert name == "reconcile_greenhouse_board"
+        assert params["p_jobs"] == []
+        return db.table("postings").select("*")
+
+    db.rpc = reconcile
+
     class Resp:
         def raise_for_status(self):
             pass
 
         def json(self):
-            return {"jobs": []}
+            return {"jobs": [], "meta": {"total": 0}}
 
     class C:
         def __init__(self, *a, **k):

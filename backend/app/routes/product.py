@@ -1,9 +1,10 @@
 """Logged-in product routes: profile, resumes, answers, settings, companies,
 applications, inbox, council. All user-scoped + ownership-checked."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, ConfigDict
 
 from ..core.auth import current_user_id, require_user
 from ..core.logging import log
@@ -31,6 +32,7 @@ async def save_profile(user_id: str, body: dict, uid: str = Depends(current_user
     allowed = {
         "target_roles",
         "locations",
+        "location",
         "seniority",
         "name",
         "headline",
@@ -296,6 +298,56 @@ async def list_applications(
     if status:
         q = q.eq("approval_state", status)
     return q.order("created_at", desc=True).execute().data
+
+
+class ApplicationOutcomePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    outcome: Literal["applied", "interviewing", "offer", "rejected", "ghosted"]
+
+
+@router.patch("/applications/{app_id}/outcome")
+async def update_application_outcome(
+    app_id: str, body: ApplicationOutcomePayload, uid: str = Depends(current_user_id)
+):
+    sb = supabase()
+    application = single_or_none(
+        sb.table("applications").select("user_id,approval_state").eq("id", app_id)
+    )
+    if not application:
+        raise HTTPException(404, "application not found")
+    require_user(application["user_id"], uid)
+    if application["approval_state"] != "approved":
+        raise HTTPException(409, "application must be approved and submitted first")
+
+    receipts = (
+        sb.table("receipts")
+        .select("method,fields_json")
+        .eq("application_id", app_id)
+        .eq("user_id", uid)
+        .execute()
+        .data
+        or []
+    )
+    if not any(
+        (receipt.get("fields_json") or {}).get("ok", receipt.get("method") == "manual")
+        is True
+        for receipt in receipts
+    ):
+        raise HTTPException(409, "application must be submitted first")
+
+    updated = (
+        sb.table("applications")
+        .update({"outcome": body.outcome})
+        .eq("id", app_id)
+        .eq("user_id", uid)
+        .eq("approval_state", "approved")
+        .execute()
+        .data
+    )
+    if not updated:
+        raise HTTPException(409, "application changed before outcome could be saved")
+    return {"outcome": body.outcome}
 
 
 @router.get("/inbox/{user_id}")

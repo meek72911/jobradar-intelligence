@@ -2,6 +2,8 @@
 Seed → tailor → approve → receipt → feed/tracker/metric → inbox → referral → invites → submit.
 Any break in the chain fails loudly."""
 
+from datetime import datetime, timezone
+
 from fastapi.testclient import TestClient
 
 import app.routes.applications as apps_mod
@@ -66,7 +68,8 @@ def seed():
                     "score": 0.9,
                     "status": "pending",
                     "postings": {
-                        "jd_text": "Build realtime inference pipelines with Python"
+                        "location": "Remote",
+                        "jd_text": "Build realtime inference pipelines with Python",
                     },
                 }
             ],
@@ -140,6 +143,7 @@ def test_full_journey():
 def test_matching_run_writes_scored_match():
     db = seed()
     db.tables["matches"] = []
+    db.tables["postings"][0]["first_seen_at"] = datetime.now(timezone.utc).isoformat()
     wire(db)
     c = TestClient(app, raise_server_exceptions=False)
     r = c.post("/matching/run/u", headers=AUTH)
@@ -211,3 +215,61 @@ def test_cross_user_isolation_across_routes():
     assert c.get("/tracker/u", headers=bad).status_code == 403
     assert c.get("/matches/m1", headers=bad).status_code == 403
     assert c.get("/metrics/interviews/u", headers=bad).status_code == 403
+
+
+def test_feed_excludes_closed_and_us_only_matches_already_saved():
+    db = seed()
+    db.tables["profiles"][0]["locations"] = ["Pune", "Remote"]
+    db.tables["matches"] = [
+        {
+            "id": "1",
+            "user_id": "u",
+            "score": 1,
+            "postings": {
+                "verification": "EXPIRED",
+                "location": "Remote - India",
+            },
+        },
+        {
+            "id": "2",
+            "user_id": "u",
+            "score": 0.99,
+            "postings": {
+                "verification": "VERIFIED",
+                "location": "Remote - United States",
+            },
+        },
+        {
+            "id": "3",
+            "user_id": "u",
+            "score": 0.97,
+            "postings": {
+                "verification": "VERIFIED",
+                "location": "Remote",
+                "jd_text": "<p>This position is remote within the United States.</p>",
+            },
+        },
+        {
+            "id": "4",
+            "user_id": "u",
+            "score": 0.8,
+            "postings": {
+                "verification": "VERIFIED",
+                "location": "Remote - India",
+            },
+        },
+        {
+            "id": "5",
+            "user_id": "other",
+            "score": 0.8,
+            "postings": {
+                "verification": "VERIFIED",
+                "location": "Remote - India",
+            },
+        },
+    ]
+    wire(db)
+    with TestClient(app) as client:
+        response = client.get("/feed/u", headers=AUTH)
+        assert response.status_code == 200
+        assert [match["id"] for match in response.json()] == ["4"]

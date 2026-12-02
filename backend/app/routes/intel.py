@@ -3,9 +3,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..core.auth import current_user_id, require_user
-from ..core.supabase import supabase
+from ..core.supabase import single_or_none, supabase
 from ..lib.opportunity import morning_brief
 from ..lib.outcome import personal_ranking, source_effectiveness
+from ..workers.matching import posting_eligible
 
 router = APIRouter()
 
@@ -15,17 +16,31 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
     """§27 morning brief: counts + top-3 opportunities with why-lines."""
     require_user(user_id, uid)
     sb = supabase()
+    profile = (
+        single_or_none(
+            sb.table("profiles").select("location,locations").eq("user_id", user_id)
+        )
+        or {}
+    )
     matches = (
         sb.table("matches")
-        .select("*, postings(title,location,companies(name))")
+        .select(
+            "*, postings!inner(title,location,jd_text,verification,companies(name))"
+        )
         .eq("user_id", user_id)
+        .order("score", desc=True)
         .limit(500)
         .execute()
         .data
         or []
     )
     scored = sorted(
-        (m for m in matches if isinstance(m.get("score"), (int, float))),
+        (
+            m
+            for m in matches
+            if isinstance(m.get("score"), (int, float))
+            and posting_eligible(m.get("postings") or {}, profile)
+        ),
         key=lambda m: m["score"],
         reverse=True,
     )
@@ -33,7 +48,11 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
     low = [
         m
         for m in strong
-        if ((m.get("reasons_json") or {}).get("competition", 1.0) or 1.0) < 0.4
+        if isinstance(
+            (competition := (m.get("reasons_json") or {}).get("competition")),
+            (int, float),
+        )
+        and competition < 0.4
     ]
     top = []
     for m in low[:3]:
@@ -41,7 +60,7 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
         r = m.get("reasons_json") or {}
         why = []
         if r.get("role"):
-            why.append(f"strong skill overlap ({r['role']})")
+            why.append(f"Role title matches {r['role']}")
         if r.get("competition") is not None:
             why.append(f"competition {r['competition']:.2f}")
         why.append(f"score {m['score']:.2f}")
@@ -57,7 +76,7 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
         )
     return morning_brief(
         {
-            "checked": len(matches) * 7,
+            "checked": len(matches),
             "matched": len(scored),
             "strong": len(strong),
             "low_competition": len(low),

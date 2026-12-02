@@ -4,6 +4,7 @@ Guards: http/https only, ports 80/443 only, no userinfo, every resolved IP must
 be public (checked again on each redirect), connection pinned to the vetted IP
 (defeats DNS rebinding), size cap, timeout, text-like content types only.
 """
+
 from __future__ import annotations
 
 import http.client
@@ -21,11 +22,21 @@ from urllib.parse import urljoin, urlsplit
 USER_AGENT = "JobRadarBot/0.1 (+public business pages only; respects robots.txt)"
 MAX_BYTES = 1_000_000
 MAX_REDIRECTS = 4
-TEXT_TYPES = ("text/", "application/json", "application/xml", "application/xhtml", "application/ld+json")
+TEXT_TYPES = (
+    "text/",
+    "application/json",
+    "application/xml",
+    "application/xhtml",
+    "application/ld+json",
+)
 
 
 def _strip_default_port(u: str) -> str:
-    return u.replace(":443/", "/", 1) if u.startswith("https://") else (u.replace(":80/", "/", 1) if u.startswith("http://") else u)
+    return (
+        u.replace(":443/", "/", 1)
+        if u.startswith("https://")
+        else (u.replace(":80/", "/", 1) if u.startswith("http://") else u)
+    )
 
 
 class BlockedURL(Exception):
@@ -40,7 +51,7 @@ class FetchResult:
     text: str = ""
     content_type: str = ""
     fetched_at: str = ""
-    error: str = ""          # "" when ok; else short machine reason
+    error: str = ""  # "" when ok; else short machine reason
     robots_blocked: bool = False
 
     @property
@@ -56,14 +67,25 @@ def _ip_is_public(ip: str) -> bool:
     a = ipaddress.ip_address(ip)
     if isinstance(a, ipaddress.IPv6Address) and a.ipv4_mapped:
         a = a.ipv4_mapped
-    return not (a.is_private or a.is_loopback or a.is_link_local or a.is_multicast
-                or a.is_reserved or a.is_unspecified or not a.is_global)
+    return not (
+        a.is_private
+        or a.is_loopback
+        or a.is_link_local
+        or a.is_multicast
+        or a.is_reserved
+        or a.is_unspecified
+        or not a.is_global
+    )
 
 
 def resolve_public(host: str) -> str:
     """Return one vetted public IP for host, or raise BlockedURL."""
     h = host.lower().rstrip(".")
-    if not h or h == "localhost" or h.endswith((".localhost", ".local", ".internal", ".lan")):
+    if (
+        not h
+        or h == "localhost"
+        or h.endswith((".localhost", ".local", ".internal", ".lan"))
+    ):
         raise BlockedURL("blocked-host")
     try:  # literal IP
         ipaddress.ip_address(h.strip("[]"))
@@ -124,7 +146,12 @@ class _Pinned:
 
 
 class SafeFetcher:
-    def __init__(self, min_interval: float = 1.0, timeout: float = 12.0, respect_robots: bool = True):
+    def __init__(
+        self,
+        min_interval: float = 1.0,
+        timeout: float = 12.0,
+        respect_robots: bool = True,
+    ):
         self.min_interval = min_interval
         self.timeout = timeout
         self.respect_robots = respect_robots
@@ -154,9 +181,16 @@ class SafeFetcher:
             self.request_count += 1
             try:
                 c = _Pinned.conn(scheme, host, port, ip, self.timeout)
-                c.request("GET", path, headers={"Host": host, "User-Agent": USER_AGENT,
-                                                "Accept": "text/html,application/json;q=0.9,*/*;q=0.5",
-                                                "Accept-Encoding": "identity"})
+                c.request(
+                    "GET",
+                    path,
+                    headers={
+                        "Host": host,
+                        "User-Agent": USER_AGENT,
+                        "Accept": "text/html,application/json;q=0.9,*/*;q=0.5",
+                        "Accept-Encoding": "identity",
+                    },
+                )
                 r = c.getresponse()
                 status = r.status
                 if status in (301, 302, 303, 307, 308):
@@ -191,21 +225,30 @@ class SafeFetcher:
         key = f"{sp.scheme}://{sp.netloc}"
         if key not in self._robots:
             r = self._raw(key + "/robots.txt", max_bytes=200_000)
-            rp: Optional[urllib.robotparser.RobotFileParser] = urllib.robotparser.RobotFileParser()
+            rp: Optional[urllib.robotparser.RobotFileParser] = (
+                urllib.robotparser.RobotFileParser()
+            )
             if r.error.startswith("blocked") or r.error.startswith("network"):
-                rp = None            # cannot confirm: be conservative
+                rp = None  # cannot confirm: be conservative
             elif r.status == 200:
                 rp.parse(r.text.splitlines())
             elif 400 <= r.status < 500:
-                rp.parse([])         # no robots file: allowed
+                rp.parse([])  # no robots file: allowed
             else:
                 rp = None
             self._robots[key] = rp
         rp = self._robots[key]
         return bool(rp and rp.can_fetch(USER_AGENT, url))
 
-    def get(self, url: str, *, robots: Optional[bool] = None, max_bytes: int = MAX_BYTES) -> FetchResult:
+    def get(
+        self, url: str, *, robots: Optional[bool] = None, max_bytes: int = MAX_BYTES
+    ) -> FetchResult:
         use = self.respect_robots if robots is None else robots
         if use and not self._robots_ok(url):
-            return FetchResult(url=url, fetched_at=now_iso(), error="robots-disallowed", robots_blocked=True)
+            return FetchResult(
+                url=url,
+                fetched_at=now_iso(),
+                error="robots-disallowed",
+                robots_blocked=True,
+            )
         return self._raw(url, max_bytes=max_bytes)

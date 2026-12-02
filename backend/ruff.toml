@@ -3,4 +3,5 @@
 # annotations at import -> hard crash on 3.9). BLE001: adapters log every
 # catch into attempt logs by design. B006: FastAPI `{}` body defaults, never mutated.
 target-version = "py39"
+[lint]
 ignore = ["UP007", "UP045", "BLE001", "B006"]

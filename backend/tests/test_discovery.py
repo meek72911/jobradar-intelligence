@@ -1,5 +1,7 @@
 """Lane C discovery tests: status blocks, normalizer traps, harvesters."""
 
+import pytest
+
 import app.workers.discovery as disc
 from app.workers.discovery import (
     fetch_greenhouse_questions,
@@ -35,7 +37,9 @@ class Q:
         return self
 
     def insert(self, row):
-        self._data.append(dict(row))
+        self._data.extend(
+            dict(item) for item in (row if isinstance(row, list) else [row])
+        )
         return self
 
     def update(self, row):
@@ -61,6 +65,20 @@ class FakeSB:
     def table(self, name):
         return self.tables[name]
 
+    def rpc(self, name, params):
+        assert name == "reconcile_greenhouse_board"
+        assert params["p_board_token"] == "acme"
+        return Q(
+            [
+                {
+                    "id": job["ats_job_id"],
+                    "ats_job_id": job["ats_job_id"],
+                    "previous_hash": None,
+                }
+                for job in params["p_jobs"]
+            ]
+        )
+
 
 class Resp:
     def __init__(self, payload):
@@ -74,6 +92,7 @@ class Resp:
 
 
 GH_JOBS = {
+    "meta": {"total": 1},
     "jobs": [
         {
             "id": 11,
@@ -83,7 +102,7 @@ GH_JOBS = {
             "content": "<p>x</p>",
             "first_published": "2026-09-01T00:00:00Z",
         }
-    ]
+    ],
 }
 GH_Q = {
     "questions": [{"label": "Name", "fields": []}],
@@ -191,3 +210,28 @@ async def test_harvest_writes_form_maps(monkeypatch):
         ]
         == "Name"
     )
+
+
+async def test_incomplete_greenhouse_response_cannot_expire_postings(monkeypatch):
+    class Incomplete(GHClient):
+        async def get(self, url, **kwargs):
+            return Resp({"jobs": [], "meta": {"total": 1}})
+
+    class NeverReconcile(FakeSB):
+        def rpc(self, name, params):
+            pytest.fail("An incomplete response must not be reconciled")
+
+    monkeypatch.setattr(
+        disc,
+        "supabase",
+        lambda: NeverReconcile(
+            [
+                {"id": "c1", "name": "Acme", "ats_board_token": "acme"},
+            ]
+        ),
+    )
+    monkeypatch.setattr(disc.httpx, "AsyncClient", Incomplete)
+    monkeypatch.setattr(disc, "throttle", _no_throttle)
+    status = await disc.run_greenhouse_discovery()
+    assert status["status"] == "failed"
+    assert "incomplete Greenhouse board snapshot" in status["errors"][0]

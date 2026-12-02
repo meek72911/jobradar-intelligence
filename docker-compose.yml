@@ -14,10 +14,12 @@ services:
     ports:
       - "6379:6379"
   api:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     env_file: .env
     environment:
-      REDIS_URL: redis://redis:6379
+      UPSTASH_REDIS_URL: ${UPSTASH_REDIS_URL:-redis://redis:6379}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
     ports:
       - "8000:8000"

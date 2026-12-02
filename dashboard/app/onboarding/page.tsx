@@ -16,16 +16,23 @@ export default function Onboarding() {
 
   const saveProfilePrefs = async () => {
     const uid = await currentUserId();
-    if (!uid) return null;
+    if (!uid) { setMsg("Sign in first."); return null; }
     const roles = String(form.target_roles ?? "").split(",").map((s: string) => s.trim()).filter(Boolean);
     const locs = String(form.locations ?? "").split(",").map((s: string) => s.trim()).filter(Boolean);
-    await apiFetch(`/profile/${uid}`, {
-      method: "POST",
-      body: JSON.stringify({ target_roles: roles, locations: locs, seniority: form.seniority ?? "mid",
-        name: form.name ?? "", headline: form.headline ?? "", location: form.location ?? "",
-        years_experience: form.years ?? "", education: form.education ?? "",
-        work_authorization: form.work_auth ?? "", sponsorship_required: !!form.sponsorship }),
-    });
+    try {
+      const response = await apiFetch(`/profile/${uid}`, {
+        method: "POST",
+        body: JSON.stringify({ target_roles: roles, locations: locs, seniority: form.seniority ?? "mid",
+          name: form.name ?? "", headline: form.headline ?? "", location: form.location ?? "",
+          years_experience: form.years ?? "", education: form.education ?? "",
+          work_authorization: form.work_auth ?? "", sponsorship_required: !!form.sponsorship,
+          selectivity: form.selectivity ?? "balanced" }),
+      });
+      if (!response.ok) throw new Error("Profile save failed");
+    } catch {
+      setMsg("Could not save your profile. Try again.");
+      return null;
+    }
     return uid;
   };
 
@@ -33,11 +40,11 @@ export default function Onboarding() {
     setMsg("");
     if (step === 0) {
       const uid = await saveProfilePrefs();
-      if (!uid) { setMsg("Sign in first."); return; }
+      if (!uid) return;
     }
     if (step === 2) {
       const uid = await saveProfilePrefs();
-      if (!uid) { setMsg("Sign in first."); return; }
+      if (!uid) return;
     }
     if (step === 1) {
       const uid = await currentUserId();
@@ -71,7 +78,7 @@ export default function Onboarding() {
         <>
           <div className="field"><label>Name</label><input value={form.name ?? ""} onChange={(e) => set("name", e.target.value)} /></div>
           <div className="field"><label>Headline</label><input value={form.headline ?? ""} onChange={(e) => set("headline", e.target.value)} placeholder="Senior AI Engineer" /></div>
-          <div className="field"><label>Location</label><input value={form.location ?? ""} onChange={(e) => set("location", e.target.value)} placeholder="Bengaluru / Remote" /></div>
+          <div className="field"><label>Home location</label><input value={form.location ?? ""} onChange={(e) => set("location", e.target.value)} placeholder="Pune, India" /></div>
           <div className="field"><label>Years of experience</label><input value={form.years ?? ""} onChange={(e) => set("years", e.target.value)} placeholder="4" /></div>
           <div className="field"><label>Education</label><input value={form.education ?? ""} onChange={(e) => set("education", e.target.value)} placeholder="BSc Computer Science" /></div>
           <div className="field"><label>Work authorization</label><input value={form.work_auth ?? ""} onChange={(e) => set("work_auth", e.target.value)} placeholder="Authorized, no sponsorship needed" /></div>

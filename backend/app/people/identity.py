@@ -1,5 +1,6 @@
 """Identity matching. A person is (company, normalized full name). Similar names are
 NEVER merged; near-duplicates are only flagged for the UI."""
+
 from __future__ import annotations
 
 import hashlib
@@ -7,18 +8,56 @@ import re
 
 from .extract import norm_name
 
-FREEMAIL = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "proton.me", "protonmail.com",
-            "icloud.com", "aol.com", "rediffmail.com", "live.com", "yahoo.co.in"}
-ROLE_LOCALS = {"careers", "jobs", "hr", "recruiting", "recruitment", "talent", "people", "hiring", "join",
-               "contact", "hello", "info", "team", "work"}
-RECRUIT = re.compile(r"recruit|talent|people (ops|operations|partner|team)|\bhr\b|human resources|sourcer|hiring manager", re.I)
-ENGINEER = re.compile(r"engineer|developer|architect|sre|devops|programmer", re.I)
-BOARD = re.compile(r"independent director|board (member|of directors)|\binvestor\b|private equity|venture|advisor|advisory|\bdirector,? (at|of) [A-Z][\w ]+ (capital|partners|ventures)", re.I)
-LEADER = re.compile(r"founder|ceo|cto|coo|chief|head of|vp\b|vice president|director|president|principal", re.I)
+FREEMAIL = {
+    "gmail.com",
+    "yahoo.com",
+    "outlook.com",
+    "hotmail.com",
+    "proton.me",
+    "protonmail.com",
+    "icloud.com",
+    "aol.com",
+    "rediffmail.com",
+    "live.com",
+    "yahoo.co.in",
+}
+ROLE_LOCALS = {
+    "careers",
+    "jobs",
+    "hr",
+    "recruiting",
+    "recruitment",
+    "talent",
+    "people",
+    "hiring",
+    "join",
+    "contact",
+    "hello",
+    "info",
+    "team",
+    "work",
+}
+RECRUIT = re.compile(
+    r"recruit|talent|people (ops|operations|partner|team)|\bhr\b|human resources|sourcer|hiring manager",
+    re.IGNORECASE,
+)
+ENGINEER = re.compile(
+    r"engineer|developer|architect|sre|devops|programmer", re.IGNORECASE
+)
+BOARD = re.compile(
+    r"independent director|board (member|of directors)|\binvestor\b|private equity|venture|advisor|advisory|\bdirector,? (at|of) [A-Z][\w ]+ (capital|partners|ventures)",
+    re.IGNORECASE,
+)
+LEADER = re.compile(
+    r"founder|ceo|cto|coo|chief|head of|vp\b|vice president|director|president|principal",
+    re.IGNORECASE,
+)
 
 
 def person_id(company_id: str, name: str) -> str:
-    return "p_" + hashlib.sha1(f"{company_id}|{norm_name(name)}".encode()).hexdigest()[:14]
+    return (
+        "p_" + hashlib.sha1(f"{company_id}|{norm_name(name)}".encode()).hexdigest()[:14]
+    )
 
 
 def role_category(title: str) -> str:
@@ -50,7 +89,11 @@ def local_matches_name(local: str, name: str) -> bool:
         return False
     f, l = toks[0], toks[-1]
     loc = re.sub(r"[^a-z]", "", local.lower())
-    return loc in {f, l, f + l, l + f, f[0] + l, f + l[0], f[0] + "" + l} or (f in loc and l in loc) or loc.startswith(f[0] + l)
+    return (
+        loc in {f, l, f + l, l + f, f[0] + l, f + l[0], f[0] + "" + l}
+        or (f in loc and l in loc)
+        or loc.startswith(f[0] + l)
+    )
 
 
 def possible_duplicates(people: list[dict]) -> dict[str, list[str]]:

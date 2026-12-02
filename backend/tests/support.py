@@ -14,8 +14,9 @@ class MiniQuery:
         self.table = table
         self.rows = list(rows)
         self._single = False
-        self._order = None
+        self._order = []
         self._limit = None
+        self._offset = 0
 
     def select(self, *a):
         return self
@@ -24,23 +25,40 @@ class MiniQuery:
         self.rows = [r for r in self.rows if r.get(col) == val]
         return self
 
+    def neq(self, col, val):
+        self.rows = [r for r in self.rows if r.get(col) != val]
+        return self
+
     def single(self):
         self._single = True
         return self
 
     def order(self, col, desc=False, **k):
-        desc = desc or k.get("desc", False)
-        self.rows = sorted(
-            self.rows, key=lambda r: str(r.get(col, "")), reverse=bool(desc)
-        )
+        self._order.append((col, desc, k.get("nullsfirst")))
         return self
 
     def limit(self, n):
         self._limit = n
         return self
 
+    def range(self, start, end):
+        self._offset = start
+        self._limit = end - start + 1
+        return self
+
     def execute(self):
-        rows = self.rows[: self._limit] if self._limit is not None else self.rows
+        rows = self.rows[:]
+        for col, desc, nullsfirst in reversed(self._order):
+            valued = sorted(
+                (r for r in rows if r.get(col) is not None),
+                key=lambda r: r[col],
+                reverse=desc,
+            )
+            nulls = [r for r in rows if r.get(col) is None]
+            rows = nulls + valued if nullsfirst else valued + nulls
+        rows = rows[self._offset :]
+        if self._limit is not None:
+            rows = rows[: self._limit]
         if self._single:
             return MiniResult(rows[0] if rows else None)
         return MiniResult(rows)
