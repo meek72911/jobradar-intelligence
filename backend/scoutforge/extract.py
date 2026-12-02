@@ -17,9 +17,11 @@ TITLE_WORDS = re.compile(r"engineer|developer|scientist|designer|manager|analyst
 
 
 JOB_BOARDS = {"kalibrr.com", "weekday.works", "ycombinator.com", "workatastartup.com", "wellfound.com", "angel.co", "linkedin.com", "indeed.com",
-              "naukri.com", "glassdoor.com", "ziprecruiter.com", "monster.com", "foundit.in", "instahyre.com", "cutshort.io", "remoteok.com", "weworkremotely.com"}
+              "naukri.com", "glassdoor.com", "ziprecruiter.com", "monster.com", "foundit.in", "instahyre.com", "cutshort.io", "remoteok.com", "weworkremotely.com",
+              "standout.work"}   # hand review 2026-12-02: aggregator, not a company site
 CATEGORY_TITLE = re.compile(r"\bjobs?\b|^top |^for \w+|^see |^view |^all |\bsolutions?\b|build stronger", re.I)
 CATEGORY_PATH = re.compile(r"-jobs\b|/role/|/roles/for-|/solutions/|/for-[a-z-]+$|/jobs/(role|search|category|location)", re.I)
+DETAIL_PATH = re.compile(r"/(jobs?|positions?|openings?|roles?|vacanc\w+|careers?)/[^/?#]+", re.I)
 
 
 def clean_title(t: str) -> str:
