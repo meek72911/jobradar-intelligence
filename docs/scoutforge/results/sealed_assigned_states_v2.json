@@ -1,0 +1,559 @@
+{
+ "seed": 20261203,
+ "source": "sustained crawl of YC domains never used for tuning (fresh_jobs.json), verify_fresh.db",
+ "items": [
+  {
+   "sample_id": "F000",
+   "job_id": "job_1758ecea9ca1e170729c",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Cohort 0"
+  },
+  {
+   "sample_id": "F001",
+   "job_id": "job_31760be53d6ee0301dd3",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoSenior Software Engineer (Fullstack)MedellinFull TimeEngineering"
+  },
+  {
+   "sample_id": "F002",
+   "job_id": "job_3f88862171a435eda5cb",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Delivery Boy Jobs in Mumbai at Zomato"
+  },
+  {
+   "sample_id": "F003",
+   "job_id": "job_568905361893fd7c2e90",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Director of Sales"
+  },
+  {
+   "sample_id": "F004",
+   "job_id": "job_9ae8786b9cfeba96d049",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Data Analyst S\u00e3o Paulo Hybrid Engineering"
+  },
+  {
+   "sample_id": "F005",
+   "job_id": "job_ab333344ec83fa9c94f1",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Python EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F006",
+   "job_id": "job_7bdfda5cf0c210eaf624",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "AMER Data Analyst - Sales Strategy and Operations"
+  },
+  {
+   "sample_id": "F007",
+   "job_id": "job_b98f38793d434d16fa1c",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Product Manager Austin, TX Onsite Product"
+  },
+  {
+   "sample_id": "F008",
+   "job_id": "job_88addb4f5b66b4b7c8b0",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "QA Automation EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F009",
+   "job_id": "job_5074777f1ddfc5bb45eb",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoSales Associate (2622 - For SRS)Metro ManilaFull TimeCustomer Acquisition"
+  },
+  {
+   "sample_id": "F010",
+   "job_id": "job_9ebc10ade3922a906785",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "R&D"
+  },
+  {
+   "sample_id": "F011",
+   "job_id": "job_c86bf33d3122e256ede9",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoSenior Software Engineer (Fullstack) - Mexico CityMexico CityFull TimeEngineering"
+  },
+  {
+   "sample_id": "F012",
+   "job_id": "job_a97418111e99c59f8a64",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "React Engineer Remote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F013",
+   "job_id": "job_0786a8bbdeb2e6f6c5a4",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Product LeadRemote (Europe/North America)Learn more \u2192"
+  },
+  {
+   "sample_id": "F014",
+   "job_id": "job_06fbf2de815d09a3d942",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Machine Learning EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F015",
+   "job_id": "job_fc0753aa0e5ab4e5de30",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Rust EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F016",
+   "job_id": "job_4be2d563de65e32d6c1e",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Chief of Staff"
+  },
+  {
+   "sample_id": "F017",
+   "job_id": "job_0e9caca138b9ce602e8c",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Senior Manager, Performance Marketing"
+  },
+  {
+   "sample_id": "F018",
+   "job_id": "job_0c919f345f790c19df07",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Cloud DevOps EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F019",
+   "job_id": "job_b912d66c0e14534db644",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Ruby on Rails EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F020",
+   "job_id": "job_68ec9bdb76f7f1671ef0",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Site Reliability Engineer (SRE) S\u00e3o Paulo Hybrid Engineering"
+  },
+  {
+   "sample_id": "F021",
+   "job_id": "job_24faa2537a3d3f81a2e4",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "VP, Communications"
+  },
+  {
+   "sample_id": "F022",
+   "job_id": "job_48604e95dda15fbb2e25",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account Executive, Mid-Market/Enterprise Austin, TX Onsite Sales"
+  },
+  {
+   "sample_id": "F023",
+   "job_id": "job_826b89ca21b9c8dc74de",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Senior Paid Media Specialist"
+  },
+  {
+   "sample_id": "F024",
+   "job_id": "job_41812548d3453fee6f49",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account Executive Buenos Aires Hybrid Sales"
+  },
+  {
+   "sample_id": "F025",
+   "job_id": "job_bf2de2e7f7382ef12c92",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "AI Engineer S\u00e3o Paulo Hybrid Engineering"
+  },
+  {
+   "sample_id": "F026",
+   "job_id": "job_d5663a4f4dca9a372374",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior Estimator Austin, TX Onsite Product"
+  },
+  {
+   "sample_id": "F027",
+   "job_id": "job_1615de36b4c71eb473e7",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoDemand Generation ManagerMetro ManilaFull TimeMarketing"
+  },
+  {
+   "sample_id": "F028",
+   "job_id": "job_45f82d1e76e6e2c91654",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "PHP EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F029",
+   "job_id": "job_cc38cbced6a0c910a20c",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoCompletion Shift LeadMetro ManilaFull TimeEnterprise Workflows"
+  },
+  {
+   "sample_id": "F030",
+   "job_id": "job_ac2b2c90ec2c701c5135",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Engineering ManagerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F031",
+   "job_id": "job_fb70f5677a042b56cfef",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Member of Technical Staff"
+  },
+  {
+   "sample_id": "F032",
+   "job_id": "job_51582f5091820887dc25",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoOutbound Sales Representative (B2B)Metro ManilaFull TimeEnterprise Workflows"
+  },
+  {
+   "sample_id": "F033",
+   "job_id": "job_852812918056084e1ace",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": ".NET EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F034",
+   "job_id": "job_fed16a46adce953bc5a7",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "IT Support EngineerRemote \u00b7 Full-time"
+  },
+  {
+   "sample_id": "F035",
+   "job_id": "job_c1dd0a517e430d7e7b9a",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoEnterprise Sales Development RepresentativeMetro ManilaFull TimeMarketing"
+  },
+  {
+   "sample_id": "F036",
+   "job_id": "job_5286be07348d53d7c5c3",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Head of Creative"
+  },
+  {
+   "sample_id": "F037",
+   "job_id": "job_14bc0486813c4cd66fa4",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "More infoAI Operations ManagerMetro ManilaFull TimeAI Ops"
+  },
+  {
+   "sample_id": "F038",
+   "job_id": "job_81daabcdf90fb4aa835a",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Senior Manager, Performance Marketing"
+  },
+  {
+   "sample_id": "F039",
+   "job_id": "job_a0363a372519153eb9ac",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Head of Corporate Affairs"
+  },
+  {
+   "sample_id": "F040",
+   "job_id": "job_2bbe1343d9fa97d899e2",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Sales"
+  },
+  {
+   "sample_id": "F041",
+   "job_id": "job_b42e603d1f9e0bfc58d7",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior Field Service EngineerCustomer SuccessCustomer SuccessRemoteAtlanta, GA"
+  },
+  {
+   "sample_id": "F042",
+   "job_id": "job_55acd63bada9ab8b20a1",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Enterprise Account ExecutiveSalesSalesOn-siteMexico City, D.F."
+  },
+  {
+   "sample_id": "F043",
+   "job_id": "job_11e8876aaacf6d16ffc6",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Director, Sales Strategy & Operations"
+  },
+  {
+   "sample_id": "F044",
+   "job_id": "job_c06ca768e73b8b42aeae",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior Principal Customer Success Manager"
+  },
+  {
+   "sample_id": "F045",
+   "job_id": "job_15278a1aaeda5b8fe62e",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior Cloud EngineerSoftwareSoftwareRemoteAtlanta, GA"
+  },
+  {
+   "sample_id": "F046",
+   "job_id": "job_fd54ab3262361cb34c06",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Analytics Intern - GTMGTM OperationsGTM OperationsOn-siteAtlanta, GA"
+  },
+  {
+   "sample_id": "F047",
+   "job_id": "job_3a53aa789e49c9b060dd",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Pr\u00e1ctica comercial, Sales Development Representative ComercialEnero y febrero 2027"
+  },
+  {
+   "sample_id": "F048",
+   "job_id": "job_c12e3a1e3dd73f7b1b33",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Senior Software Engineer"
+  },
+  {
+   "sample_id": "F049",
+   "job_id": "job_5410a9914a026a3d9367",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account Executive - CommercialSalesSalesOn-siteAtlanta, GA"
+  },
+  {
+   "sample_id": "F050",
+   "job_id": "job_793f0d23cadc8b0eb802",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior FP&A Manager, GTM"
+  },
+  {
+   "sample_id": "F051",
+   "job_id": "job_aab154db9c80d1856882",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Director, Sales Strategy & Operations"
+  },
+  {
+   "sample_id": "F052",
+   "job_id": "job_82ac2bf9be30b1bb61f0",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account ExecutiveSalesSalesRemoteDublin, IE"
+  },
+  {
+   "sample_id": "F053",
+   "job_id": "job_54f1bbfe9cd8085f107b",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Regional Sales DirectorSalesSalesRemoteDublin, IE"
+  },
+  {
+   "sample_id": "F054",
+   "job_id": "job_8a9d624def5aecf7081a",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Pr\u00e1ctica de Marketing Designer MarketingEnero y febrero 2027"
+  },
+  {
+   "sample_id": "F055",
+   "job_id": "job_e018141ebcf1861c9913",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Field AnalystCustomer SuccessCustomer SuccessOn-siteS\u00e3o Paulo, SP"
+  },
+  {
+   "sample_id": "F056",
+   "job_id": "job_e854b24b9e957df40dad",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior Sales RecruiterRecruitingRecruitingOn-siteAtlanta, GA"
+  },
+  {
+   "sample_id": "F057",
+   "job_id": "job_68d491fa6aaad774a80a",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "AI Engineer"
+  },
+  {
+   "sample_id": "F058",
+   "job_id": "job_47f4d1490bbd204cc0b4",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "AI and Health Researcher"
+  },
+  {
+   "sample_id": "F059",
+   "job_id": "job_d565ad1693d664895bda",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account Development Representative (ADR)SalesSalesOn-siteMonterrey, NL"
+  },
+  {
+   "sample_id": "F060",
+   "job_id": "job_8bdd7d6f404f46cc588f",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account Development Representative SalesSalesOn-siteAtlanta, GA"
+  },
+  {
+   "sample_id": "F061",
+   "job_id": "job_4935c724b58132f373a2",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Enterprise Account Executive Sales / EnterpriseSales / EnterpriseRemoteAtlanta, GA"
+  },
+  {
+   "sample_id": "F062",
+   "job_id": "job_d6b035dbe9abf1247f60",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account ExecutiveSalesSalesOn-siteS\u00e3o Paulo, SP"
+  },
+  {
+   "sample_id": "F063",
+   "job_id": "job_c276877150c87d25db9c",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Sales Strategist"
+  },
+  {
+   "sample_id": "F064",
+   "job_id": "job_06e18089c74c60dad9d7",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior HRIS Analyst"
+  },
+  {
+   "sample_id": "F065",
+   "job_id": "job_e1e3501e9afcd2149060",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "title_seen_by_builder": "Designer"
+  },
+  {
+   "sample_id": "F066",
+   "job_id": "job_4b0902d98b10332acf92",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior Field Marketing Event SpecialistMarketingMarketingRemoteAtlanta, GA"
+  },
+  {
+   "sample_id": "F067",
+   "job_id": "job_204dd01a265a8634cb51",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Senior Principal Customer Success Manager"
+  },
+  {
+   "sample_id": "F068",
+   "job_id": "job_319cb412a5c20ecbe838",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Account Development Representative (ADR)SalesSalesRemoteToronto, ON"
+  },
+  {
+   "sample_id": "F069",
+   "job_id": "job_2486c2372a982a16f564",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Enterprise Account Executive SalesSalesRemoteToronto, ON"
+  },
+  {
+   "sample_id": "F070",
+   "job_id": "job_3550c64db0c8da352fe3",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Founding Technical GTM Lead"
+  },
+  {
+   "sample_id": "F071",
+   "job_id": "job_be9e692e496fa3adb010",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Sales"
+  },
+  {
+   "sample_id": "F072",
+   "job_id": "job_98267842b0b4d9181fb3",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Founding Engineer, Infra & Agent Systems"
+  },
+  {
+   "sample_id": "F073",
+   "job_id": "job_e80ca1d331499a225b9c",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Marketing"
+  },
+  {
+   "sample_id": "F074",
+   "job_id": "job_b66cb03cb74cf72c23ef",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Founding Product Engineer"
+  },
+  {
+   "sample_id": "F075",
+   "job_id": "job_75aef4dea099cb0cf7c1",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Research Intern (Summer 2026)"
+  },
+  {
+   "sample_id": "F076",
+   "job_id": "job_743b9e90a3f7fb3ac380",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Engineering"
+  },
+  {
+   "sample_id": "F077",
+   "job_id": "job_3602f3da07128fcbacb3",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Product"
+  },
+  {
+   "sample_id": "F078",
+   "job_id": "job_a8a237d8e52111ce79fb",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "title_seen_by_builder": "Product Design and Research"
+  }
+ ]
+}
