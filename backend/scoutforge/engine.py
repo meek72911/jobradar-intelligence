@@ -225,6 +225,10 @@ class Engine:
                 if html:
                     ex = extract(url, html); method = "browser"
                     st.record_strategy(dom, ptype, "browser", True)
+                    self.m["browser_success"] += 1
+                else:
+                    st.record_strategy(dom, ptype, "browser", False)
+                    self.m["browser_fail"] += 1
         else:
             st.record_strategy(dom, ptype, "http", True)
         self.m["pages_extracted"] += 1
@@ -279,6 +283,8 @@ class Engine:
             elif j.method == "jsonld":
                 st.apply_trust_event(jid, "structured_seen", "JSON-LD JobPosting seen again", url)
             self.m["jobs_seen"] += 1; useful = True
+            if new and method == "browser":
+                self.m["jobs_browser_only"] += 1          # jobs HTTP alone would never have found
             if not new:
                 self.m["job_dup_merged"] += 1
         if sig and DETAIL_PATH.search(urlsplit(url).path):   # only a job's OWN detail page can promote/demote;
@@ -355,6 +361,8 @@ class Engine:
             if tasks and not crashed:
                 await asyncio.gather(*tasks, return_exceptions=True)
         self.elapsed = time.perf_counter() - self.t_start
+        if self.cfg.browser is not None:
+            await self.cfg.browser.aclose()
         if crashed:
             return self.summary(crashed=True)        # NOTE: no commit: simulates losing the open batch
         self.store.commit()
