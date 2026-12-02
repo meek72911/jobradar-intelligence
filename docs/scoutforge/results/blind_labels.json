@@ -1,0 +1,646 @@
+[
+ {
+  "id": "S000",
+  "url": "https://jobs.ashbyhq.com/lucis/c0792e85-9fe0-43f6-a342-52b490d702f5/application",
+  "label": "open_vacancy",
+  "reason": "Ashby job id present in company public job board API (live), job-specific",
+  "apply_ok": true
+ },
+ {
+  "id": "S001",
+  "url": "https://happenstance.ai/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S002",
+  "url": "https://www.wave.com/en/careers/job/6113517004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S003",
+  "url": "https://standout.work/jobs/staff-software-engineer-at-interface-ai",
+  "label": "not_a_job",
+  "reason": "Standout is a job board/aggregator hosting listing for another company",
+  "apply_ok": null
+ },
+ {
+  "id": "S004",
+  "url": "https://agent.nexus/roles/sales",
+  "label": "not_a_job",
+  "reason": "Marketing page for a product audience/role persona, not a job",
+  "apply_ok": null
+ },
+ {
+  "id": "S005",
+  "url": "https://www.ycombinator.com/companies/uselemma/jobs",
+  "label": "not_a_job",
+  "reason": "YC company jobs listing (aggregator, lists 2 roles), not a single job page",
+  "apply_ok": null
+ },
+ {
+  "id": "S006",
+  "url": "https://boomsupersonic.com/go/jobs/80d8dee9-02d8-4368-8612-d62cd2eb4b5a?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S007",
+  "url": "https://rove.com/companies/rove/jobs/bJWUbv2-growth-engineer",
+  "label": "closed",
+  "reason": "Job URL redirects to Rove consumer homepage; posting is gone",
+  "apply_ok": false
+ },
+ {
+  "id": "S008",
+  "url": "https://www.wave.com/en/careers/job/6222489004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S009",
+  "url": "https://jobs.haddock.app/jobs/8810264-ai-engineer",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with Apply button",
+  "apply_ok": true
+ },
+ {
+  "id": "S010",
+  "url": "https://careers.trella.app/jobs/8058531-sales-executive",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with Apply button",
+  "apply_ok": true
+ },
+ {
+  "id": "S011",
+  "url": "https://jobs.haddock.app/jobs/8495226-account-executive-inbound-spanish-speaker",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with Apply button",
+  "apply_ok": true
+ },
+ {
+  "id": "S012",
+  "url": "https://taigabilling.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S013",
+  "url": "https://app.notion.com/p/Field-Engineer-3d80855c9448819bb725d0dd7e1eb533?source=copy_link",
+  "label": "uncertain",
+  "reason": "Notion page needs JavaScript; no content visible, cannot verify",
+  "apply_ok": null
+ },
+ {
+  "id": "S014",
+  "url": "https://www.mezmo.com/roles/platform-engineers",
+  "label": "not_a_job",
+  "reason": "Marketing page for a product audience/role persona, not a job",
+  "apply_ok": null
+ },
+ {
+  "id": "S015",
+  "url": "https://movingatoms.ai/careers/infrastructure-engineer-3d-data",
+  "label": "open_vacancy",
+  "reason": "Job page with Apply; apply by email to company",
+  "apply_ok": true
+ },
+ {
+  "id": "S016",
+  "url": "https://lezzoo.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S017",
+  "url": "https://standout.work/jobs/founding-customer-success-manager-at-collectwise-2",
+  "label": "not_a_job",
+  "reason": "Standout is a job board/aggregator hosting listing for another company",
+  "apply_ok": null
+ },
+ {
+  "id": "S018",
+  "url": "https://standout.work/jobs/founding-core-engineer-at-horizontal",
+  "label": "not_a_job",
+  "reason": "Standout is a job board/aggregator hosting listing for another company",
+  "apply_ok": null
+ },
+ {
+  "id": "S019",
+  "url": "https://boomsupersonic.com/go/jobs/326203e8-2866-4510-9215-d99703eb1c11?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S020",
+  "url": "https://boomsupersonic.com/go/jobs/8b0323c7-8908-49c5-a9e0-96cc35a941cb?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S021",
+  "url": "https://www.gromo.in/Key Account Manager",
+  "label": "closed",
+  "reason": "URL is malformed/404 and host did not respond; no job page exists",
+  "apply_ok": false
+ },
+ {
+  "id": "S022",
+  "url": "https://happenstance.ai/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S023",
+  "url": "https://www.wave.com/en/careers/job/6207291004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S024",
+  "url": "https://lezzoo.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S025",
+  "url": "https://gromo.zohorecruit.com/recruit/ViewJob.na?digest=53ESnyQuSa7p0gLLLTRshg1UrX%401yYwsTKpnTmha8Tw-&embedsource=CareerSite",
+  "label": "closed",
+  "reason": "Zoho Recruit says \"This Job is currently unavailable\"",
+  "apply_ok": false
+ },
+ {
+  "id": "S026",
+  "url": "https://www.wave.com/en/careers/job/6184860004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S027",
+  "url": "https://outset.ai/roles/ux-researchers",
+  "label": "not_a_job",
+  "reason": "Marketing page for a product audience/role persona, not a job",
+  "apply_ok": null
+ },
+ {
+  "id": "S028",
+  "url": "https://ryvn.ai/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S029",
+  "url": "https://careers.cerrion.com/jobs/8280156-delivery-operations-lead/applications/new",
+  "label": "open_vacancy",
+  "reason": "Job application form page for named role",
+  "apply_ok": true
+ },
+ {
+  "id": "S030",
+  "url": "https://www.wave.com/en/careers/job/6261004004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S031",
+  "url": "https://app.notion.com/p/Controls-Firmware-Engineer-4140855c9448808ea467e5dcd2279917?source=copy_link",
+  "label": "uncertain",
+  "reason": "Notion page needs JavaScript; no content visible, cannot verify",
+  "apply_ok": null
+ },
+ {
+  "id": "S032",
+  "url": "https://www.wave.com/en/careers/job/6228798004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S033",
+  "url": "https://ryvn.ai/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S034",
+  "url": "https://jobs.ashbyhq.com/lucis/cb0c551d-5ec5-4184-aca8-0b437d7fe51e/application",
+  "label": "open_vacancy",
+  "reason": "Ashby job id present in company public job board API (live), job-specific",
+  "apply_ok": true
+ },
+ {
+  "id": "S035",
+  "url": "https://www.getbalance.com/careers/co/tel-aviv/2E.17B/business-development-team-lead/all",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with description and Apply button (board filter text \"no open positions match\" is a filter UI artifact)",
+  "apply_ok": true
+ },
+ {
+  "id": "S036",
+  "url": "https://adenhq.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S037",
+  "url": "https://www.wave.com/en/careers/job/6108713004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S038",
+  "url": "https://taigabilling.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S039",
+  "url": "https://gromo.zohorecruit.com/recruit/Apply.na?digest=53ESnyQuSa7p0gLLLTRshmjGAWjoSNvI9ZzSzQGIvOI-&embedsource=CareerSite",
+  "label": "closed",
+  "reason": "Zoho Recruit says \"This Job is currently unavailable\"",
+  "apply_ok": false
+ },
+ {
+  "id": "S040",
+  "url": "https://movingatoms.ai/careers/ml-engineer-scene-understanding",
+  "label": "open_vacancy",
+  "reason": "Job page; apply by email",
+  "apply_ok": true
+ },
+ {
+  "id": "S041",
+  "url": "https://www.ycombinator.com/companies/uselemma/jobs",
+  "label": "not_a_job",
+  "reason": "YC company jobs listing (aggregator, lists 2 roles), not a single job page",
+  "apply_ok": null
+ },
+ {
+  "id": "S042",
+  "url": "https://standout.work/jobs/account-executive-at-enhans",
+  "label": "not_a_job",
+  "reason": "Standout is a job board/aggregator hosting listing for another company",
+  "apply_ok": null
+ },
+ {
+  "id": "S043",
+  "url": "https://jobs.ashbyhq.com/lucis/8adb109c-7cff-485b-a102-dc138cda8a43/application",
+  "label": "open_vacancy",
+  "reason": "Ashby job id present in company public job board API (live), job-specific",
+  "apply_ok": true
+ },
+ {
+  "id": "S044",
+  "url": "https://careers.cerrion.com/jobs/8279865-ai-sales-development-representative/applications/new",
+  "label": "open_vacancy",
+  "reason": "Job application form page for named role",
+  "apply_ok": true
+ },
+ {
+  "id": "S045",
+  "url": "https://boomsupersonic.com/go/jobs/21b8325e-66aa-40e7-8fe7-c8ed7ab80af2?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S046",
+  "url": "https://almond.bot/companies/almond-2/jobs/pBOdInA-assembly-production-technician",
+  "label": "closed",
+  "reason": "Page returns 404 not found",
+  "apply_ok": false
+ },
+ {
+  "id": "S047",
+  "url": "https://jobs.ashbyhq.com/ryvn/fc9bac77-7913-4182-bbe6-c7889ec7ca76",
+  "label": "open_vacancy",
+  "reason": "Ashby job id present in company public job board API (live), job-specific",
+  "apply_ok": true
+ },
+ {
+  "id": "S048",
+  "url": "https://www.alaan.com/roles/finance-managers",
+  "label": "not_a_job",
+  "reason": "Marketing page for a product audience/role persona, not a job",
+  "apply_ok": null
+ },
+ {
+  "id": "S049",
+  "url": "https://careers.nodus-compute.ai/jobs/kernel-research-engineer",
+  "label": "open_vacancy",
+  "reason": "Job page with application form",
+  "apply_ok": true
+ },
+ {
+  "id": "S050",
+  "url": "https://taigabilling.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S051",
+  "url": "https://www.wave.com/en/careers/job/6216596004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S052",
+  "url": "https://greatquestion.co/roles/researchers",
+  "label": "not_a_job",
+  "reason": "Marketing page for a product audience/role persona, not a job",
+  "apply_ok": null
+ },
+ {
+  "id": "S053",
+  "url": "https://careers.nodus-compute.ai/jobs/rl-research-engineer",
+  "label": "open_vacancy",
+  "reason": "Job page with application form",
+  "apply_ok": true
+ },
+ {
+  "id": "S054",
+  "url": "https://thndr.app/careers/job-category/thndr-rols/thndr-role-product",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S055",
+  "url": "https://www.kairoxsys.com/jobs/summer-internships",
+  "label": "uncertain",
+  "reason": "Internship page is a placeholder ([Location TBD], [Summer 2027]) and says they will reach out when roles open",
+  "apply_ok": true
+ },
+ {
+  "id": "S056",
+  "url": "https://careers.trella.app/jobs/8699909-marketing-communications-specialist-egypt",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with Apply button",
+  "apply_ok": true
+ },
+ {
+  "id": "S057",
+  "url": "https://taigabilling.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S058",
+  "url": "https://www.wave.com/en/careers/job/6145124004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S059",
+  "url": "https://ryvn.ai/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S060",
+  "url": "https://boomsupersonic.com/go/jobs/dd506d11-3036-4a60-b76a-85d4a9259f16?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S061",
+  "url": "https://movingatoms.ai/careers/bim-geometry-engineer",
+  "label": "open_vacancy",
+  "reason": "Job page; apply by email",
+  "apply_ok": true
+ },
+ {
+  "id": "S062",
+  "url": "https://thndr.app/careers/job-category/thndr-rols/thndr-role-brand-marketing",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S063",
+  "url": "https://www.mezmo.com/roles/site-reliability-engineers",
+  "label": "not_a_job",
+  "reason": "Marketing page for a product audience/role persona, not a job",
+  "apply_ok": null
+ },
+ {
+  "id": "S064",
+  "url": "https://quotain.com/roles/sales-managers",
+  "label": "not_a_job",
+  "reason": "Marketing page for a product audience/role persona, not a job",
+  "apply_ok": null
+ },
+ {
+  "id": "S065",
+  "url": "https://jobs.haddock.app/jobs/8495231-sales-development-representative-sdr-spanish-speaker",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with Apply button",
+  "apply_ok": true
+ },
+ {
+  "id": "S066",
+  "url": "https://careers.cerrion.com/jobs/8655385-marketing-manager/applications/new",
+  "label": "open_vacancy",
+  "reason": "Job application form page for named role",
+  "apply_ok": true
+ },
+ {
+  "id": "S067",
+  "url": "https://jobs.haddock.app/jobs/4528645-product-engineer-ai-senior-full-stack",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with Apply button",
+  "apply_ok": true
+ },
+ {
+  "id": "S068",
+  "url": "https://boomsupersonic.com/go/jobs/f1886587-0e60-43c2-8509-c5225be5bb17?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S069",
+  "url": "https://jobs.ashbyhq.com/lucis/160edbe8-43a6-4f64-b57e-9299a4178eb8/application",
+  "label": "open_vacancy",
+  "reason": "Ashby job id present in company public job board API (live), job-specific",
+  "apply_ok": true
+ },
+ {
+  "id": "S070",
+  "url": "https://www.wave.com/en/careers/job/6102657004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S071",
+  "url": "https://boomsupersonic.com/go/jobs/3cb7c9fb-6dfe-4e72-b4a9-89deb9a1cbf2?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S072",
+  "url": "https://steinmetzmotors.com/careers/apply?role=firmware-engineer",
+  "label": "uncertain",
+  "reason": "Bare application form for ?role=firmware-engineer; no role description or posting shown",
+  "apply_ok": true
+ },
+ {
+  "id": "S073",
+  "url": "https://www.wave.com/en/careers/job/6013839004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S074",
+  "url": "https://boomsupersonic.com/go/jobs/9a4d79c0-d602-4cb4-a1d3-629b13faaa74?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S075",
+  "url": "https://boomsupersonic.com/go/jobs/d2b0ce9e-96a9-46d3-896d-f52f9a739ecd?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S076",
+  "url": "https://www.ycombinator.com/companies/manicule/jobs/kAJ7hYb-founding-engineer",
+  "label": "open_vacancy",
+  "reason": "YC Work at a Startup job page for company; shows Apply to role (hosted on YC, not company site)",
+  "apply_ok": true
+ },
+ {
+  "id": "S077",
+  "url": "https://boomsupersonic.com/go/jobs/457144ad-94a4-4c7e-9210-fafdec3c4277?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ },
+ {
+  "id": "S078",
+  "url": "https://www.inpharmd.com/jobs/hiring-financial-analyst",
+  "label": "open_vacancy",
+  "reason": "Job-specific posting with description; apply path not directly verified",
+  "apply_ok": null
+ },
+ {
+  "id": "S079",
+  "url": "https://www.pelica.com/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S080",
+  "url": "https://besimple.ai/jobs/rl-environment-engineer",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with description and apply",
+  "apply_ok": true
+ },
+ {
+  "id": "S081",
+  "url": "https://gromo.zohorecruit.com/recruit/PortalDetail.na?digest=53ESnyQuSa7p0gLLLTRshkyijXx7XLMA%402u0gPH16nM-&embedsource=CareerSite&iframe=true&jobid=560712000005419389&widgetid=560712000000285400",
+  "label": "closed",
+  "reason": "Zoho Recruit says \"This Job is currently unavailable\"",
+  "apply_ok": false
+ },
+ {
+  "id": "S082",
+  "url": "https://www.finaldose.ai/careers",
+  "label": "not_a_job",
+  "reason": "Careers/job-listing index page, not a single job posting",
+  "apply_ok": null
+ },
+ {
+  "id": "S083",
+  "url": "https://standout.work/jobs/founding-engineer-at-render",
+  "label": "not_a_job",
+  "reason": "Standout is a job board/aggregator hosting listing for another company",
+  "apply_ok": null
+ },
+ {
+  "id": "S084",
+  "url": "https://www.wave.com/en/careers/job/6239324004",
+  "label": "open_vacancy",
+  "reason": "Wave job page (Greenhouse-style) with description and apply form",
+  "apply_ok": true
+ },
+ {
+  "id": "S085",
+  "url": "https://standout.work/jobs/sales-engineer-at-interface-ai-2",
+  "label": "not_a_job",
+  "reason": "Standout is a job board/aggregator hosting listing for another company",
+  "apply_ok": null
+ },
+ {
+  "id": "S086",
+  "url": "https://movingatoms.ai/careers/robotics-simulation-engineer",
+  "label": "open_vacancy",
+  "reason": "Job page; apply by email",
+  "apply_ok": true
+ },
+ {
+  "id": "S087",
+  "url": "https://www.turingsaas.com/career",
+  "label": "uncertain",
+  "reason": "Titled Senior Software Engineer but page is mostly company marketing/careers; could not confirm a specific live posting or apply path",
+  "apply_ok": null
+ },
+ {
+  "id": "S088",
+  "url": "https://jobs.ashbyhq.com/lucis/1a94491f-9e9b-4785-a247-88f719468d80/application",
+  "label": "open_vacancy",
+  "reason": "Ashby posting listed live in company board API; open-ended \"open applications\" role",
+  "apply_ok": true
+ },
+ {
+  "id": "S089",
+  "url": "https://buildbuddy.io/jobs/senior-site-reliability-engineer",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with description and apply",
+  "apply_ok": true
+ },
+ {
+  "id": "S090",
+  "url": "https://www.hirenimble.com/roles/senior-software-engineer-contract",
+  "label": "open_vacancy",
+  "reason": "Job-specific page with description and apply",
+  "apply_ok": true
+ },
+ {
+  "id": "S091",
+  "url": "https://boomsupersonic.com/go/jobs/4d53a4af-4a48-4e77-b24b-569f67a0b651?from=home",
+  "label": "open_vacancy",
+  "reason": "Boom job page (redirects to Rippling ATS) with description and apply; ongoing applications",
+  "apply_ok": true
+ }
+]

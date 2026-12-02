@@ -1,0 +1,124 @@
+{
+ "urls": 14,
+ "seconds": 45.011661387000004,
+ "cpu_s": 1.0749790000000001,
+ "peak_rss_mb": 51.90625,
+ "renders_ok": 14,
+ "renders_fail": 0,
+ "jobs_browser_only": 14,
+ "sec_per_page": 3.2151186705000003,
+ "per_page": [
+  {
+   "url": "https://jobs.ashbyhq.com/ryvn/fc9bac77-7913-4182-bbe6-c7889ec7ca76",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/20ea31ea-9a67-4c24-8a7c-925cb92200d7/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/df764a11-84fe-49a9-874e-583cb5761a1b/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/1a94491f-9e9b-4785-a247-88f719468d80/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/160edbe8-43a6-4f64-b57e-9299a4178eb8/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/8adb109c-7cff-485b-a102-dc138cda8a43/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/edf37f93-a1ac-4537-8d87-111ef63c874d/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/27ca1b3e-1e21-4e3d-8386-1c9856e13e25/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/8f2833a0-ca1c-44fb-a73f-d9391121327d/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/f84cd55e-4986-4eea-b445-aefa4ce1abe0/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/8801f28f-e0ba-4370-8c31-075c881e190a/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/71641608-fbbe-4f81-803e-9364c86b2f0e/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/cb0c551d-5ec5-4184-aca8-0b437d7fe51e/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/c0792e85-9fe0-43f6-a342-52b490d702f5/application",
+   "trust": "candidate"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/ryvn/fc9bac77-7913-4182-bbe6-c7889ec7ca76",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/20ea31ea-9a67-4c24-8a7c-925cb92200d7/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/df764a11-84fe-49a9-874e-583cb5761a1b/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/1a94491f-9e9b-4785-a247-88f719468d80/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/160edbe8-43a6-4f64-b57e-9299a4178eb8/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/8adb109c-7cff-485b-a102-dc138cda8a43/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/edf37f93-a1ac-4537-8d87-111ef63c874d/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/27ca1b3e-1e21-4e3d-8386-1c9856e13e25/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/8f2833a0-ca1c-44fb-a73f-d9391121327d/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/f84cd55e-4986-4eea-b445-aefa4ce1abe0/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/8801f28f-e0ba-4370-8c31-075c881e190a/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/71641608-fbbe-4f81-803e-9364c86b2f0e/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/cb0c551d-5ec5-4184-aca8-0b437d7fe51e/application",
+   "trust": "structured_observed"
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/lucis/c0792e85-9fe0-43f6-a342-52b490d702f5/application",
+   "trust": "structured_observed"
+  }
+ ]
+}
