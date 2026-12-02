@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS research_missions(id INTEGER PRIMARY KEY, objective TEXT, plan_json TEXT, status TEXT DEFAULT 'active', created_at TEXT);
 CREATE TABLE IF NOT EXISTS discovered_domains(domain TEXT PRIMARY KEY, mission_id INTEGER, source TEXT, source_ref TEXT, first_seen TEXT, last_seen TEXT, status TEXT DEFAULT 'new', company_id TEXT);
-CREATE TABLE IF NOT EXISTS crawl_frontier(id INTEGER PRIMARY KEY, mission_id INTEGER, url TEXT UNIQUE, domain TEXT, depth INTEGER, priority REAL, state TEXT DEFAULT 'queued', lease_until REAL, attempts INTEGER DEFAULT 0, next_fetch_at REAL DEFAULT 0, discovered_from TEXT, first_seen TEXT, last_seen TEXT);
+CREATE TABLE IF NOT EXISTS crawl_frontier(id INTEGER PRIMARY KEY, mission_id INTEGER, url TEXT UNIQUE, ukey TEXT UNIQUE, domain TEXT, reg TEXT, depth INTEGER, priority REAL, state TEXT DEFAULT 'queued', lease_until REAL, attempts INTEGER DEFAULT 0, next_fetch_at REAL DEFAULT 0, discovered_from TEXT, first_seen TEXT, last_seen TEXT);
 CREATE INDEX IF NOT EXISTS ix_frontier_state ON crawl_frontier(state, next_fetch_at);
 CREATE TABLE IF NOT EXISTS crawl_attempts(id INTEGER PRIMARY KEY, url TEXT, domain TEXT, ts REAL, status INTEGER, error TEXT, latency_ms REAL, bytes INTEGER, method TEXT, conditional INTEGER, retry INTEGER);
 CREATE TABLE IF NOT EXISTS fetch_strategies(domain TEXT, page_type TEXT, method TEXT, successes INTEGER DEFAULT 0, failures INTEGER DEFAULT 0, updated_at TEXT, PRIMARY KEY(domain,page_type));

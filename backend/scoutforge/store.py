@@ -60,9 +60,17 @@ class Store:
         if not cu:
             return None
         t = now_iso()
-        c = self.db.execute("INSERT OR IGNORE INTO crawl_frontier(mission_id,url,domain,depth,priority,discovered_from,first_seen,last_seen) VALUES(?,?,?,?,?,?,?,?)",
-                            (mission_id, cu, urlsplit(cu).netloc, depth, priority, frm, t, t))
+        sp = urlsplit(cu)
+        host = sp.netloc
+        reg = registrable_domain(sp.hostname or "")
+        ukey = (host[4:] if host.startswith("www.") else host) + sp.path + ("?" + sp.query if sp.query else "")   # http/https and www/bare are one page
+        c = self.db.execute("INSERT OR IGNORE INTO crawl_frontier(mission_id,url,ukey,domain,reg,depth,priority,discovered_from,first_seen,last_seen) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                            (mission_id, cu, ukey, host, reg, depth, priority, frm, t, t))
         return c.lastrowid if c.rowcount else None   # None => duplicate URL removed
+
+    def expire_domain(self, reg: str, state: str = 'expired_budget') -> int:
+        c = self.db.execute("UPDATE crawl_frontier SET state=?, last_seen=? WHERE reg=? AND state='queued' AND depth>0", (state, now_iso(), reg))
+        return c.rowcount
 
     def requeue_expired_leases(self) -> int:
         c = self.db.execute("UPDATE crawl_frontier SET state='queued', lease_until=NULL WHERE state='leased' AND lease_until<?", (time.time(),))

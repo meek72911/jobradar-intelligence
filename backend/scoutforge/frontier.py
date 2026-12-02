@@ -42,22 +42,26 @@ def score(url: str, depth: int, anchor: str = "", policy: str = "priority", est_
     return s
 
 
-@dataclass(order=True)
+@dataclass
 class Item:
     key: float
     seq: int
-    url: str = field(compare=False)
-    host: str = field(compare=False)
-    depth: int = field(compare=False, default=0)
-    prio: float = field(compare=False, default=0.0)
-    row_id: int = field(compare=False, default=0)
+    url: str
+    host: str
+    depth: int = 0
+    prio: float = 0.0
+    row_id: int = 0
+    born: int = 0          # host pop-counter when queued (for aging)
 
 
 class Frontier:
+    AGING = 0.05           # priority bonus per pop of the same host while an item waits: no starvation
+
     def __init__(self, policy: str = "priority", per_host_delay: float = 1.0, per_host_inflight: int = 1):
         assert policy in ("fifo", "priority", "semantic")
         self.policy, self.delay, self.cap = policy, per_host_delay, per_host_inflight
         self.q: dict[str, list[Item]] = {}
+        self.pops: dict[str, int] = {}
         self.ready: list[tuple[float, int, str]] = []       # (ready_at, seq, host)
         self.next_ok: dict[str, float] = {}
         self.inflight: dict[str, int] = {}
@@ -70,8 +74,7 @@ class Frontier:
         host = urlsplit(url).netloc
         seq = next(self._seq)
         p = prio if prio is not None else score(url, depth, anchor, self.policy)
-        key = float(seq) if self.policy == "fifo" else -p
-        heapq.heappush(self.q.setdefault(host, []), Item(key, seq, url, host, depth, p, row_id))
+        self.q.setdefault(host, []).append(Item(float(seq), seq, url, host, depth, p, row_id, self.pops.get(host, 0)))
         self.size += 1
         if host not in self.queued_host and self.inflight.get(host, 0) < self.cap:
             self.queued_host.add(host)
@@ -88,7 +91,13 @@ class Frontier:
             q = self.q.get(host)
             if not q or self.inflight.get(host, 0) >= self.cap:
                 continue
-            it = heapq.heappop(q)
+            if self.policy == "fifo":
+                it = min(q, key=lambda i: i.seq)
+            else:   # best priority plus aging; per-host queues are bounded by the domain budget so this scan is cheap
+                pc = self.pops.get(host, 0)
+                it = max(q, key=lambda i: (i.prio + self.AGING * (pc - i.born), -i.seq))
+            q.remove(it)
+            self.pops[host] = self.pops.get(host, 0) + 1
             self.size -= 1
             self.inflight[host] = self.inflight.get(host, 0) + 1
             self.next_ok[host] = now + self.host_delay.get(host, self.delay)
@@ -104,6 +113,15 @@ class Frontier:
         if self.q.get(host) and host not in self.queued_host and self.inflight[host] < self.cap:
             self.queued_host.add(host)
             heapq.heappush(self.ready, (self.next_ok.get(host, 0.0), next(self._seq), host))
+
+    def drop_hosts(self, hosts) -> int:
+        """Remove every queued item for these hosts (budget exhausted). Returns the number dropped."""
+        n = 0
+        for h in hosts:
+            q = self.q.get(h)
+            if q:
+                n += len(q); self.size -= len(q); q.clear()
+        return n
 
     def __len__(self) -> int:
         return self.size

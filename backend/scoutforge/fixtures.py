@@ -70,7 +70,9 @@ def render(n: int, path: str, version: int = 0) -> tuple[int, str, str]:
             return 200, "text/html", f'<!doctype html><html><head><title>{name}</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>'
         og = f'<meta property="og:site_name" content="{name}">' if h(n, "og") % 3 else ""
         ld = f'<script type="application/ld+json">{json.dumps({"@type": "Organization", "name": name, "url": f"http://c{n}.test/"})}</script>' if k == "jsonld" else ""
-        return 200, "text/html", page(f"{name} | AI startup", nav + f"<h1>{name}</h1><p>{lorem(n, 'home')}</p>" + junk, og + ld)
+        lead = (junk + nav) if h(n, "layout") % 2 else nav      # half of the sites list many junk links before the nav
+        tail = "" if h(n, "layout") % 2 else junk
+        return 200, "text/html", page(f"{name} | AI startup", lead + f"<h1>{name}</h1><p>{lorem(n, 'home')}</p>" + tail, og + ld)
     if path == "/app.js":
         data = f"<nav><a href='/careers'>Careers</a> <a href='/about'>About</a></nav><h1>Company {n}</h1><p>{lorem(n, 'home')}</p>"
         return 200, "application/javascript", f"document.getElementById('root').innerHTML={json.dumps(data)};document.title='Company {n}';"

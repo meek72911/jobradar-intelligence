@@ -35,6 +35,7 @@ class Config:
         self.timeout = 10.0
         self.max_bytes = 1_000_000
         self.max_links_per_page = 40
+        self.max_queue = 200000              # global back-pressure: beyond this only confirmed careers links are queued
         self.store_raw = False              # compressed raw HTML only when enabled
         self.min_revisit = 3600.0
         self.max_revisit = 30 * 86400.0
@@ -57,6 +58,7 @@ class Engine:
         self.hash_doc: dict[str, int] = {}
         self.fetched_per_domain: Counter = Counter()
         self.enq_per_domain: Counter = Counter()
+        self.hosts_of: dict[str, set] = {}
         self.m = Counter()
         self.lat: list[float] = []
         self.domains_visited: set[str] = set()
@@ -79,14 +81,20 @@ class Engine:
         self.m["recovered_leases"] += self.store.recover_all_leases()
         if revisit:
             self.store.db.execute("UPDATE crawl_frontier SET state='queued' WHERE state='done' AND next_fetch_at>0 AND next_fetch_at<=?", (time.time(),))
-        for row in self.store.db.execute("SELECT domain, count(*) FROM crawl_frontier WHERE state IN ('done','failed','robots_blocked') GROUP BY domain"):
+        for row in self.store.db.execute("SELECT reg, count(*) FROM crawl_frontier WHERE state IN ('done','failed','robots_blocked') GROUP BY reg"):
             self.fetched_per_domain[row[0]] = row[1]
-        for row in self.store.db.execute("SELECT domain, count(*) FROM crawl_frontier GROUP BY domain"):
+        for row in self.store.db.execute("SELECT reg, count(*) FROM crawl_frontier GROUP BY reg"):
             self.enq_per_domain[row[0]] = row[1]
         for (h, i) in self.store.db.execute("SELECT content_hash,id FROM documents"):
             self.hash_doc[h] = i
         for rid, url, depth, prio in self.store.load_queued():
             self.fr.push(url, depth, "", rid, prio)
+
+    def _exhaust(self, reg: str):
+        """Domain budget spent: expire every still-queued low-value task in one statement and drop it from memory."""
+        n = self.store.expire_domain(reg)
+        self.fr.drop_hosts(self.hosts_of.get(reg, ()))
+        self.m["expired_budget"] += n
 
     # ---- robots ----
     async def _robots_state(self, f: Fetcher, url: str) -> str:
@@ -115,9 +123,11 @@ class Engine:
         cfg, st = self.cfg, self.store
         url, host = item.url, item.host
         dom = host
+        reg = registrable_domain(host)
+        self.hosts_of.setdefault(reg, set()).add(host)
         self.domains_visited.add(registrable_domain(dom.split(':')[0]))
         try:
-            if self.fetched_per_domain[dom] >= cfg.max_pages_per_domain and item.depth > 0:
+            if self.fetched_per_domain[reg] >= cfg.max_pages_per_domain and item.depth > 0:
                 st.begin(); st.finish(item.row_id, "budget_skipped"); st.maybe_commit(cfg.batch_commit)
                 self.m["budget_skipped"] += 1
                 return
@@ -140,12 +150,14 @@ class Engine:
                 return
             doc = st.get_doc(url) if cfg.conditional else None
             ptype, _ = classify(url)
-            if self.fetched_per_domain[dom] >= cfg.max_pages_per_domain and item.depth > 0:
+            if self.fetched_per_domain[reg] >= cfg.max_pages_per_domain and item.depth > 0:
                 st.begin(); st.finish(item.row_id, "budget_skipped"); st.maybe_commit(cfg.batch_commit)
                 self.m["budget_skipped"] += 1
                 return
-            self.fetched_per_domain[dom] += 1
+            self.fetched_per_domain[reg] += 1
             self.m["urls_attempted"] += 1
+            if self.fetched_per_domain[reg] >= cfg.max_pages_per_domain:
+                self._exhaust(reg)
             retry = st.attempts_of(item.row_id) - 1
             async def rok(u): return await self._robots_ok(f, u)
             r = await f.fetch(url, etag=doc[1] or "" if doc else "", last_modified=doc[2] or "" if doc else "", robots_ok=rok)
@@ -167,7 +179,7 @@ class Engine:
                         back = min(int(ra), 60)
                     self.fr.next_ok[host] = time.monotonic() + back
                     self.m["retries"] += 1
-                    self.fetched_per_domain[dom] -= 1
+                    self.fetched_per_domain[reg] -= 1
                     st.finish(item.row_id, "queued", time.time() + back)
                     self.fr.push(url, item.depth, "", item.row_id, item.prio)
                 else:
@@ -193,6 +205,7 @@ class Engine:
     async def _handle_body(self, f, item, r, doc, ptype):
         cfg, st = self.cfg, self.store
         url, dom = item.url, item.host
+        reg = registrable_domain(dom)
         method = "http"
         ex = extract(url, r.body)
         if ex.js_shell:
@@ -261,18 +274,20 @@ class Engine:
         # links
         if near is None and item.depth < cfg.max_depth:
             n = 0
-            cand = [(au, anchor, score(au, item.depth + 1, anchor, cfg.policy)) for au, anchor in ex.links
-                    if same_site(url, au) and is_crawlable_path(au)]
+            careers = set(ex.careers_links)
+            over = self.fr.size > cfg.max_queue
+            cand = [(au, anchor, score(au, item.depth + 1, anchor, cfg.policy) + (0.6 if au in careers and cfg.policy != "fifo" else 0.0))
+                    for au, anchor in ex.links if same_site(url, au) and is_crawlable_path(au) and (not over or au in careers)]
             if cfg.policy != "fifo":
                 cand.sort(key=lambda c: -c[2])
             for au, anchor, pr in cand:
-                if n >= cfg.max_links_per_page or self.enq_per_domain[dom] >= cfg.max_pages_per_domain * 3:
+                if n >= cfg.max_links_per_page or self.enq_per_domain[reg] >= cfg.max_pages_per_domain * 3:
                     break
                 rid = st.enqueue(au, 0, item.depth + 1, pr, url)
                 if rid is None:
                     self.m["dup_urls_removed"] += 1
                 else:
-                    self.enq_per_domain[dom] += 1
+                    self.enq_per_domain[reg] += 1
                     self.fr.push(canonicalize(au), item.depth + 1, anchor, rid, pr); n += 1
         st.finish(item.row_id, "done", time.time() + iv)
 
