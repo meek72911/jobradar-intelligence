@@ -133,11 +133,12 @@ class PGStore:
                         (url, domain, time.time(), status, error, latency_ms, nbytes, method, bool(conditional), retry))
 
     def get_doc(self, url: str):
-        return self.db.execute("SELECT id,etag,last_modified,content_hash,filtered_hash,change_count FROM documents WHERE url=%s", (url,)).fetchone()
+        # identical shape to the SQLite store: (id, etag, last_modified, content_hash, filtered_hash, interval_s, fetch_count, change_count)
+        return self.db.execute("SELECT id,etag,last_modified,content_hash,filtered_hash,interval_s,fetch_count,change_count FROM documents WHERE url=%s", (url,)).fetchone()
 
     def upsert_doc(self, url, domain, page_type, etag, lm, chash, shash, fhash, interval_s, changed: bool, dup_of=None) -> int:
         r = self.db.execute(
-            "INSERT INTO documents(url,domain,page_type,etag,last_modified,content_hash,simhash,filtered_hash,interval_s,dup_of) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+            "INSERT INTO documents(url,domain,page_type,etag,last_modified,content_hash,simhash,filtered_hash,fetch_count,interval_s,dup_of) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,1,%s,%s) "
             "ON CONFLICT(url) DO UPDATE SET last_seen=now(), fetch_count=documents.fetch_count+1, etag=%s, last_modified=%s, content_hash=%s, simhash=%s, filtered_hash=%s, "
             "interval_s=%s, change_count=documents.change_count+%s, dup_of=COALESCE(%s, documents.dup_of) RETURNING id",
             (url, domain, page_type, etag, lm, chash, shash, fhash, interval_s, dup_of,
@@ -148,8 +149,9 @@ class PGStore:
         self.db.execute("UPDATE documents SET last_seen=now(), fetch_count=fetch_count+1, interval_s=%s WHERE id=%s", (interval_s, doc_id))
 
     def add_version(self, doc_id, chash, fhash, excerpt, raw: bytes | None):
+        import gzip
         self.db.execute("INSERT INTO document_versions(document_id,observed_at,content_hash,filtered_hash,text_excerpt,raw_gz) VALUES(%s,%s,%s,%s,%s,%s)",
-                        (doc_id, now_iso(), chash, fhash, excerpt, psycopg2.Binary(raw) if raw else None))
+                        (doc_id, now_iso(), chash, fhash, excerpt[:2000], psycopg2.Binary(gzip.compress(raw, 3)) if raw else None))   # same truncation+gzip as SQLite
 
     def add_change(self, doc_id, url, kind, detail):
         self.db.execute("INSERT INTO change_events(document_id,url,observed_at,kind,detail) VALUES(%s,%s,%s,%s,%s)", (doc_id, url, now_iso(), kind, detail))
