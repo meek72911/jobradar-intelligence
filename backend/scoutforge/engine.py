@@ -79,7 +79,8 @@ class Engine:
 
     def load_state(self, revisit: bool = False):
         self.store.commit()
-        self.m["recovered_leases"] += self.store.recover_all_leases()
+        recover = getattr(self.store, "recover_on_start", None) or self.store.recover_all_leases
+        self.m["recovered_leases"] += recover()
         if revisit:
             self.store.db.execute("UPDATE crawl_frontier SET state='queued' WHERE state='done' AND next_fetch_at>0 AND next_fetch_at<=?", (time.time(),))
         for row in self.store.db.execute("SELECT reg, count(*) FROM crawl_frontier WHERE state IN ('done','failed','robots_blocked') GROUP BY reg"):
@@ -331,7 +332,10 @@ class Engine:
                     it = self.fr.pop_ready()
                     if not it:
                         break
-                    self.store.begin(); self.store.lease(it.row_id); self.store.maybe_commit(self.cfg.batch_commit)
+                    self.store.begin()
+                    if self.store.lease(it.row_id) is False:      # another worker took it (PG multi-worker)
+                        self.store.maybe_commit(self.cfg.batch_commit); continue
+                    self.store.maybe_commit(self.cfg.batch_commit)
                     t = asyncio.ensure_future(self._process(f, it)); tasks.add(t)
                 if not tasks:
                     w = self.fr.next_wait()

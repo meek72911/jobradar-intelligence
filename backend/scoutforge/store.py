@@ -87,8 +87,9 @@ class Store:
     def load_queued(self, limit: int = 100000):
         return self.db.execute("SELECT id,url,depth,priority FROM crawl_frontier WHERE state='queued' AND next_fetch_at<=? ORDER BY priority DESC LIMIT ?", (time.time(), limit)).fetchall()
 
-    def lease(self, row_id: int, secs: float = 60.0):
+    def lease(self, row_id: int, secs: float = 60.0) -> bool:
         self.db.execute("UPDATE crawl_frontier SET state='leased', lease_until=?, attempts=attempts+1 WHERE id=?", (time.time() + secs, row_id))
+        return True                                      # single-process SQLite: the lease always takes
 
     def finish(self, row_id: int, state: str = "done", next_fetch_at: float = 0):
         self.db.execute("UPDATE crawl_frontier SET state=?, lease_until=NULL, next_fetch_at=?, last_seen=? WHERE id=?", (state, next_fetch_at, now_iso(), row_id))
