@@ -35,7 +35,8 @@ APPLY_CTA = re.compile(r"(?<![A-Za-z])Apply(?![A-Za-z])")   # capital-A token: t
 CLOSED_RE = re.compile(r"no longer available|no longer accepting|position (has been|is|was) filled"
                        r"|role (has been|is|was) filled|applications? (are )?(now )?closed"
                        r"|this (job|role|position|posting|vacancy) (is|has been) (closed|filled|removed)"
-                       r"|job (has )?expired|posting (has )?expired|page (was )?not found", re.I)
+                       r"|job (has )?expired|posting (has )?expired|page (was )?not found"
+                       r"|job is currently unavailable|currently unavailable|vacancy (is|has been) (closed|filled)", re.I)
 
 
 def detail_signal(text: str) -> tuple[str | None, str]:

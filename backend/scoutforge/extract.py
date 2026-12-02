@@ -21,7 +21,28 @@ JOB_BOARDS = {"kalibrr.com", "weekday.works", "ycombinator.com", "workatastartup
               "standout.work"}   # hand review 2026-12-02: aggregator, not a company site
 CATEGORY_TITLE = re.compile(r"\bjobs?\b|^top |^for \w+|^see |^view |^all |\bsolutions?\b|build stronger", re.I)
 CATEGORY_PATH = re.compile(r"-jobs\b|/role/|/roles/for-|/solutions/|/for-[a-z-]+$|/jobs/(role|search|category|location)", re.I)
+# Marketing "/roles/<plural-persona>" pages (agent.nexus/roles/sales, mezmo/roles/platform-engineers):
+# product-audience pages, not postings. Trailing-s slug under /roles/ unless a known real-role ending.
+PERSONA_ROLES = re.compile(r"/roles/[a-z0-9-]*s$", re.I)
+_PERSONA_KEEP = re.compile(r"(success|saas|ops|analytics|systems|devops|ms|hris)$", re.I)
 DETAIL_PATH = re.compile(r"/(jobs?|positions?|openings?|roles?|vacanc\w+|careers?)/[^/?#]+", re.I)
+# Bare index pages: a link/JSON-LD url pointing at the listing itself is not a posting.
+INDEX_PATH = re.compile(r"^/(careers?|jobs?|roles?|openings?|positions?|vacancies|work-with-us|join-us)/?$", re.I)
+# ATS-hosted job detail pages live at /<board>/<uuid-or-id> with no /jobs/ segment.
+ATS_HOSTS = {"ashbyhq.com", "lever.co", "greenhouse.io", "workable.com", "zohorecruit.com", "breezy.hr", "recruitee.com", "smartrecruiters.com"}
+_ATS_ID = re.compile(r"^/[A-Za-z0-9_.-]+/[A-Za-z0-9-]{8,}/?(application)?/?$")
+
+
+def is_detail_url(url: str) -> bool:
+    """True when the URL can be a single job's own page (the only place trust may be promoted/demoted)."""
+    u = urlsplit(url)
+    ap = u.path.rstrip("/")
+    if (PERSONA_ROLES.search(ap) and not _PERSONA_KEEP.search(ap)) or INDEX_PATH.search(ap):
+        return False                     # marketing persona page or bare index: never promotes
+    if DETAIL_PATH.search(u.path):
+        return True
+    host = registrable_domain(u.hostname or "")
+    return host in ATS_HOSTS and bool(_ATS_ID.match(u.path))
 
 
 def clean_title(t: str) -> str:
@@ -34,7 +55,12 @@ def clean_title(t: str) -> str:
 def plausible_heuristic_job(page_url: str, apply_url: str, title: str) -> bool:
     if registrable_domain(urlsplit(page_url).hostname or "") in JOB_BOARDS:
         return False
-    return bool(title) and len(title) <= 90 and not CATEGORY_TITLE.search(title) and not CATEGORY_PATH.search(urlsplit(apply_url).path)
+    ap = urlsplit(apply_url).path.rstrip("/")
+    if PERSONA_ROLES.search(ap) and not _PERSONA_KEEP.search(ap):
+        return False
+    if INDEX_PATH.search(ap):
+        return False
+    return bool(title) and len(title) <= 90 and not CATEGORY_TITLE.search(title) and not CATEGORY_PATH.search(ap)
 
 
 @dataclass
@@ -123,7 +149,11 @@ def extract(url: str, body: str) -> Extraction:
                 if o.get("name") and not ex.company_name:
                     ex.company_name = str(o["name"])[:120]
             elif _type_is(o, "JobPosting") and o.get("title"):
+                if registrable_domain(host) in JOB_BOARDS:
+                    continue                      # board listing for another company, not a company job
                 au = canonicalize(str(o.get("url") or o.get("directApply") and url or ""), base=url) or url
+                if INDEX_PATH.search(urlsplit(au).path.rstrip("/") or "/"):
+                    continue                      # JSON-LD pointing at the bare listing page is not a posting
                 io = o.get("identifier")
                 ex.jobs.append(Job(title=str(o["title"]).strip()[:200], location=_loc(o), apply_url=au,
                                    description=re.sub(r"<[^>]+>", " ", str(o.get("description", "")))[:1500].strip(),

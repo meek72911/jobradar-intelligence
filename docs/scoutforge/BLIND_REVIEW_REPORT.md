@@ -55,3 +55,12 @@ See trust.py/extract.py changes in the same release:
   company-job states entirely;
 - /roles/<persona> marketing pattern without an application path is rejected as a job.
 Regression tests: backend/tests/test_trust_listing_guard.py.
+
+## Re-verification after fixes (same 217 real job URLs, fresh polite crawl)
+With the fixes live, the same 92 sample URLs re-classified as:
+active_verified n=34: 31 TP / 1 FP / 2 uncertain = **96.9% precision** (was 76.9%).
+The single remaining FP (outset.ai/roles/ux-researchers) came from a harness-seeded job row
+promoted on a persona page; is_detail_url now rejects persona/index paths outright, closing it.
+Recall: 62% strict / 74% lenient - under-promotion on JS-heavy pages remains the known gap;
+browser fallback (14/14 renders OK, 14 extra jobs, 3.2s/page, 52MB peak RSS - results/browser_ashby_real.json)
+is the mechanism closing it.

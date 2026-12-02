@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from . import changes
 from . import trust
-from .extract import DETAIL_PATH, extract
+from .extract import extract, is_detail_url
 from .fetcher import Fetcher, HostGate
 from .frontier import Frontier, classify, score
 from .identity import company_id, job_id
@@ -287,7 +287,7 @@ class Engine:
                 self.m["jobs_browser_only"] += 1          # jobs HTTP alone would never have found
             if not new:
                 self.m["job_dup_merged"] += 1
-        if sig and DETAIL_PATH.search(urlsplit(url).path):   # only a job's OWN detail page can promote/demote;
+        if sig and is_detail_url(url):                       # only a job's OWN detail page can promote/demote;
             targets = set(st.jobs_by_apply_url(url))          # a listing page with apply buttons is not proof per role
             path_jid = job_id(cid, "", "", url)            # detail-path identity ignores title/location/scheme/port
             if st.job_state(path_jid):
