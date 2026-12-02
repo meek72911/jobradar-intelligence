@@ -43,7 +43,7 @@ def test_india_remote_eligibility():
     assert location_ok("Remote", locations, "Remote within the United States or India.")
     assert location_ok("Remote - India", locations)
     assert location_ok("Remote - Worldwide", locations)
-    assert location_ok("Remote", locations)
+    assert not location_ok("Remote", locations)
 
 
 def test_location_filter_blocks():
@@ -55,12 +55,14 @@ def test_score_boosts_low_competition():
     fresh_small = {
         "title": "AI Engineer",
         "location": "Remote",
+        "verification": "VERIFIED",
         "first_seen_at": NOW.isoformat(),
         "companies": {"team_size": 30},
     }
     stale_big = {
         "title": "AI Engineer",
         "location": "Remote",
+        "verification": "VERIFIED",
         "posted_at": (NOW - timedelta(days=30)).isoformat(),
         "companies": {"team_size": 8000},
     }
@@ -101,6 +103,7 @@ async def test_matching_checks_active_postings_after_many_closures(monkeypatch):
                     "user_id": "india",
                     "target_roles": ["Engineer"],
                     "locations": ["Remote"],
+                    "work_authorization": "India",
                 }
             ],
             "postings": [
@@ -117,7 +120,7 @@ async def test_matching_checks_active_postings_after_many_closures(monkeypatch):
                 {
                     "id": "new",
                     "title": "Engineer",
-                    "location": "Remote",
+                    "location": "Remote - India",
                     "verification": "VERIFIED",
                     "last_seen_at": NOW.isoformat(),
                 }
@@ -127,3 +130,89 @@ async def test_matching_checks_active_postings_after_many_closures(monkeypatch):
     monkeypatch.setattr(matching, "supabase", lambda: db)
     assert await matching.run_matching("india") == {"matched": 1}
     assert [row["posting_id"] for row in db.tables["matches"]] == ["new"]
+
+
+def test_verified_matching_requires_fit_and_explicit_india_access():
+    profile = {
+        "location": "Pune",
+        "locations": ["Pune", "India", "Remote"],
+        "work_authorization": "India",
+        "seniority": "entry",
+        "target_roles": ["AI Engineer"],
+    }
+    base = {
+        "title": "AI Engineer",
+        "location": "Remote - India",
+        "verification": "VERIFIED",
+        "jd_text": "<p>1–3 years of experience</p>",
+    }
+    assert score_posting(base, profile, NOW)
+    assert score_posting(base | {"location": "Mumbai"}, profile, NOW)
+    for change in (
+        {"location": "Remote"},
+        {"location": "Remote - Germany"},
+        {"location": "Remote - Worldwide", "jd_text": "Must be based in Germany."},
+        {"location": "Remote - Worldwide", "jd_text": "Worldwide, excluding India."},
+        {"location": "Remote - Anywhere in Europe"},
+        {"location": "Remote", "jd_text": "Our customers are in India."},
+        {"verification": "UNCERTAIN"},
+        {"verification": None},
+        {"title": "Senior AI Engineer"},
+        {"jd_text": "10+ years of experience required"},
+        {"title": "Paid Engineer"},
+    ):
+        assert score_posting(base | change, profile, NOW) is None, change
+    priorities = [
+        score_posting(base | {"location": label}, profile, NOW)
+        for label in ["Pune, India", "Remote - India", "Remote - Worldwide"]
+    ]
+    assert [p["reasons_json"]["geography"] for p in priorities] == [
+        "Pune",
+        "India",
+        "Global",
+    ]
+    assert priorities[0]["score"] > priorities[1]["score"] > priorities[2]["score"]
+
+
+async def test_matching_pages_verified_catalog_and_keeps_saved_application_state(
+    monkeypatch,
+):
+    postings = [
+        {
+            "id": f"p{i:04}",
+            "title": "AI Engineer" if i >= 230 else "Accountant",
+            "location": "Remote - India",
+            "verification": "VERIFIED",
+        }
+        for i in range(550)
+    ]
+    db = MiniDB(
+        seed={
+            "profiles": [
+                {
+                    "user_id": "u",
+                    "target_roles": ["AI Engineer"],
+                    "locations": ["Remote"],
+                    "work_authorization": "India",
+                }
+            ],
+            "postings": postings,
+            "matches": [
+                {
+                    "id": "saved-match",
+                    "user_id": "u",
+                    "posting_id": "p0230",
+                    "status": "saved",
+                }
+            ],
+        }
+    )
+    monkeypatch.setattr(matching, "supabase", lambda: db)
+    assert await matching.run_matching("u") == {"matched": 320}
+    assert {m["posting_id"] for m in db.tables["matches"]} == {
+        f"p{i:04}" for i in range(230, 550)
+    }
+    row = next(row for row in db.tables["matches"] if row["id"] == "saved-match")
+    assert row["status"] == "saved"
+    assert await matching.run_matching("u") == {"matched": 320}
+    assert len(db.tables["matches"]) == 320

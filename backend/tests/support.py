@@ -25,6 +25,10 @@ class MiniQuery:
         self.rows = [r for r in self.rows if r.get(col) == val]
         return self
 
+    def gt(self, col, val):
+        self.rows = [r for r in self.rows if r.get(col) is not None and r[col] > val]
+        return self
+
     def neq(self, col, val):
         self.rows = [r for r in self.rows if r.get(col) != val]
         return self

@@ -9,6 +9,7 @@ type State = "idle" | "loading" | "error" | "ready";
 export default function Feed() {
   const [items, setItems] = useState<any[]>([]);
   const [q, setQ] = useState("");
+  const [visible, setVisible] = useState(30);
   const [state, setState] = useState<State>("idle");
   const [mode, setMode] = useState("For you");
   const [box, setBox] = useState("All");
@@ -22,7 +23,7 @@ export default function Feed() {
     currentUserId().then((uid) => {
       if (!uid) { setState("idle"); return; }
       setState("loading");
-      apiFetch(`/feed/${uid}`)
+      apiFetch(`/feed/${uid}?limit=300&compact=true`)
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
         .then((d) => { setItems(d); setState("ready"); })
         .catch(() => setState("error"));
@@ -69,6 +70,8 @@ export default function Feed() {
       `${m.postings?.title} ${m.postings?.companies?.name} ${m.postings?.location}`.toLowerCase().includes(s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, q, mode, box, targets]);
+
+  useEffect(() => setVisible(30), [q, mode, box]);
 
   const pending = items.filter((m) => m.status === "pending").length;
   const [pre, setPre] = useState("");
@@ -130,7 +133,13 @@ export default function Feed() {
       {state === "loading" && <><div className="skel" style={{ height: 84, marginBottom: 12 }} /><div className="skel" style={{ height: 84 }} /></>}
       {state === "error" && <div className="error">Feed failed to load. <button className="btn" onClick={() => location.reload()}>Retry</button></div>}
       {state === "ready" && filtered.length === 0 && <EmptyState title="No matches" hint="Run matching, or loosen title filters." />}
-      {state === "ready" && filtered.map((m) => <JobCard key={m.id} match={m} />)}
+      {state === "ready" && filtered.slice(0, visible).map((m) => <JobCard key={m.id} match={m} />)}
+      {state === "ready" && filtered.length > visible && (
+        <div className="row">
+          <button className="btn" onClick={() => setVisible((n) => n + 30)}>Show more matches</button>
+          <span className="small muted">Showing {visible} of {filtered.length}</span>
+        </div>
+      )}
       <HealthBanner stale={[]} />
     </div>
   );

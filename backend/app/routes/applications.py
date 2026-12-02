@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Optional
+from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, ValidationError
 
 from ..core.auth import current_user_id, require_user
@@ -151,19 +151,26 @@ async def receipt(app_id: str, fields: dict = {}, uid: str = Depends(current_use
 
 
 @router.get("/feed/{user_id}")
-async def feed(user_id: str, uid: str = Depends(current_user_id)):
+async def feed(
+    user_id: str,
+    uid: str = Depends(current_user_id),
+    limit: Annotated[int, Query(ge=1, le=300)] = 50,
+    compact: bool = False,
+):
     require_user(user_id, uid)
     sb = supabase()
     profile = (
         single_or_none(
-            sb.table("profiles").select("location,locations").eq("user_id", user_id)
+            sb.table("profiles")
+            .select("location,locations,work_authorization,target_roles,seniority")
+            .eq("user_id", user_id)
         )
         or {}
     )
     matches = []
     offset = 0
     page_size = 100
-    while len(matches) < 50:
+    while len(matches) < limit:
         page = (
             sb.table("matches")
             .select("*, postings!inner(*, companies(*))")
@@ -181,7 +188,18 @@ async def feed(user_id: str, uid: str = Depends(current_user_id)):
         if len(page) < page_size:
             break
         offset += page_size
-    return matches[:50]
+    out = matches[:limit]
+    if compact:
+        return [
+            {
+                **row,
+                "postings": {
+                    k: v for k, v in row["postings"].items() if k != "jd_text"
+                },
+            }
+            for row in out
+        ]
+    return out
 
 
 @router.get("/matches/{match_id}")

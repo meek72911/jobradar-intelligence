@@ -37,11 +37,16 @@ def competition_score(team_size: int | None, age_days: int) -> float:
     return round(0.6 * age_term + 0.4 * size_term, 3)
 
 
+def _words(value: str) -> str:
+    return " ".join(re.findall(r"\w+", value.casefold()))
+
+
 def title_match(title: str, target_roles: list[str]) -> tuple[bool, str | None]:
-    title_l = (title or "").lower()
-    for r in target_roles:
-        if r.lower() in title_l:
-            return True, r
+    title_words = f" {_words(title or '')} "
+    for role in target_roles:
+        words = _words(role)
+        if words and f" {words} " in title_words:
+            return True, role
     return (True, None) if not target_roles else (False, None)
 
 
@@ -52,49 +57,112 @@ _INDIA = re.compile(
 )
 _US = r"(?:u\.?s(?:\.?a)?|united states(?: of america)?)"
 _US_LOCATION = re.compile(rf"\b{_US}\b", re.IGNORECASE)
-_US_REMOTE_DESCRIPTION = re.compile(
-    rf"\b(?:remote(?:\s+work)?\s+(?:only\s+)?(?:within|in|from)|"
-    rf"must\s+(?:be (?:based|located)|reside|live)\s+in|"
-    rf"(?:legally\s+)?authorized\s+to\s+work\s+in)\s+(?:the\s+)?{_US}\b"
-    r"(?!\.?\s*(?:or|and|/|,)\s*(?:in |from )?india\b)"
-    rf"|\b{_US}\s+only\b",
+_WORLD = re.compile(r"\b(?:worldwide|globally|global remote|anywhere in the world)\b")
+_REMOTE_REGION = re.compile(
+    r"\b(?:remote(?: work)? (?:only )?(?:within|in|from)|"
+    r"(?:must|need to|required to) (?:be (?:based|located)|reside|live) in|"
+    r"(?:legally )?authori[sz]ed to work in)\s+([^\n.!?;]{1,120})"
+)
+_INDIA_EXCLUSION = re.compile(
+    r"\b(?:except|excluding|outside|not (?:including|in|available in))\s+india\b"
+)
+_SENIOR_TITLE = re.compile(
+    r"\b(?:sr|senior|staff|principal|lead|director|vp|head of|manager)\b", re.IGNORECASE
+)
+_INTERNSHIP = re.compile(
+    r"\b(?:intern|internship|apprentice|apprenticeship)\b", re.IGNORECASE
+)
+_EXPERIENCE = re.compile(
+    r"\b(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s*\+?\s*years?\s+"
+    r"(?:(?:of|of relevant|relevant|professional)\s+)?experience\b",
     re.IGNORECASE,
 )
+
+
+def _text(description: str) -> str:
+    return " ".join(re.sub(r"<[^>]*>", " ", unescape(description)).casefold().split())
+
+
+def _global_scope(value: str) -> bool:
+    return bool(
+        _WORLD.search(value)
+        or _words(value) in {"anywhere", "global", "remote anywhere", "remote global"}
+    )
 
 
 def location_ok(
     posting_loc: str | None, allowed: list[str], description: str = "", home: str = ""
 ) -> bool:
     allowed = [value.strip().lower() for value in allowed if value.strip()]
-    loc = (posting_loc or "").lower()
-    local_match = any(value != "remote" and value in loc for value in allowed)
-    if not re.search(r"\bremote\b", loc):
-        return not allowed or local_match
-    regions = " ".join([home, *allowed])
-    india = bool(_INDIA.search(regions))
-    if not india and (
-        not allowed or allowed != ["remote"] or _US_LOCATION.search(home)
-    ):
-        return True
-    if _US_LOCATION.search(loc) and not (india and _INDIA.search(loc)):
-        return False
-    text = re.sub(r"<[^>]*>", " ", unescape(description))
-    if _US_REMOTE_DESCRIPTION.search(" ".join(text.split())):
-        return False
-    return (
-        local_match
-        or loc.strip() == "remote"
-        or (india and bool(_INDIA.search(loc)))
-        or bool(re.search(r"\b(?:worldwide|global|anywhere)\b", loc))
+    loc = (posting_loc or "").casefold()
+    remote = bool(re.search(r"\b(?:remote|work from home)\b", loc))
+    india = bool(_INDIA.search(" ".join([home, *allowed])))
+    words = _words(loc)
+    local_match = bool(words) and any(
+        value != "remote"
+        and (needle := _words(value))
+        and f" {needle} " in f" {words} "
+        for value in allowed
     )
+    if not remote:
+        if "india" in allowed or (india and not allowed):
+            if _INDIA.search(loc):
+                return True
+            if not allowed:
+                return False
+        return (not allowed or local_match) and bool(loc)
+
+    text = _text(description)
+    regions = _REMOTE_REGION.findall(text)
+    if india:
+        if _INDIA_EXCLUSION.search(f"{loc} {text}"):
+            return False
+        if _US_LOCATION.search(loc) and not _INDIA.search(loc):
+            return False
+        if regions and any(not (_INDIA.search(r) or _global_scope(r)) for r in regions):
+            return False
+        return bool(_INDIA.search(loc) or _global_scope(loc) or regions)
+
+    if _US_LOCATION.search(home):
+        return not _INDIA.search(loc) or bool(_US_LOCATION.search(loc))
+    if allowed == ["remote"] and not home.strip():
+        return _global_scope(loc) or (
+            bool(regions) and all(_global_scope(region) for region in regions)
+        )
+    return not allowed or "remote" in allowed or local_match
+
+
+def _level_ok(title: str, description: str, seniority: str) -> bool:
+    if seniority == "intern":
+        return bool(_INTERNSHIP.search(title))
+    if seniority in {"mid", "senior"} and _INTERNSHIP.search(title):
+        return False
+    if seniority != "entry":
+        return True
+    if _SENIOR_TITLE.search(title):
+        return False
+    text = _text(description)
+    for match in _EXPERIENCE.finditer(text):
+        if int(match.group(1)) >= 4 and not re.match(
+            r"\s*(?:is )?(?:preferred|a plus|nice to have)\b", text[match.end() :]
+        ):
+            return False
+    return True
 
 
 def posting_eligible(posting: dict, profile: dict) -> bool:
-    return posting.get("verification") != "EXPIRED" and location_ok(
-        posting.get("location"),
-        profile.get("locations") or [],
-        posting.get("jd_text") or "",
-        profile.get("location") or "",
+    title = posting.get("title") or ""
+    description = posting.get("jd_text") or ""
+    home = " ".join(
+        str(profile.get(key) or "") for key in ("location", "work_authorization")
+    ).strip()
+    return (
+        posting.get("verification") == "VERIFIED"
+        and title_match(title, profile.get("target_roles") or [])[0]
+        and _level_ok(title, description, profile.get("seniority") or "")
+        and location_ok(
+            posting.get("location"), profile.get("locations") or [], description, home
+        )
     )
 
 
@@ -110,13 +178,37 @@ def score_posting(
         return None
     co = posting.get("companies") or {}
     comp = competition_score(co.get("team_size"), days_old(posting, now))
-    score = round(0.7 + (0.3 * (1 - comp)), 3)  # low competition boosts
+    # Keep eligible Pune roles ahead of India-wide and global roles for India profiles.
+    loc = posting.get("location") or ""
+    india_profile = _INDIA.search(
+        " ".join(
+            [
+                profile.get("location") or "",
+                profile.get("work_authorization") or "",
+                *(profile.get("locations") or []),
+            ]
+        )
+    )
+    geography = None
+    if india_profile:
+        geography = (
+            "Pune"
+            if re.search(r"\bpune\b", loc, re.IGNORECASE)
+            else "India"
+            if _INDIA.search(loc)
+            else "Global"
+        )
+        tier = {"Pune": 2, "India": 1, "Global": 0}[geography]
+        score = round(0.7 + 0.1 * tier + 0.09 * (1 - comp), 3)
+    else:
+        score = round(0.7 + 0.3 * (1 - comp), 3)
     return {
         "score": score,
         "reasons_json": {
             "rule": "title_keyword",
             "role": role,
             "competition": comp,
+            "geography": geography,
             "title": posting.get("title"),
         },
     }
@@ -129,26 +221,32 @@ async def run_matching(user_id: str):
     if not profile:
         log.warning(f"no profile for {user_id}")
         return {"matched": 0}
-    postings = (
-        sb.table("postings")
-        .select("*, companies(name, team_size)")
-        .neq("verification", "EXPIRED")
-        .order("last_seen_at", desc=True, nullsfirst=False)
-        .order("id")
-        .limit(200)
-        .execute()
-        .data
-        or []
-    )
+    page_size = 200
+    last_id = None
     n = 0
-    for p in postings:
-        row = score_posting(p, profile)
-        if not row:
-            continue
-        sb.table("matches").upsert(
-            {"user_id": user_id, "posting_id": p["id"], **row},
-            on_conflict="user_id,posting_id",
-        ).execute()
-        n += 1
+    while True:
+        query = (
+            sb.table("postings")
+            .select(
+                "id,title,location,jd_text,verification,posted_at,first_seen_at,companies(name,team_size)"
+            )
+            .eq("verification", "VERIFIED")
+            .order("id")
+            .limit(page_size)
+        )
+        if last_id is not None:
+            query = query.gt("id", last_id)
+        postings = query.execute().data or []
+        rows = []
+        for posting in postings:
+            match = score_posting(posting, profile)
+            if match:
+                rows.append({"user_id": user_id, "posting_id": posting["id"], **match})
+        if rows:
+            sb.table("matches").upsert(rows, on_conflict="user_id,posting_id").execute()
+            n += len(rows)
+        if len(postings) < page_size:
+            break
+        last_id = postings[-1]["id"]
     log.info(f"matching done for {user_id} matched={n}")
     return {"matched": n}

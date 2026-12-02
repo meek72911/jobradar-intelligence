@@ -27,6 +27,7 @@ def seed():
                     "user_id": "u",
                     "target_roles": ["AI Engineer"],
                     "locations": ["Remote"],
+                    "work_authorization": "India",
                 }
             ],
             "resumes": [
@@ -53,7 +54,8 @@ def seed():
                     "company_id": "c1",
                     "ats_job_id": "11",
                     "title": "AI Engineer",
-                    "location": "Remote",
+                    "location": "Remote - India",
+                    "verification": "VERIFIED",
                     "url": "https://boards.greenhouse.io/acme/jobs/11",
                     "jd_text": "Build realtime inference pipelines with Python",
                     "first_seen_at": "2026-09-10T00:00:00+00:00",
@@ -68,7 +70,9 @@ def seed():
                     "score": 0.9,
                     "status": "pending",
                     "postings": {
-                        "location": "Remote",
+                        "title": "AI Engineer",
+                        "location": "Remote - India",
+                        "verification": "VERIFIED",
                         "jd_text": "Build realtime inference pipelines with Python",
                     },
                 }
@@ -226,6 +230,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 1,
             "postings": {
+                "title": "AI Engineer",
                 "verification": "EXPIRED",
                 "location": "Remote - India",
             },
@@ -235,6 +240,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 0.99,
             "postings": {
+                "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote - United States",
             },
@@ -244,6 +250,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 0.97,
             "postings": {
+                "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote",
                 "jd_text": "<p>This position is remote within the United States.</p>",
@@ -254,6 +261,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 0.8,
             "postings": {
+                "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote - India",
             },
@@ -263,6 +271,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "other",
             "score": 0.8,
             "postings": {
+                "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote - India",
             },
@@ -273,3 +282,30 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
         response = client.get("/feed/u", headers=AUTH)
         assert response.status_code == 200
         assert [match["id"] for match in response.json()] == ["4"]
+
+
+def test_feed_default_and_compact_300_result_limit():
+    db = seed()
+    db.tables["matches"] = [
+        {
+            "id": f"m{i:04}",
+            "user_id": "u",
+            "score": (400 - i) / 400,
+            "postings": {
+                "title": "AI Engineer",
+                "verification": "VERIFIED" if i else "UNCERTAIN",
+                "location": "Remote - India",
+                "jd_text": "Employer evidence for the location filter.",
+            },
+        }
+        for i in range(325)
+    ]
+    wire(db)
+    with TestClient(app) as client:
+        default = client.get("/feed/u", headers=AUTH).json()
+        assert len(default) == 50 and "jd_text" in default[0]["postings"]
+        compact = client.get("/feed/u?limit=300&compact=true", headers=AUTH).json()
+        assert len(compact) == 300
+        assert [row["id"] for row in compact] == [f"m{i:04}" for i in range(1, 301)]
+        assert all("jd_text" not in row["postings"] for row in compact)
+        assert client.get("/feed/u?limit=301", headers=AUTH).status_code == 422
