@@ -68,26 +68,26 @@ Render Free is for staging, not production. [After 15 minutes idle the service
 can spin down, then takes roughly a minute to wake](https://render.com/docs/free#spinning-down-on-idle).
 Open it shortly before a live interview; don't use an artificial keepalive.
 
-## Startup evidence and first catalog refresh
+## Startup evidence and employer-owned careers pages
 
-The Companies screen surfaces an initial Pune-first watchlist backed by employer
-or lead-investor evidence. It is a curated input, not an automatic funding feed.
-A recent funding or founding event does not establish an open job.
+The Pune-first watchlist contains dated employer or lead-investor evidence.
+It is a starting point for review, not proof that a company is hiring. Startup
+discovery may use approved first-party incubator and investor announcements;
+job verification must use the employer's own public careers or job-detail page.
 
-Review the exact evidence and import plan before enabling any source:
+For staging validation, record the employer's verified domain, the exact
+first-party job URL, publication or verification date, and evidence that the
+role is open and eligible for the location. An off-domain ATS link, ATS embed,
+job board or redirect to any of these is not eligible as a posting source.
+Companies without a verifiable employer-owned page stay on the watchlist.
+Historical ATS records are not evidence for the direct-careers feed.
 
-```sh
-cd backend
-python -m app.workers.startup_intake
-python -m app.workers.startup_intake --apply --expect-supabase-url "$SUPABASE_URL"
-python -m app.workers.refresh --user-id <AUTHORIZED_USER_UUID>
-```
-
-Run the second and third commands only with a dedicated staging project. The
-intake registers approved board references, not jobs; only the refresh reads
-the approved official ATS boards. Candidate sources without a proven board
-remain watch-only. A stale board-ownership confirmation requires review before
-the intake accepts a new registration.
+Do not run the legacy `app.workers.startup_intake --apply` board registration.
+Use `python -m app.workers.direct_careers` for a read-only check of the first
+approved employer. The guarded `app.workers.refresh` command now uses direct
+pages only; it needs an onboarded test user and the exact expected project URL.
+This hosting package starts the web app and API only. It does not schedule
+the collector, discover new employer sites automatically, or infer closures.
 
 ## Local package and entry-point checks
 

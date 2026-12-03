@@ -9,7 +9,7 @@ from ..core.auth import current_user_id, require_user
 from ..core.supabase import single_or_none, supabase
 from ..lib.fabcheck import check_tailored
 from ..lib.openrouter import TailoringError, tailor
-from ..workers.matching import posting_eligible
+from ..workers.matching import direct_careers_posting, posting_eligible
 from .submit import find_success_receipt
 
 router = APIRouter()
@@ -183,7 +183,10 @@ async def feed(
             or []
         )
         matches.extend(
-            row for row in page if posting_eligible(row.get("postings") or {}, profile)
+            row
+            for row in page
+            if direct_careers_posting(row.get("postings") or {})
+            and posting_eligible(row.get("postings") or {}, profile)
         )
         if len(page) < page_size:
             break

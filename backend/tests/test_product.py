@@ -114,6 +114,28 @@ def test_settings_defaults_and_lock():
 def test_companies_with_counts_and_watch_flag():
     db = _db()
     db.tables["company_watchlists"] = [{"user_id": "u", "company_id": "c1"}]
+    db.tables["postings"].extend(
+        [
+            {
+                "company_id": "c1",
+                "verification": "VERIFIED",
+                "url": "https://careers.example.com/jobs/a",
+                "ats_job_id": "direct:" + "a" * 64,
+                "companies": {
+                    "ats_type": "unknown",
+                    "source": "direct-careers",
+                    "careers_url": "https://careers.example.com/",
+                },
+            },
+            {
+                "company_id": "c1",
+                "verification": "VERIFIED",
+                "url": "https://jobs.lever.co/example/legacy",
+                "ats_job_id": "legacy",
+                "companies": {"ats_type": "lever"},
+            },
+        ]
+    )
     c = _c(db)
     rows = c.get("/companies", headers=AUTH).json()
     assert rows[0]["open_roles"] == 1 and rows[0]["watched"] is True

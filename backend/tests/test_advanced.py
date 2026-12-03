@@ -364,13 +364,13 @@ def _route_client(monkeypatch):
     return TestClient(app, raise_server_exceptions=False)
 
 
-def test_discovery_routes_return_status_blocks(monkeypatch):
+def test_legacy_discovery_routes_are_disabled_but_authenticated(monkeypatch):
     c = _route_client(monkeypatch)
     headers = {"Authorization": "Bearer dev:u"}
     for path in ("/discovery/run/greenhouse", "/discovery/run/lever"):
         r = c.post(path, headers=headers)
-        assert r.status_code == 200, (path, r.text)
-        assert r.json()["boardsOk"] == 1
+        assert r.status_code == 410, (path, r.text)
+        assert "direct employer" in r.json()["detail"]
     # trigger routes are authenticated since the idempotency slice
     r = c.post("/discovery/run/greenhouse")
     assert r.status_code == 401

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from app.workers import matching
 from app.workers.matching import days_old, location_ok, score_posting, title_match
 from tests.support import MiniDB
+from tests.test_direct_feed import direct_source
 
 NOW = datetime(2026, 9, 11, tzinfo=timezone.utc)
 
@@ -108,6 +109,7 @@ async def test_matching_checks_active_postings_after_many_closures(monkeypatch):
             ],
             "postings": [
                 {
+                    **direct_source(f"old-{i}"),
                     "id": f"old-{i}",
                     "title": "Engineer",
                     "location": "Remote",
@@ -118,6 +120,7 @@ async def test_matching_checks_active_postings_after_many_closures(monkeypatch):
             ]
             + [
                 {
+                    **direct_source("new"),
                     "id": "new",
                     "title": "Engineer",
                     "location": "Remote - India",
@@ -179,6 +182,7 @@ async def test_matching_pages_verified_catalog_and_keeps_saved_application_state
 ):
     postings = [
         {
+            **direct_source(f"p{i:04}"),
             "id": f"p{i:04}",
             "title": "AI Engineer" if i >= 230 else "Accountant",
             "location": "Remote - India",

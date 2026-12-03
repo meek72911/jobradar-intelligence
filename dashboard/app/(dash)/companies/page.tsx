@@ -9,7 +9,6 @@ type Startup = {
   location_source: string;
   signal: { type: "funding_announcement" | "founded"; value: string; source: string; checked_on: string };
   recent_signal: boolean;
-  register: boolean;
 };
 
 const locations: Record<string, [number, string]> = {
@@ -24,7 +23,7 @@ function isStartup(value: unknown): value is Startup {
   const signal = row.signal;
   return typeof row.name === "string" && typeof row.tier === "string" &&
     typeof row.careers_url === "string" && typeof row.location_source === "string" &&
-    typeof row.recent_signal === "boolean" && typeof row.register === "boolean" &&
+    typeof row.recent_signal === "boolean" &&
     !!signal && (signal.type === "funding_announcement" || signal.type === "founded") &&
     typeof signal.value === "string" && typeof signal.source === "string" &&
     typeof signal.checked_on === "string";
@@ -99,7 +98,7 @@ export default function Companies() {
       </div>
       <section aria-labelledby="startup-signals">
         <h2 id="startup-signals" style={{ fontSize: 18 }}>Recent startup signals</h2>
-        <p className="small muted">Funding and founding evidence is separate from job verification. Watch-only companies aren’t imported into the feed.</p>
+        <p className="small muted">A funding or founding signal does not confirm an opening. Only verified employer careers pages supply jobs.</p>
         {signalsLoading ? <div role="status" className="skel" style={{ height: 52, marginBottom: 12 }} aria-label="Loading startup signals" />
           : startups === null ? <p className="small muted">Startup signals are unavailable. <button className="btn" onClick={() => void loadSignals()}>Retry</button></p>
           : recent.length === 0 ? <p className="small muted">No recent startup signals match this view.</p>
@@ -107,7 +106,7 @@ export default function Companies() {
             <article className="card" key={company.name}>
               <div className="spread">
                 <strong>{company.name}</strong>
-                <span className="badge">{company.register ? "Approved board" : "Watch-only"}</span>
+                <span className="badge">Startup signal</span>
               </div>
               <p className="small muted">
                 {locations[company.tier]?.[1] || "Location not confirmed"} · {company.signal.type === "funding_announcement" ? "Funding announced" : "Founded"}{" "}
@@ -129,7 +128,7 @@ export default function Companies() {
             <button className="btn" onClick={() => toggle(c)}>{c.watched ? "Following ✓" : "Follow"}</button>
           </div>
           <p className="small muted">
-            {c.open_roles ?? 0} active roles · team {c.team_size ?? "?"} · {c.ats_type}
+            {c.open_roles ?? 0} verified direct roles · team {c.team_size ?? "?"}
           </p>
         </div>
       ))}

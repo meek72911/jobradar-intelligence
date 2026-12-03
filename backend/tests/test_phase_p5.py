@@ -7,6 +7,7 @@ import app.routes.intel as intel_mod
 from app.lib.outcome import personal_ranking, source_effectiveness
 from app.main import app
 from tests.support import MiniDB
+from tests.test_direct_feed import direct_source
 
 AUTH = {"Authorization": "Bearer dev:u"}
 
@@ -107,10 +108,10 @@ def _db():
                     "status": "pending",
                     "reasons_json": {"role": "AI Engineer", "competition": 0.1},
                     "postings": {
+                        **direct_source(),
                         "title": "AI Engineer",
                         "location": "Remote - India",
                         "verification": "VERIFIED",
-                        "companies": {"name": "Acme"},
                     },
                 },
                 {
@@ -121,10 +122,10 @@ def _db():
                     "status": "pending",
                     "reasons_json": {},
                     "postings": {
+                        **direct_source(),
                         "title": "AI Engineer, Integrations",
                         "location": "Mumbai",
                         "verification": "VERIFIED",
-                        "companies": {"name": "Big"},
                     },
                 },
             ],
@@ -217,6 +218,7 @@ def test_brief_uses_home_location_and_ignores_closed_matches():
             "score": 0.99,
             "reasons_json": {"competition": 0.1},
             "postings": {
+                **direct_source(),
                 "title": "Closed",
                 "location": "Remote - India",
                 "verification": "EXPIRED",
@@ -228,6 +230,7 @@ def test_brief_uses_home_location_and_ignores_closed_matches():
             "score": 0.95,
             "reasons_json": {"competition": 0.1},
             "postings": {
+                **direct_source(),
                 "title": "US only",
                 "location": "Remote - US",
                 "verification": "VERIFIED",
@@ -239,6 +242,7 @@ def test_brief_uses_home_location_and_ignores_closed_matches():
             "score": 0.9,
             "reasons_json": {"competition": 0.0},
             "postings": {
+                **direct_source(),
                 "title": "India",
                 "location": "Remote - India",
                 "verification": "VERIFIED",
@@ -258,13 +262,11 @@ def test_brief_rechecks_feed_eligibility_for_existing_matches(monkeypatch):
     profile = db.tables["profiles"][0]
     profile["location"] = ""
     profile["locations"] = ["Remote"]
-    company = {"name": "Acme"}
-
     base = {
+        **direct_source(),
         "title": "AI Engineer",
         "location": "Remote - India",
         "verification": "VERIFIED",
-        "companies": company,
     }
     cases = [
         ("right", base),

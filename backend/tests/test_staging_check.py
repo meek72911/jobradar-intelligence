@@ -18,15 +18,15 @@ def client(monkeypatch):
     return settings, supabase
 
 
-def test_preflight_is_read_only_and_returns_board_count(client, capsys):
+def test_preflight_is_read_only_and_returns_source_count(client, capsys):
     _, supabase = client
     query = supabase.return_value.table.return_value.select.return_value
-    board_query = query.eq.return_value.not_.is_.return_value.neq.return_value
-    board_query.limit.return_value.execute.return_value.count = 2
+    source_query = query.eq.return_value.eq.return_value.not_.is_.return_value
+    source_query.limit.return_value.execute.return_value.count = 2
     assert staging_check.main() == 0
     assert json.loads(capsys.readouterr().out) == {
         "status": "ok",
-        "configured_greenhouse_boards": 2,
+        "configured_direct_sources": 2,
     }
     select = supabase.return_value.table.return_value.select
     assert len(select.call_args_list) == 4
@@ -55,10 +55,10 @@ def test_missing_schema_returns_no_sensitive_error_details(client, capsys):
     }
 
 
-def test_no_configured_boards_is_not_ready(client, capsys):
+def test_no_configured_sources_is_not_ready(client, capsys):
     _, supabase = client
     query = supabase.return_value.table.return_value.select.return_value
-    board_query = query.eq.return_value.not_.is_.return_value.neq.return_value
-    board_query.limit.return_value.execute.return_value.count = 0
+    source_query = query.eq.return_value.eq.return_value.not_.is_.return_value
+    source_query.limit.return_value.execute.return_value.count = 0
     assert staging_check.main() == 1
-    assert json.loads(capsys.readouterr().out) == {"status": "no_boards"}
+    assert json.loads(capsys.readouterr().out) == {"status": "no_sources"}

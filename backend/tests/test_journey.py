@@ -15,6 +15,7 @@ import app.routes.submit as submit_mod
 import app.workers.matching as matching_mod
 from app.main import app
 from tests.support import MiniDB
+from tests.test_direct_feed import direct_source
 
 SRC = "Senior AI Engineer at Acme 2021-2026. Built realtime inference pipeline serving 10k rps. Python Kubernetes."
 
@@ -70,6 +71,7 @@ def seed():
                     "score": 0.9,
                     "status": "pending",
                     "postings": {
+                        **direct_source(),
                         "title": "AI Engineer",
                         "location": "Remote - India",
                         "verification": "VERIFIED",
@@ -147,6 +149,10 @@ def test_full_journey():
 def test_matching_run_writes_scored_match():
     db = seed()
     db.tables["matches"] = []
+    posting = db.tables["postings"][0]
+    provenance = direct_source()
+    provenance["companies"].update(posting["companies"])
+    posting.update(provenance)
     db.tables["postings"][0]["first_seen_at"] = datetime.now(timezone.utc).isoformat()
     wire(db)
     c = TestClient(app, raise_server_exceptions=False)
@@ -230,6 +236,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 1,
             "postings": {
+                **direct_source(),
                 "title": "AI Engineer",
                 "verification": "EXPIRED",
                 "location": "Remote - India",
@@ -240,6 +247,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 0.99,
             "postings": {
+                **direct_source(),
                 "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote - United States",
@@ -250,6 +258,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 0.97,
             "postings": {
+                **direct_source(),
                 "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote",
@@ -261,6 +270,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "u",
             "score": 0.8,
             "postings": {
+                **direct_source(),
                 "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote - India",
@@ -271,6 +281,7 @@ def test_feed_excludes_closed_and_us_only_matches_already_saved():
             "user_id": "other",
             "score": 0.8,
             "postings": {
+                **direct_source(),
                 "title": "AI Engineer",
                 "verification": "VERIFIED",
                 "location": "Remote - India",
@@ -292,6 +303,7 @@ def test_feed_default_and_compact_300_result_limit():
             "user_id": "u",
             "score": (400 - i) / 400,
             "postings": {
+                **direct_source(),
                 "title": "AI Engineer",
                 "verification": "VERIFIED" if i else "UNCERTAIN",
                 "location": "Remote - India",

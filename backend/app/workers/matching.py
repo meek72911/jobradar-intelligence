@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from html import unescape
+from urllib.parse import urlsplit
 
 from ..core.logging import log
 from ..core.supabase import single_or_none, supabase
@@ -197,6 +198,58 @@ def _level_ok(title: str, description: str, seniority: str) -> bool:
     return True
 
 
+_DIRECT_ID = re.compile(r"direct:[0-9a-f]{64}")
+_PUBLIC_HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+_ATS_HOSTS = (
+    "greenhouse.io",
+    "lever.co",
+    "ashbyhq.com",
+    "myworkdayjobs.com",
+    "workday.com",
+)
+
+
+def _direct_host(value: object) -> str | None:
+    if (
+        not isinstance(value, str)
+        or not value
+        or any(ch.isspace() or ord(ch) < 32 or ch == "\\" for ch in value)
+    ):
+        return None
+    try:
+        parts = urlsplit(value)
+        host = parts.hostname
+    except ValueError:
+        return None
+    if (
+        parts.scheme != "https"
+        or not host
+        or parts.netloc.lower() != host
+        or not _PUBLIC_HOST.fullmatch(host)
+        or any(
+            host == blocked or host.endswith("." + blocked) for blocked in _ATS_HOSTS
+        )
+    ):
+        return None
+    return host
+
+
+def direct_careers_posting(posting: dict) -> bool:
+    """Trust only records issued by the direct collector, on its verified careers host."""
+    company = posting.get("companies")
+    source_id = posting.get("ats_job_id")
+    if (
+        not isinstance(company, dict)
+        or company.get("source") != "direct-careers"
+        or company.get("ats_type") != "unknown"
+        or not isinstance(source_id, str)
+        or not _DIRECT_ID.fullmatch(source_id)
+    ):
+        return False
+    employer_host = _direct_host(company.get("careers_url"))
+    return bool(employer_host and employer_host == _direct_host(posting.get("url")))
+
+
 def posting_eligible(posting: dict, profile: dict) -> bool:
     title = posting.get("title") or ""
     description = posting.get("jd_text") or ""
@@ -277,7 +330,8 @@ async def run_matching(user_id: str):
         query = (
             sb.table("postings")
             .select(
-                "id,title,location,jd_text,verification,posted_at,first_seen_at,companies(name,team_size)"
+                "id,title,location,jd_text,verification,posted_at,first_seen_at,url,ats_job_id,"
+                "companies(name,team_size,source,ats_type,careers_url)"
             )
             .eq("verification", "VERIFIED")
             .order("id")
@@ -288,6 +342,8 @@ async def run_matching(user_id: str):
         postings = query.execute().data or []
         rows = []
         for posting in postings:
+            if not direct_careers_posting(posting):
+                continue
             match = score_posting(posting, profile)
             if match:
                 rows.append({"user_id": user_id, "posting_id": posting["id"], **match})

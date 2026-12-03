@@ -14,6 +14,7 @@ from ..core.supabase import single_or_none, supabase
 from ..lib.council import ADVISORS, Budget, advise, complexity
 from ..lib.evidence import map_evidence, resume_health
 from ..lib.parsedocs import ParseError, check_variant_key, extract_text
+from ..workers.matching import direct_careers_posting
 from ..workers.startup_intake import MANIFEST, plan_startups
 
 router = APIRouter()
@@ -273,8 +274,6 @@ async def recent_startups(uid: str = Depends(current_user_id)):
         "location_source",
         "signal",
         "recent_signal",
-        "board_state",
-        "register",
     )
     return {
         "as_of": as_of.isoformat(),
@@ -291,11 +290,18 @@ async def list_companies(uid: str = Depends(current_user_id)):
     sb = supabase()
     companies = sb.table("companies").select("*").limit(200).execute().data or []
     postings = (
-        sb.table("postings").select("company_id").limit(2000).execute().data or []
+        sb.table("postings")
+        .select("company_id,url,ats_job_id,companies(source,ats_type,careers_url)")
+        .eq("verification", "VERIFIED")
+        .limit(2000)
+        .execute()
+        .data
+        or []
     )
     counts: dict[str, int] = {}
     for p in postings:
-        counts[p.get("company_id", "")] = counts.get(p.get("company_id", ""), 0) + 1
+        if direct_careers_posting(p):
+            counts[p.get("company_id", "")] = counts.get(p.get("company_id", ""), 0) + 1
     watched = set()
     try:
         watched = {

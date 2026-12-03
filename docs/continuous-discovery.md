@@ -5,7 +5,7 @@ open, and jobs that actually fit an eligible profile. They must never be added
 together or presented as interchangeable. A funding event does not prove
 hiring; an open job does not prove India eligibility or role fit.
 
-## First recurring discovery source
+## First startup-signal source (manual staging run)
 
 Venture Center's [seed fund announcements](https://seedfund.venturecenter.co.in/announcements/)
 are published through the documented [WordPress Pages API](https://developer.wordpress.org/rest-api/reference/pages/).
@@ -38,22 +38,23 @@ run the apply command concurrently.
   inspection found 142 company cards and 117 distinct external HTTPS
   hostnames. On the five newest raw announcement items, employer-site checks
   confirmed three Pune locations and two outside Pune. Three had official
-  careers pages, but none had a confirmed ATS endpoint in this sample. The
+  careers pages. The
   directory and feed do not share entity IDs; keep ambiguous joins in review.
   No documented public structured endpoint or permission for recurring HTML
   collection was verified, so the directory is not enabled as a crawler.
 - Approve a small number of first-party local incubator, investor, and employer
   sources before expanding to the rest of India, then global. Source location
   is not company location. Require evidence of company identity, the actual
-  event date/type and city/country, plus a company-owned careers link before
-  registering an official board. A public professional profile can be a
+  event date/type and city/country. A company with no verified employer-owned
+  careers page remains watch-only. A public professional profile can be a
   referral lead only if current and relevant; never auto-contact anyone.
-- Prefer documented public posting endpoints: [Greenhouse](https://developers.greenhouse.io/job-board.html),
-  [Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api), then
-  [Lever](https://github.com/lever/postings-api). Reconcile closures only from
-  a proven complete snapshot, not a partial, blocked, empty-anomaly or paginated
-  result. Ashby's secondary locations and listing status are important. Remote
-  alone does not mean India-eligible.
+- Collect jobs only from public job content published on the employer's
+  verified domain. Do not fetch ATS APIs, ATS-hosted boards or embeds,
+  aggregators, or redirects to any of these. Require a directly verifiable
+  open role, company-owned job evidence and clear geographic eligibility.
+  Respect site access rules. Reconcile closures only from reliably complete
+  results, not a blocked, partial or unexpectedly empty page. Remote alone
+  does not mean India-eligible.
 - Keep web hosting separate from the refresh loop. [Render cron](https://render.com/docs/cronjobs)
   has a monthly minimum and is out at a strict zero budget. Use GitHub Actions
   for CI, not as a production crawler, per its [usage terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions).
@@ -61,17 +62,20 @@ run the apply command concurrently.
   the dedicated staging database, with a single job lease, soft request
   limits, no secret in source or logs, and a kill switch. No browser interaction
   or paid model belongs in the polling path.
-- The [count-only Edge preflight](../supabase/functions/catalog_refresh/README.md)
-  exercises fixed approved boards with size/identity checks and no redirects.
-  It is not deployed and cannot write. Do not pass reusable credentials
-  through pg_net: [queued request details are observable](https://supabase.com/kb/troubleshooting/database-roles-can-read-request-headers-queued-by-pg_net-ad6357).
-  A live schedule needs a short-lived single-use claim and a separate
-  persistent run result; a successful HTTP enqueue alone is not proof of a run.
+- No recurring job collector is enabled by this runbook. The reworked
+  `app.workers.refresh` module calls the employer-direct collector and matches
+  one explicit profile. Its first adapter reads TMLC's current role cards and
+  same-host details. It does not follow any apply action, save the source's
+  prose, or expire jobs from a failed or missing page.
+  Leave historical board data intact but exclude it from the direct-careers
+  feed. If testing a future scheduler,
+  never pass reusable credentials through pg_net: [queued request details are observable](https://supabase.com/kb/troubleshooting/database-roles-can-read-request-headers-queued-by-pg_net-ad6357).
+  Record actual worker outcomes, not just scheduled enqueues.
 
 ## Prove that it improves
 
-On the Dec 3, 2026 replay, the 36 Greenhouse postings from DeepIntent and
-Prodigal plus three hand-verified reference postings gave 39 sampled listings.
+The Dec 3, 2026 historical matcher replay used 39 sampled listings, including
+36 legacy ATS listings. It does not measure employer-owned careers coverage.
 The Pune early-career rule pass returned four before and after the change:
 the 10+ year Blitzy role dropped out and the 0–3 year TMLC GenAI opening entered.
 A sales-first internship still ranked too high. This shows a specific ranking

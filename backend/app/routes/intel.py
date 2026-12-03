@@ -6,7 +6,7 @@ from ..core.auth import current_user_id, require_user
 from ..core.supabase import single_or_none, supabase
 from ..lib.opportunity import morning_brief
 from ..lib.outcome import personal_ranking, source_effectiveness
-from ..workers.matching import posting_eligible
+from ..workers.matching import direct_careers_posting, posting_eligible
 
 router = APIRouter()
 
@@ -27,7 +27,8 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
     matches = (
         sb.table("matches")
         .select(
-            "*, postings!inner(title,location,jd_text,verification,companies(name))"
+            "*, postings!inner(title,location,jd_text,verification,url,ats_job_id,"
+            " companies(name,source,ats_type,careers_url))"
         )
         .eq("user_id", user_id)
         .order("score", desc=True)
@@ -41,6 +42,7 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
             m
             for m in matches
             if isinstance(m.get("score"), (int, float))
+            and direct_careers_posting(m.get("postings") or {})
             and posting_eligible(m.get("postings") or {}, profile)
         ),
         key=lambda m: m["score"],

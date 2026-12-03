@@ -6,7 +6,7 @@ from ..core.config import settings
 from ..core.supabase import supabase
 
 REQUIRED_COLUMNS = {
-    "companies": "greenhouse_snapshot_at",
+    "companies": "source,ats_type,careers_url",
     "profiles": "work_authorization,remote_mode,sponsorship_required",
     "applications": "outcome",
 }
@@ -29,23 +29,23 @@ def check() -> dict:
             return {"status": "schema_check_failed", "table": table}
 
     try:
-        boards = (
+        sources = (
             db.table("companies")
             .select("id", head=True, count="exact")
-            .eq("ats_type", "greenhouse")
-            .not_.is_("ats_board_token", "null")
-            .neq("ats_board_token", "")
+            .eq("ats_type", "unknown")
+            .eq("source", "direct-careers")
+            .not_.is_("careers_url", "null")
             .limit(1)
             .execute()
             .count
         )
     except Exception:
-        return {"status": "board_check_failed"}
-    if type(boards) is not int:
-        return {"status": "board_check_failed"}
-    if boards == 0:
-        return {"status": "no_boards"}
-    return {"status": "ok", "configured_greenhouse_boards": boards}
+        return {"status": "source_check_failed"}
+    if type(sources) is not int:
+        return {"status": "source_check_failed"}
+    if sources == 0:
+        return {"status": "no_sources"}
+    return {"status": "ok", "configured_direct_sources": sources}
 
 
 def main() -> int:

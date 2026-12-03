@@ -44,19 +44,21 @@ Set the dashboard's public URL, key and API origin before building; put the back
 service key only in the backend environment and whitelist only the staging dashboard in
 `CORS_ORIGINS`. Keep `NEXT_PUBLIC_ENABLE_AUTOMATED_SUBMIT` unset for the manual beta.
 
-Use an employer-verified Greenhouse board (Prodigal's board token is `prodigal`) and
-an onboarded staging test account. Do not seed the example company on staging. Run these
-commands from `backend/` with staging credentials in the process environment:
+Use only approved employer-owned careers pages and an onboarded staging test
+account. Do not seed the example companies or register third-party boards. Run
+these commands from `backend/` with staging credentials in the process environment:
 
 ```sh
+python -m app.workers.direct_careers
+python -m app.workers.refresh --user-id <SUPABASE_USER_UUID> --expect-supabase-url "https://<STAGING-PROJECT-REF>.supabase.co"
 python -m app.workers.staging_check
-python -m app.workers.refresh --user-id <SUPABASE_USER_UUID>
 ```
 
-The first command reads required columns and counts configured Greenhouse boards without
-fetching user data. It does not verify that the boards are live or that the importer works.
-Run a successful refresh before enabling the staging schedule; alert on a nonzero exit.
-The refresh reports source health and the match count. In the browser, verify that a
+The first command checks the approved public page without writing anything.
+The second refreshes the direct-employer catalog and matches one test profile.
+The last command checks required columns and counts registered direct sources
+without fetching user data. There is no schedule enabled by these commands.
+In the browser, verify that a
 signed-in India profile can save, review and approve an eligible listing, open its official
 application, and record the outcome. Verify that a second account cannot read the first
 account's shortlist. Do not send a real application from the staging smoke test.
