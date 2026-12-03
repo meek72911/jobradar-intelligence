@@ -41,12 +41,33 @@ def _words(value: str) -> str:
     return " ".join(re.findall(r"\w+", value.casefold()))
 
 
-def title_match(title: str, target_roles: list[str]) -> tuple[bool, str | None]:
-    title_words = f" {_words(title or '')} "
+_GENAI_AUTOMATION_ROLE = re.compile(
+    r"(?:genai|gen ai|generative ai) automation engineer"
+)
+_GENAI_ENGINEER = re.compile(
+    r"(?:junior |associate |entry level )?(?:genai|gen ai|generative ai) engineer"
+    r"(?: \d+ (?:to )?\d+ ?(?:yrs?|years?))?"
+)
+_GENAI_BUILD = re.compile(
+    r"\b(?:build|develop|design|deploy|implement|ship)\b[^.!?;:]{0,60}"
+    r"\b(?:genai|generative ai|llms?|rag|ai agents?)\b"
+)
+
+
+def title_match(
+    title: str, target_roles: list[str], description: str = ""
+) -> tuple[bool, str | None]:
+    normalized_title = _words(title or "")
     for role in target_roles:
         words = _words(role)
-        if words and f" {words} " in title_words:
+        if words and f" {words} " in f" {normalized_title} ":
             return True, role
+        if _GENAI_AUTOMATION_ROLE.fullmatch(words) and _GENAI_ENGINEER.fullmatch(
+            normalized_title
+        ):
+            text = _text(description)
+            if re.search(r"\bautomation\b", text) and _GENAI_BUILD.search(text):
+                return True, role
     return (True, None) if not target_roles else (False, None)
 
 
@@ -73,10 +94,38 @@ _INTERNSHIP = re.compile(
     r"\b(?:intern|internship|apprentice|apprenticeship)\b", re.IGNORECASE
 )
 _EXPERIENCE = re.compile(
-    r"\b(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s*\+?\s*years?\s+"
-    r"(?:(?:of|of relevant|relevant|professional)\s+)?experience\b",
+    r"\b(\d{1,2})(?:\s*(?:[–-]|to)\s*\d{1,2})?\s*\+?\s*years?\s+"
+    r"(?:of\s+)?(?:(?:relevant|professional|work|hands-on|industry|software|"
+    r"engineering|development|technical|product|backend|frontend|full-stack|"
+    r"platform|architecture|commercial|applied|ai|ml|data|machine|learning)\s+){0,6}"
+    r"experience\b",
     re.IGNORECASE,
 )
+_EXPERIENCE_HEADING = re.compile(
+    r"\b(?:(?P<optional>preferred qualifications?|nice to have|bonus points?|"
+    r"optional qualifications?)|requirements|minimum qualifications?|"
+    r"required qualifications?|qualifications|what you bring|"
+    r"what we(?:'re| are) looking for)\b\s*:?"
+)
+_EMPLOYER_EXPERIENCE = re.compile(
+    r"\b(?:our|the) (?:engineering )?(?:team|company|founders?|leadership|"
+    r"engineers|employees) (?:has|have|brings?|combined with|with)\b[^.!?;]{0,45}$"
+)
+
+
+def _required_experience(text: str, match: re.Match[str]) -> bool:
+    if re.match(
+        r"\s*(?:(?:is|would be) )?(?:preferred|a plus|nice to have)\b",
+        text[match.end() :],
+    ):
+        return False
+    clause = re.split(r"[.!?;]", text[max(0, match.start() - 96) : match.start()])[-1]
+    if _EMPLOYER_EXPERIENCE.search(clause):
+        return False
+    if re.search(r"\b(?:required|minimum|must have|at least)\b[^,]{0,25}$", clause):
+        return True
+    headings = list(_EXPERIENCE_HEADING.finditer(text, 0, match.start()))
+    return not headings or not headings[-1].group("optional")
 
 
 def _text(description: str) -> str:
@@ -143,9 +192,7 @@ def _level_ok(title: str, description: str, seniority: str) -> bool:
         return False
     text = _text(description)
     for match in _EXPERIENCE.finditer(text):
-        if int(match.group(1)) >= 4 and not re.match(
-            r"\s*(?:is )?(?:preferred|a plus|nice to have)\b", text[match.end() :]
-        ):
+        if int(match.group(1)) >= 4 and _required_experience(text, match):
             return False
     return True
 
@@ -158,7 +205,7 @@ def posting_eligible(posting: dict, profile: dict) -> bool:
     ).strip()
     return (
         posting.get("verification") == "VERIFIED"
-        and title_match(title, profile.get("target_roles") or [])[0]
+        and title_match(title, profile.get("target_roles") or [], description)[0]
         and _level_ok(title, description, profile.get("seniority") or "")
         and location_ok(
             posting.get("location"), profile.get("locations") or [], description, home
@@ -171,7 +218,9 @@ def score_posting(
 ) -> dict | None:
     """Pure: rule filters first, then score. Returns match row or None (filtered out)."""
     roles = profile.get("target_roles") or []
-    hit, role = title_match(posting.get("title", ""), roles)
+    hit, role = title_match(
+        posting.get("title") or "", roles, posting.get("jd_text") or ""
+    )
     if not hit:
         return None
     if not posting_eligible(posting, profile):

@@ -664,3 +664,7 @@ grant select, insert, update, delete on table
   public.receipts, public.referral_drafts, public.referral_signals, public.resumes,
   public.status_updates, public.user_settings, public.workflow_runs
 to service_role;
+
+-- Only the controlled worker records company discovery runs and candidate events.
+grant select, insert, update on public.discovery_runs to service_role;
+grant select, insert on public.discovery_events to service_role;
