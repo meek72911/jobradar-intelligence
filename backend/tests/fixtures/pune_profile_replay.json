@@ -1,0 +1,100 @@
+{
+  "observed_on": "2026-12-03",
+  "as_of": "2026-12-03T07:00:00+00:00",
+  "profile": {
+    "location": "Pune",
+    "locations": ["Pune", "India", "Remote"],
+    "work_authorization": "India",
+    "seniority": "entry",
+    "target_roles": ["AI Solutions Engineer", "Forward Deployed Engineer", "AI Automation Engineer", "GenAI Automation Engineer", "AI Business Analyst"]
+  },
+  "cases": [
+    {
+      "id": "tmlc-genai",
+      "label": "positive",
+      "why": "Early-career engineering delivers GenAI and workflow automation in Pune.",
+      "posting": {
+        "title": "GenAI Engineer (0 to 3yrs)",
+        "location": "Pune",
+        "url": "https://careers.tmlc.in/jobs/genai-engineer-0-to-3yrs",
+        "verification": "VERIFIED",
+        "jd_text": "Develop GenAI applications and deliver workflow automation; suitable for 0–3 years of technical experience."
+      }
+    },
+    {
+      "id": "vebix-fde",
+      "label": "positive",
+      "why": "Pune customer-facing technical implementation; explicitly welcomes fresh graduates.",
+      "posting": {
+        "title": "Forward Deployed Engineer",
+        "location": "Pune",
+        "url": "https://vebixautomation.com/careers/forward-deployed-engineer",
+        "verification": "VERIFIED",
+        "jd_text": "Deploy technical customer solutions. Open to fresh graduates and candidates with up to three years of experience."
+      }
+    },
+    {
+      "id": "prepreater-sales",
+      "label": "negative",
+      "why": "Similar title and eligible location, but business development and sales are the principal work; demos alone are not engineering ownership.",
+      "posting": {
+        "title": "AI Solutions Engineer Intern",
+        "location": "Pimpri, Pune",
+        "url": "https://prepreater.com/careers/ai-solutions-engineer-intern",
+        "verification": "VERIFIED",
+        "jd_text": "The internship mainly involves prospecting, outreach, sales conversations and demonstrating AI products."
+      }
+    },
+    {
+      "id": "blitzy-experience",
+      "label": "negative",
+      "why": "In-person Pune is geographically eligible, but the position requires at least a decade building production software.",
+      "posting": {
+        "title": "Forward Deployed Engineer",
+        "location": "India",
+        "url": "https://jobs.ashbyhq.com/blitzy/595eaf74-0388-470c-8efd-6f1cac5c2688",
+        "verification": "VERIFIED",
+        "posted_at": "2026-07-09T16:52:14.417+00:00",
+        "jd_text": "Pune office. Required qualifications: minimum 10 years of software engineering experience shipping production systems."
+      }
+    },
+    {
+      "id": "prodigal-mumbai-fde",
+      "label": "conditional",
+      "why": "Relevant technical customer work, but Mumbai and 1–3 years of experience: availability depends on location and evidence of prior technical work.",
+      "posting": {
+        "title": "Forward Deployed Engineer - AI Agents",
+        "location": "Mumbai",
+        "url": "https://job-boards.greenhouse.io/prodigal/jobs/5261059007",
+        "verification": "VERIFIED",
+        "posted_at": "2026-10-08T04:44:39-04:00",
+        "jd_text": "Deploy AI agents for customers. Requires 1–3 years of relevant professional experience."
+      }
+    },
+    {
+      "id": "prodigal-bengaluru-fde",
+      "label": "conditional",
+      "why": "Relevant deployment work, but full-time in-office Bengaluru and at least two technical years are meaningful constraints. CS degree is preferred, not a hard gate.",
+      "posting": {
+        "title": "Forward Deployed Engineer - AI Agents",
+        "location": "Bengaluru",
+        "url": "https://job-boards.greenhouse.io/prodigal/jobs/5260510007",
+        "verification": "VERIFIED",
+        "posted_at": "2026-10-07T15:29:42-04:00",
+        "jd_text": "Customer-facing AI deployment; five days per week in the office and at least 2 years of technical experience. A CS degree is preferred."
+      }
+    },
+    {
+      "id": "kyvo-adjacent",
+      "label": "conditional",
+      "why": "Pune and 0–2 years fit, but AI/ML engineering is adjacent, not an explicit target on this profile. Requires an opt-in for broader roles.",
+      "posting": {
+        "title": "AI / ML Engineer",
+        "location": "Pune",
+        "url": "https://kyvo-ai.com/careers/",
+        "verification": "VERIFIED",
+        "jd_text": "Pune AI/ML engineering; 0–2 years of experience."
+      }
+    }
+  ]
+}

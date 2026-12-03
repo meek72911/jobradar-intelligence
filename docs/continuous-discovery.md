@@ -33,6 +33,15 @@ run the apply command concurrently.
 
 ## Where to expand
 
+- The [Venture Center startup directory](https://www.venturecenter.co.in/startups-and-success-stories/startups)
+  is a promising companion for resolving company names to domains. A Dec 3
+  inspection found 142 company cards and 117 distinct external HTTPS
+  hostnames. On the five newest raw announcement items, employer-site checks
+  confirmed three Pune locations and two outside Pune. Three had official
+  careers pages, but none had a confirmed ATS endpoint in this sample. The
+  directory and feed do not share entity IDs; keep ambiguous joins in review.
+  No documented public structured endpoint or permission for recurring HTML
+  collection was verified, so the directory is not enabled as a crawler.
 - Approve a small number of first-party local incubator, investor, and employer
   sources before expanding to the rest of India, then global. Source location
   is not company location. Require evidence of company identity, the actual
@@ -52,6 +61,12 @@ run the apply command concurrently.
   the dedicated staging database, with a single job lease, soft request
   limits, no secret in source or logs, and a kill switch. No browser interaction
   or paid model belongs in the polling path.
+- The [count-only Edge preflight](../supabase/functions/catalog_refresh/README.md)
+  exercises fixed approved boards with size/identity checks and no redirects.
+  It is not deployed and cannot write. Do not pass reusable credentials
+  through pg_net: [queued request details are observable](https://supabase.com/kb/troubleshooting/database-roles-can-read-request-headers-queued-by-pg_net-ad6357).
+  A live schedule needs a short-lived single-use claim and a separate
+  persistent run result; a successful HTTP enqueue alone is not proof of a run.
 
 ## Prove that it improves
 
@@ -61,6 +76,8 @@ The Pune early-career rule pass returned four before and after the change:
 the 10+ year Blitzy role dropped out and the 0–3 year TMLC GenAI opening entered.
 A sales-first internship still ranked too high. This shows a specific ranking
 improvement, not 4 confirmed profile matches or a representative recall rate.
+The [offline fit replay](pune-fit-replay.md) retains seven attributed test cases
+for investigating leakage without using real profile details or network calls.
 
 For each source and geography record request/time cost, new unique evidence,
 verified new employers, distinct open postings, eligible roles, high-fit
