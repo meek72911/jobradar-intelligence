@@ -14,6 +14,20 @@
     "board": null
   },
   {
+    "name": "Clinics On Cloud",
+    "website": "https://clinicsoncloud.com/",
+    "tier": "pune",
+    "careers_url": "https://clinicsoncloud.com/careers/",
+    "location_source": "https://clinicsoncloud.com/blog/clinics-on-cloud-raises-rs-120-crore-series-a-model42/",
+    "signal": {
+      "type": "funding_announcement",
+      "value": "2026-11-01",
+      "source": "https://clinicsoncloud.com/blog/clinics-on-cloud-raises-rs-120-crore-series-a-model42/",
+      "checked_on": "2026-12-03"
+    },
+    "board": null
+  },
+  {
     "name": "Definedge Securities",
     "website": "https://www.definedgesecurities.com/",
     "tier": "pune",

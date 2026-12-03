@@ -8,7 +8,7 @@ import pytest
 from app.workers import startup_intake as intake
 from tests.support import MiniDB, MiniQuery
 
-AS_OF = date(2026, 12, 2)
+AS_OF = date(2026, 12, 3)
 
 
 class Query(MiniQuery):
@@ -40,12 +40,20 @@ def plan():
 
 def test_seed_is_pune_first_and_counts_company_evidence_not_jobs():
     rows = plan()
-    assert [r["tier"] for r in rows] == ["pune"] * 6 + ["india"]
-    assert [r["recent_signal"] for r in rows] == [True] * 4 + [False] * 3
+    assert [r["tier"] for r in rows] == ["pune"] * 7 + ["india"]
+    assert [r["recent_signal"] for r in rows] == [True] * 5 + [False] * 3
     assert [r["board"]["token"] for r in rows if r["register"]] == [
         "deepintent",
         "prodigal",
     ]
+
+
+def test_clinics_on_cloud_is_funding_evidence_only():
+    row = next(r for r in plan() if r["name"] == "Clinics On Cloud")
+    assert row["careers_url"] == "https://clinicsoncloud.com/careers/"
+    assert row["signal"]["value"] == "2026-11-01"
+    assert row["board"] is None
+    assert row["register"] is False
 
 
 def test_approved_board_is_idempotent_and_watchlist_stays_read_only():
@@ -123,7 +131,7 @@ def test_cli_defaults_to_dry_run(monkeypatch, capsys):
     assert intake.main([]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["mode"] == "dry-run"
-    assert len(result["candidates"]) == 7
+    assert len(result["candidates"]) == 8
 
 
 def test_ownership_embed_must_reference_the_exact_approved_board():
