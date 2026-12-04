@@ -24,6 +24,6 @@ def test_startup_evidence_is_signed_in_watchlist(monkeypatch):
     assert entries[0]["tier"] == "pune"
     assert all(item["recent_signal"] and item["signal"]["source"] for item in entries)
     assert all("jobs" not in item and "board" not in item for item in entries)
-    phronesis = next(row for row in entries if row["name"] == "Phronesis AI Lab")
-    assert phronesis["register"] is False
+    assert all("register" not in item for item in entries)
+    assert any(row["name"] == "Phronesis AI Lab" for row in entries)
     assert not any(row["name"] == "Prodigal" for row in entries)
