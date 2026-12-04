@@ -38,9 +38,10 @@ export default function Review({ params }: { params: Promise<{ matchId: string }
     ...(tailoringEnabled ? [
       ["Resume ready", verified.length > 0],
       ["Resume facts verified", Boolean(match.tailored_diff_json?.fabcheck?.ok ?? verified.length > 0)],
+      ["Answers ready", true],
+      ["Required fields", Boolean(p.url)],
     ] satisfies [string, boolean][] : []),
-    ["Answers ready", true],
-    ["Required fields", Boolean(p.url)],
+    ...(!tailoringEnabled ? [["Official posting available", Boolean(p.url)] as [string, boolean]] : []),
   ];
   const readyCount = readiness.filter(([, ok]) => ok).length;
 
@@ -59,8 +60,8 @@ export default function Review({ params }: { params: Promise<{ matchId: string }
         </div>
         <div className="row"><CompetitionBadge score={c.competition_score} /></div>
         {p.jd_text && (
-          <details style={{ marginTop: 10 }}>
-            <summary className="small" style={{ cursor: "pointer" }}>Job description</summary>
+          <details open={!tailoringEnabled} style={{ marginTop: 10 }}>
+            <summary className="small" style={{ cursor: "pointer" }}>{tailoringEnabled ? "Job description" : "What the employer asks for"}</summary>
             <p className="small muted" style={{ whiteSpace: "pre-wrap", maxHeight: 220, overflow: "auto" }}>
               {String(p.jd_text).replace(/<[^>]+>/g, " ").slice(0, 3000)}
             </p>

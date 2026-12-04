@@ -16,6 +16,8 @@ export default function Feed() {
   const [mode, setMode] = useState("For you");
   const [box, setBox] = useState("All");
   const [targets, setTargets] = useState<Set<string>>(new Set());
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshMessage, setRefreshMessage] = useState("");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -92,9 +94,37 @@ export default function Feed() {
     }
   };
 
+  const updateShortlist = async () => {
+    setRefreshing(true);
+    setRefreshMessage("");
+    try {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("Sign in first");
+      const ranked = await apiFetch(`/matching/run/${uid}`, { method: "POST" });
+      if (!ranked.ok) throw new Error("Matching failed");
+      const response = await apiFetch(`/feed/${uid}?limit=300&compact=true`);
+      if (!response.ok) throw new Error("Feed failed");
+      const matches = await response.json();
+      setItems(matches);
+      setState("ready");
+      setBrief(null);
+      setRefreshMessage("Shortlist updated from the verified catalog.");
+    } catch {
+      setRefreshMessage("Could not update your shortlist. Try again.");
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   return (
     <div>
-      <h1 style={{ marginTop: 0 }}>Discover <span className="muted small">opportunity intelligence, not a job board</span></h1>
+      <div className="spread" style={{ flexWrap: "wrap", gap: 8 }}>
+        <h1 style={{ margin: 0 }}>Your shortlist</h1>
+        {state !== "idle" && <button className="btn" disabled={refreshing || state === "loading"} onClick={updateShortlist}>
+          {refreshing ? "Updating…" : "Update shortlist"}
+        </button>}
+      </div>
+      {refreshMessage && <p className="small muted" role="status">{refreshMessage}</p>}
       {brief && (
         <div className="card">
           <div className="spread"><strong>Morning brief</strong><span className="pill">{brief.checked} checked</span></div>
@@ -131,10 +161,10 @@ export default function Feed() {
         {tailoringEnabled && <button className="btn" onClick={pretailorAll}>Tailor all pending</button>}
       </div>
       {pre && <p className="small muted">{pre}</p>}
-      {state === "idle" && <EmptyState title="Sign in first" hint="Go to /login, or set user_id in localStorage for backend-only dev." />}
+      {state === "idle" && <EmptyState title="Sign in to see your shortlist" />}
       {state === "loading" && <><div className="skel" style={{ height: 84, marginBottom: 12 }} /><div className="skel" style={{ height: 84 }} /></>}
       {state === "error" && <div className="error">Feed failed to load. <button className="btn" onClick={() => location.reload()}>Retry</button></div>}
-      {state === "ready" && filtered.length === 0 && <EmptyState title="No matches" hint="Run matching, or loosen title filters." />}
+      {state === "ready" && filtered.length === 0 && <EmptyState title="No matches in this view" hint="Clear your filters or update your shortlist." />}
       {state === "ready" && filtered.slice(0, visible).map((m) => <JobCard key={m.id} match={m} />)}
       {state === "ready" && filtered.length > visible && (
         <div className="row">

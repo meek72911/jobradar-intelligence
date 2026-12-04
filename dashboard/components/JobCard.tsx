@@ -3,6 +3,8 @@ import { useState } from "react";
 import { apiFetch } from "../lib/supabaseClient";
 import { CompetitionBadge } from "./ui";
 
+const tailoringEnabled = process.env.NEXT_PUBLIC_ENABLE_TAILORING !== "false";
+
 function ago(iso?: string | null): string {
   if (!iso) return "recently";
   const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -84,11 +86,11 @@ export function JobCard({ match }: { match: any }) {
           {typeof r.competition === "number" ? ` at competition ${r.competition.toFixed(2)}` : ""}.
         </p>
       )}
-      <div className="readybar">
+      {tailoringEnabled && <div className="readybar">
         <span className="small muted">Application readiness</span>
         <div className="fittrack"><div className="fitfill" style={{ width: `${ready}%` }} /></div>
         <em>{ready}%</em>
-      </div>
+      </div>}
       <div className="row" style={{ marginTop: 10 }}>
         <a className="btn primary" href={`/review/${match.id}`} style={{ textDecoration: "none" }}>Review</a>
         {officialUrl && <a className="btn" href={officialUrl} target="_blank" rel="noreferrer">Official posting</a>}

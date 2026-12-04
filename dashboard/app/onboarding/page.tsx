@@ -4,14 +4,22 @@ import { useRouter } from "next/navigation";
 import { apiFetch, currentUserId } from "../../lib/supabaseClient";
 
 const tailoringEnabled = process.env.NEXT_PUBLIC_ENABLE_TAILORING !== "false";
+const initialPreferences = tailoringEnabled
+  ? { target_roles: "AI Engineer", locations: "Remote", seniority: "mid" }
+  : {
+      target_roles: "AI Solutions Engineer, Forward Deployed Engineer, GenAI Engineer, AI Automation Engineer, AI Business Analyst, AI Product Associate, Founder's Office — AI",
+      locations: "Pune, India",
+      seniority: "entry",
+    };
 
 const STEPS = ["Profile", "Resume", "Job preferences", "Automation", "Email (optional)", "Done"];
 
 export default function Onboarding() {
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState<any>({ target_roles: "AI Engineer", locations: "Remote", seniority: "mid" });
+  const [form, setForm] = useState<any>(initialPreferences);
   const [resume, setResume] = useState("");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const router = useRouter();
 
   const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
@@ -40,6 +48,22 @@ export default function Onboarding() {
 
   const next = async () => {
     setMsg("");
+    if (!tailoringEnabled) {
+      if (step === 0) { setStep(2); return; }
+      setBusy(true);
+      try {
+        const uid = await saveProfilePrefs();
+        if (!uid) return;
+        const response = await apiFetch(`/matching/run/${uid}`, { method: "POST" });
+        if (!response.ok) throw new Error("Matching failed");
+        router.push("/feed");
+      } catch {
+        setMsg("Your preferences are saved. Try building your shortlist again.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (step === 0) {
       const uid = await saveProfilePrefs();
       if (!uid) return;
@@ -70,11 +94,11 @@ export default function Onboarding() {
 
   return (
     <div style={{ maxWidth: 560, margin: "6vh auto", padding: 24 }}>
-      <h1 style={{ marginTop: 0 }}>Welcome to JobFlow</h1>
-      <div className="onboard-steps">
+      <h1 style={{ marginTop: 0 }}>Welcome to JobRadar</h1>
+      {tailoringEnabled && <div className="onboard-steps">
         {STEPS.map((s, i) => <span key={s} className={i <= step ? "on" : ""} title={s} />)}
-      </div>
-      <p className="muted">Step {step + 1} of {STEPS.length} — {STEPS[step]}</p>
+      </div>}
+      <p className="muted">{tailoringEnabled ? `Step ${step + 1} of ${STEPS.length} — ${STEPS[step]}` : `Step ${step === 0 ? 1 : 2} of 2 — ${STEPS[step]}`}</p>
 
       {step === 0 && (
         <>
@@ -133,10 +157,10 @@ export default function Onboarding() {
       )}
 
       <div className="row" style={{ marginTop: 12 }}>
-        {step > 0 && <button className="btn" onClick={() => setStep(step - 1)}>Back</button>}
-        <button className="btn primary" onClick={next}>{step >= STEPS.length - 1 ? "Open Home →" : step === 4 ? "Skip for now →" : "Continue →"}</button>
+        {step > 0 && <button className="btn" disabled={busy} onClick={() => setStep(tailoringEnabled ? step - 1 : 0)}>Back</button>}
+        <button className="btn primary" disabled={busy} onClick={next}>{busy ? "Building shortlist…" : !tailoringEnabled && step === 2 ? "Build my shortlist" : step >= STEPS.length - 1 ? "Open Home →" : step === 4 ? "Skip for now →" : "Continue →"}</button>
       </div>
-      {msg && <p className="small muted">{msg}</p>}
+      {msg && <p className="small muted" role="alert">{msg}</p>}
     </div>
   );
 }
