@@ -21,7 +21,7 @@ function readiness(m: any): number {
   return 40;
 }
 
-export function JobCard({ match }: { match: any }) {
+export function JobCard({ match, onStatusChange }: { match: any; onStatusChange?: (status: string) => void }) {
   const p = match.postings ?? {};
   const c = p.companies ?? {};
   const officialUrl = typeof p.url === "string" && /^https?:\/\//i.test(p.url) ? p.url : null;
@@ -41,7 +41,7 @@ export function JobCard({ match }: { match: any }) {
         method: "PATCH",
         body: JSON.stringify({ status: next }),
       });
-      if (res.ok) setSaved(!saved);
+      if (res.ok) { setSaved(!saved); onStatusChange?.(next); }
     } catch { /* offline: no-op */ }
   };
 
@@ -63,10 +63,10 @@ export function JobCard({ match }: { match: any }) {
 
   return (
     <article className="card oppcard">
-      {hot && <p className="kicker">HIGH-POTENTIAL OPPORTUNITY</p>}
+      {hot && tailoringEnabled && <p className="kicker">HIGH-POTENTIAL OPPORTUNITY</p>}
       <div className="spread">
         <strong>{p.title ?? "Untitled role"}</strong>
-        {pct !== null && <span className="score">{pct}% Match</span>}
+        {tailoringEnabled && pct !== null && <span className="score">{pct}% Match</span>}
       </div>
       <div className="row small muted" style={{ margin: "6px 0" }}>
         <span>{c.name ?? "?"}</span><span>·</span><span>{p.location ?? "?"}</span>
@@ -74,8 +74,8 @@ export function JobCard({ match }: { match: any }) {
         <span>{lastVerified ? <>Last checked <time dateTime={lastVerified}>{ago(lastVerified)}</time></> : "Verification pending"}</span>
       </div>
       <div className="row">
-        <CompetitionBadge score={c.competition_score} />
-        {r.role && <span className="pill">role: {r.role}</span>}
+        {tailoringEnabled && <CompetitionBadge score={c.competition_score} />}
+        {tailoringEnabled && r.role && <span className="pill">role: {r.role}</span>}
         {match.status !== "pending" && match.status !== "saved" && (
           <span className="pill">{match.status}</span>
         )}
@@ -83,7 +83,7 @@ export function JobCard({ match }: { match: any }) {
       {r.role && (
         <p className="small muted" style={{ margin: "8px 0 0" }}>
           The title matches your {r.role} preference
-          {typeof r.competition === "number" ? ` at competition ${r.competition.toFixed(2)}` : ""}.
+          {tailoringEnabled && typeof r.competition === "number" ? ` at competition ${r.competition.toFixed(2)}` : ""}.
         </p>
       )}
       {tailoringEnabled && <div className="readybar">
@@ -92,11 +92,11 @@ export function JobCard({ match }: { match: any }) {
         <em>{ready}%</em>
       </div>}
       <div className="row" style={{ marginTop: 10 }}>
-        <a className="btn primary" href={`/review/${match.id}`} style={{ textDecoration: "none" }}>Review</a>
+        <a className="btn primary" href={`/review/${match.id}`} style={{ textDecoration: "none" }}>{tailoringEnabled ? "Review" : "Review & apply"}</a>
         {officialUrl && <a className="btn" href={officialUrl} target="_blank" rel="noreferrer">Official posting</a>}
         <button className="btn" onClick={toggleSave}>{saved ? "Saved ✓" : "Save"}</button>
-        <button className="btn" onClick={() => triage("watch")}>{gone === "watch" ? "Watching" : "Watch"}</button>
-        <button className="btn" onClick={() => triage("skipped")}>Skip</button>
+        {tailoringEnabled && <button className="btn" onClick={() => triage("watch")}>{gone === "watch" ? "Watching" : "Watch"}</button>}
+        {tailoringEnabled && <button className="btn" onClick={() => triage("skipped")}>Skip</button>}
       </div>
       {match.reasons_json?.skip_reason && (
         <p className="small muted" style={{ margin: "8px 0 0" }}>Why not: {match.reasons_json.skip_reason}</p>

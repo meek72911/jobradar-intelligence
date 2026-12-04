@@ -4,6 +4,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { supabase, currentUserId, hasSupabaseEnv, apiFetch } from "../../lib/supabaseClient";
 import { Icon, initials } from "../../components/home";
 
+const manualMode = process.env.NEXT_PUBLIC_ENABLE_TAILORING === "false";
+const QUICK_LINKS = [
+  { href: "/feed", label: "Jobs", icon: "compass" },
+  { href: "/tracker", label: "Tracker", icon: "target" },
+  { href: "/settings", label: "Settings", icon: "gear" },
+];
 const GROUP_MAIN = [
   { href: "/home", label: "Home", icon: "home" },
   { href: "/feed", label: "Discover", icon: "compass" },
@@ -132,17 +138,27 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
     });
 
   return (
-    <div className="shell">
+    <div className={`shell${manualMode ? " manual-shell" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark" aria-hidden>✦</span>
           <span>
-            <a href="/" style={{ color: "inherit", textDecoration: "none" }}>
-              JobFlow
+            <a href="/feed" style={{ color: "inherit", textDecoration: "none" }}>
+              JobRadar
             </a>
-            <small>apply where you&apos;re competitive</small>
+            {!manualMode && <small>apply where you&apos;re competitive</small>}
           </span>
         </div>
+        {manualMode ? <>
+          <nav className="manual-navigation" aria-label="Main navigation">{renderNav(QUICK_LINKS)}</nav>
+          <details className="manual-more">
+            <summary>More</summary>
+            <div>{renderNav(GROUP_MAIN.filter(({ href }) => href !== "/feed" && href !== "/tracker"))}
+            {renderNav(GROUP_BUILD)}
+            {renderNav(GROUP_SYSTEM.filter(({ href }) => href !== "/settings"))}
+            <button className="btn small" onClick={signOut}>Sign out</button></div>
+          </details>
+        </> : <>
         {renderNav(GROUP_MAIN)}
         <div className="navsep" />
         {renderNav(GROUP_BUILD)}
@@ -156,9 +172,10 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
         <button className="btn small" onClick={signOut} style={{ margin: 10 }}>
           Sign out{hasSupabaseEnv() ? "" : " (dev)"}
         </button>
+        </>}
       </aside>
       <div className="main">
-        <header className="topbar">
+        {!manualMode && <header className="topbar">
           <div className="searchwrap">
             <span className="search-ic" aria-hidden><Icon name="search" size={15} /></span>
             <input
@@ -191,7 +208,7 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
               <span aria-hidden className="muted">▾</span>
             </a>
           </div>
-        </header>
+        </header>}
         <main className="content content-wide">{children}</main>
       </div>
     </div>

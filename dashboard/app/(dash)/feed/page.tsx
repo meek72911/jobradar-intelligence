@@ -1,178 +1,142 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch, currentUserId } from "../../../lib/supabaseClient";
 import { JobCard } from "../../../components/JobCard";
-import { EmptyState, HealthBanner, KpiCard } from "../../../components/ui";
+import { EmptyState } from "../../../components/ui";
 
-const tailoringEnabled = process.env.NEXT_PUBLIC_ENABLE_TAILORING !== "false";
+type Scan = {
+  status: "idle" | "running" | "complete" | "partial" | "failed" | "stopped";
+  finished_at?: string;
+  sources_checked?: number;
+  sources_total?: number;
+  jobs_verified?: number;
+  matches?: number;
+};
 
-type State = "idle" | "loading" | "error" | "ready";
+type Match = {
+  id: string;
+  status: string;
+  postings?: { title?: string; location?: string; companies?: { name?: string } };
+};
+
+function scanMessage(scan: Scan) {
+  switch (scan.status) {
+    case "running": return "Checking employer careers pages…";
+    case "complete":
+    case "partial":
+      return `${scan.sources_checked}/${scan.sources_total} employers checked · ${scan.jobs_verified} open roles verified · ${scan.matches} shortlist matches${scan.status === "partial" ? ". Some sources could not be checked." : ""}`;
+    case "failed": return "Scan failed. Your previous shortlist is still available.";
+    case "stopped": return "Scan stopped.";
+    default: return "Start a live check of TMLC and Vebix Automation careers pages.";
+  }
+}
 
 export default function Feed() {
-  const [items, setItems] = useState<any[]>([]);
-  const [q, setQ] = useState("");
+  const [items, setItems] = useState<Match[]>([]);
+  const [query, setQuery] = useState("");
+  const [savedOnly, setSavedOnly] = useState(false);
   const [visible, setVisible] = useState(30);
-  const [state, setState] = useState<State>("idle");
-  const [mode, setMode] = useState("For you");
-  const [box, setBox] = useState("All");
-  const [targets, setTargets] = useState<Set<string>>(new Set());
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshMessage, setRefreshMessage] = useState("");
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [scan, setScan] = useState<Scan>({ status: "idle" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const initial = new URLSearchParams(window.location.search).get("q");
-      if (initial) setQ(initial);
-    }
-    currentUserId().then((uid) => {
-      if (!uid) { setState("idle"); return; }
-      setState("loading");
-      apiFetch(`/feed/${uid}?limit=300&compact=true`)
-        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then((d) => { setItems(d); setState("ready"); })
-        .catch(() => setState("error"));
-      apiFetch(`/brief/${uid}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((b) => { if (b) setBrief(b); })
-        .catch(() => {});
-      apiFetch(`/watchlist/${uid}`)
-        .then((r) => (r.ok ? r.json() : []))
-        .then((w: any[]) => setTargets(new Set(w.map((x) => x.company_id))))
-        .catch(() => {});
-    });
-  }, []);
-
-  const compOf = (m: any) => (m.reasons_json?.competition ?? m.postings?.companies?.competition_score ?? 1);
-  const ageH = (m: any) => {
-    const t = m.postings?.posted_at ?? m.postings?.first_seen_at;
-    return t ? (Date.now() - new Date(t).getTime()) / 3600000 : 1e9;
-  };
-  const STARTUP_SOURCES = new Set(["yc", "wellfound", "hn", "producthunt", "startup"]);
-  const coSrc = (m: any) => String(m.postings?.companies?.source ?? "").toLowerCase();
-  const coId = (m: any) => m.postings?.company_id;
-  const filtered = useMemo(() => {
-    let list = items;
-    // Saved box: All / Saved / Watch / Target Company (watchlist = target cos)
-    if (box === "Saved") list = list.filter((m) => m.status === "saved");
-    else if (box === "Watch") list = list.filter((m) => m.status === "watch");
-    else if (box === "Target Company") list = list.filter((m) => targets.has(m.postings?.company_id));
-    else list = list.filter((m) => m.status !== "skipped");
-    // Discovery modes (§43): For you / Fresh / Low competition / Startups /
-    // Target Companies / Hidden gems / All Jobs
-    const sorted = [...list];
-    if (mode === "Fresh") sorted.sort((a, b) => ageH(a) - ageH(b));
-    else if (mode === "Low competition") sorted.sort((a, b) => compOf(a) - compOf(b));
-    else if (mode === "Startups")
-      sorted.sort((a, b) => Number(STARTUP_SOURCES.has(coSrc(b))) - Number(STARTUP_SOURCES.has(coSrc(a))));
-    else if (mode === "Target Companies") sorted.sort((a, b) => Number(targets.has(coId(b))) - Number(targets.has(coId(a))));
-    else if (mode === "Hidden gems")
-      sorted.sort((a, b) => (compOf(a) - ageH(a) / 1000) - (compOf(b) - ageH(b) / 1000));
-    else if (mode !== "All Jobs") sorted.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-    const s = q.toLowerCase();
-    if (!s) return sorted;
-    return sorted.filter((m) =>
-      `${m.postings?.title} ${m.postings?.companies?.name} ${m.postings?.location}`.toLowerCase().includes(s));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, q, mode, box, targets]);
-
-  useEffect(() => setVisible(30), [q, mode, box]);
-
-  const pending = items.filter((m) => m.status === "pending").length;
-  const [pre, setPre] = useState("");
-  const [brief, setBrief] = useState<any>(null);
-
-  const pretailorAll = async () => {
-    const uid = await currentUserId();
-    if (!uid) return;
-    setPre("Tailoring pending matches…");
-    try {
-      const r = await apiFetch(`/tailoring/pretailor/${uid}`, { method: "POST" });
-      const j = await r.json();
-      setPre(`Done: ${j.tailored} tailored, ${j.blocked} blocked by fabrication check.`);
-    } catch {
-      setPre("Pre-tailor failed — is the API running?");
-    }
-  };
-
-  const updateShortlist = async () => {
-    setRefreshing(true);
-    setRefreshMessage("");
+  const loadFeed = useCallback(async () => {
     try {
       const uid = await currentUserId();
       if (!uid) throw new Error("Sign in first");
-      const ranked = await apiFetch(`/matching/run/${uid}`, { method: "POST" });
-      if (!ranked.ok) throw new Error("Matching failed");
       const response = await apiFetch(`/feed/${uid}?limit=300&compact=true`);
       if (!response.ok) throw new Error("Feed failed");
-      const matches = await response.json();
-      setItems(matches);
+      setItems(await response.json());
       setState("ready");
-      setBrief(null);
-      setRefreshMessage("Shortlist updated from the verified catalog.");
     } catch {
-      setRefreshMessage("Could not update your shortlist. Try again.");
+      setState("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    setQuery(new URLSearchParams(window.location.search).get("q") ?? "");
+    void loadFeed();
+    apiFetch("/job-scan").then(async (response) => {
+      if (response.ok) setScan(await response.json());
+    }).catch(() => {});
+  }, [loadFeed]);
+
+  useEffect(() => {
+    if (scan.status !== "running") return;
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const response = await apiFetch("/job-scan");
+        if (!response.ok) throw new Error("Scan status unavailable");
+        const next: Scan = await response.json();
+        if (disposed) return;
+        setError("");
+        if (next.status === "running") {
+          timer = setTimeout(poll, 2000);
+          return;
+        }
+        setScan(next);
+        if (next.status === "complete" || next.status === "partial") void loadFeed();
+      } catch {
+        if (disposed) return;
+        setError("Can’t check scan status. Retrying…");
+        timer = setTimeout(poll, 5000);
+      }
+    }
+    timer = setTimeout(poll, 1500);
+    return () => { disposed = true; clearTimeout(timer); };
+  }, [scan.status, loadFeed]);
+
+  const controlScan = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await apiFetch("/job-scan", { method: scan.status === "running" ? "DELETE" : "POST" });
+      const next = await response.json();
+      if (!response.ok) throw new Error(typeof next.detail === "string" ? next.detail : "Could not change the scan. Try again.");
+      setScan(next);
+      if (next.status === "complete" || next.status === "partial") void loadFeed();
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Could not change the scan. Try again.");
     } finally {
-      setRefreshing(false);
+      setBusy(false);
     }
   };
 
+  const filtered = items.filter((match) => {
+    if (match.status === "skipped" || (savedOnly && match.status !== "saved")) return false;
+    const posting = match.postings;
+    return [posting?.title, posting?.companies?.name, posting?.location]
+      .join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  });
+
   return (
-    <div>
-      <div className="spread" style={{ flexWrap: "wrap", gap: 8 }}>
-        <h1 style={{ margin: 0 }}>Your shortlist</h1>
-        {state !== "idle" && <button className="btn" disabled={refreshing || state === "loading"} onClick={updateShortlist}>
-          {refreshing ? "Updating…" : "Update shortlist"}
-        </button>}
+    <section className="shortlist">
+      <div className="spread shortlist-heading">
+        <h1>Your jobs</h1>
+        <button className={`btn ${scan.status === "running" ? "danger" : "primary"}`} disabled={busy} onClick={controlScan}>
+          {busy ? "Please wait…" : scan.status === "running" ? "Stop scan" : "Start scan"}
+        </button>
       </div>
-      {refreshMessage && <p className="small muted" role="status">{refreshMessage}</p>}
-      {brief && (
-        <div className="card">
-          <div className="spread"><strong>Morning brief</strong><span className="pill">{brief.checked} checked</span></div>
-          <p className="small muted">
-            {brief.matched} match your profile · {brief.strong} strong ·{" "}
-            {brief.low_competition} low-competition · {brief.high_opportunity} high-opportunity
-          </p>
-          {brief.top?.map((t: any, i: number) => (
-            <div key={i} className="small" style={{ padding: "6px 0", borderTop: "1px solid var(--border)" }}>
-              <strong>{t.title}</strong> @ {t.company} — {t.opportunity}% · {t.competition}
-              <br /><span className="muted">{(t.why ?? []).join(" · ")}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="kpis">
-        <KpiCard label="Matches" value={String(items.length)} />
-        <KpiCard label="Pending review" value={String(pending)} />
-        <KpiCard label="Approved" value={String(items.filter((m) => m.status === "approved").length)} />
-        <KpiCard label="Applied" value={String(items.filter((m) => m.status === "applied").length)} />
+      <p className="small muted" role="status">
+        {scanMessage(scan)}
+        {scan.finished_at && <> <time dateTime={scan.finished_at}>{new Date(scan.finished_at).toLocaleString()}</time></>}
+      </p>
+      {error && <p className="small error" role="alert">{error}</p>}
+      <div className="row shortlist-filters">
+        <input value={query} onChange={(event) => { setQuery(event.target.value); setVisible(30); }} placeholder="Search your jobs" aria-label="Search your jobs" />
+        <button className={`chipbtn${savedOnly ? " on" : ""}`} aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setVisible(30); }}>Saved</button>
       </div>
-      <div className="chips">
-        {["For you", "Fresh", "Low competition", "Startups", "Target Companies", "Hidden gems", "All Jobs"].map((x) => (
-          <button key={x} className={`chipbtn${mode === x ? " on" : ""}`} onClick={() => setMode(x)}>{x}</button>
-        ))}
-      </div>
-      <div className="chips">
-        {["All", "Saved", "Watch", "Target Company"].map((x) => (
-          <button key={x} className={`chipbtn${box === x ? " on" : ""}`} onClick={() => setBox(x)}>{x}</button>
-        ))}
-      </div>
-      <div className="row" style={{ marginBottom: 12 }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter this view…" aria-label="Filter matches" style={{ flex: 1, maxWidth: 320 }} />
-        {tailoringEnabled && <button className="btn" onClick={pretailorAll}>Tailor all pending</button>}
-      </div>
-      {pre && <p className="small muted">{pre}</p>}
-      {state === "idle" && <EmptyState title="Sign in to see your shortlist" />}
-      {state === "loading" && <><div className="skel" style={{ height: 84, marginBottom: 12 }} /><div className="skel" style={{ height: 84 }} /></>}
-      {state === "error" && <div className="error">Feed failed to load. <button className="btn" onClick={() => location.reload()}>Retry</button></div>}
-      {state === "ready" && filtered.length === 0 && <EmptyState title="No matches in this view" hint="Clear your filters or update your shortlist." />}
-      {state === "ready" && filtered.slice(0, visible).map((m) => <JobCard key={m.id} match={m} />)}
-      {state === "ready" && filtered.length > visible && (
-        <div className="row">
-          <button className="btn" onClick={() => setVisible((n) => n + 30)}>Show more matches</button>
-          <span className="small muted">Showing {visible} of {filtered.length}</span>
-        </div>
-      )}
-      <HealthBanner stale={[]} />
-    </div>
+      {state === "loading" && <div className="skel" aria-label="Loading jobs" style={{ height: 100 }} />}
+      {state === "error" && <div className="error">Couldn’t load your jobs. <button className="btn" onClick={loadFeed}>Retry</button></div>}
+      {state === "ready" && filtered.length === 0 && <EmptyState title="No jobs in this view" hint={savedOnly || query ? "Clear your filters to see more." : "Start a scan to look for matches."} />}
+      {state === "ready" && filtered.slice(0, visible).map((match) => (
+        <JobCard key={match.id} match={match} onStatusChange={(status) => setItems((rows) => rows.map((row) => row.id === match.id ? { ...row, status } : row))} />
+      ))}
+      {state === "ready" && filtered.length > visible && <button className="btn" onClick={() => setVisible(visible + 30)}>Show more jobs</button>}
+    </section>
   );
 }

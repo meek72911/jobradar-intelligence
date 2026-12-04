@@ -13,16 +13,20 @@ from uuid import NAMESPACE_URL, uuid5
 import httpx
 from lxml import html
 
+from ..core.logging import log
 from ..core.supabase import supabase
 from ..lib.canonical import stamp_seen
 
 ROOT = "https://careers.tmlc.in"
 COMPANY = "The Machine Learning Company"
 COMPANY_ID = str(uuid5(NAMESPACE_URL, "jobradar:direct-careers:tmlc.in"))
+VEBIX_ROOT = "https://vebixautomation.com"
+VEBIX_COMPANY_ID = "c6f7b735-4388-5dd8-9e65-aa0cb0f317a1"
 AGENT = "JobRadar/1.0"
 MAX_BODY = 750_000
 MAX_ROLES = 20
 ROLE = re.compile(r"/jobs/[a-z0-9]+(?:-[a-z0-9]+)*")
+VEBIX_ROLE = re.compile(r"/careers/[a-z0-9]+(?:-[a-z0-9]+)*")
 CLOSED = re.compile(
     r"no longer accepting|applications? (?:are )?closed|position (?:has been |is )?filled",
     re.IGNORECASE,
@@ -78,6 +82,10 @@ def record_from_detail(path: str, text: str) -> dict:
         or not tree.xpath("//a[@href=$apply]", apply=path + "/apply")
     ):
         raise ValueError("Role is closed or lacks open-job evidence")
+    return _job(COMPANY_ID, ROOT + path, title, loc, body)
+
+
+def _job(company_id: str, url: str, title: str, location: str, body: str) -> dict:
     # Store factual metadata, not the employer's job-description prose.
     skills = [
         label for label, pattern in FACTS if re.search(pattern, body, re.IGNORECASE)
@@ -88,22 +96,31 @@ def record_from_detail(path: str, text: str) -> dict:
         r"\bbuild\b.{0,60}\b(?:genai|llms?|ai agents?)\b", body, re.IGNORECASE
     ):
         facts.append("Build GenAI applications")
-    url = ROOT + path
     return {
-        "company_id": COMPANY_ID,
+        "company_id": company_id,
         "ats_job_id": "direct:" + hashlib.sha256(url.encode()).hexdigest(),
         "title": title,
-        "location": loc,
+        "location": location,
         "url": url,
         "jd_text": ". ".join(facts),
     }
 
 
-async def _read(client: httpx.AsyncClient, path: str, *, robots: bool = False) -> str:
-    if path not in {"/", "/robots.txt"} and not ROLE.fullmatch(path):
+async def _read(
+    client: httpx.AsyncClient, path: str, *, robots: bool = False, root: str = ROOT
+) -> str:
+    allowed = (
+        (path in {"/", "/robots.txt"} or ROLE.fullmatch(path))
+        if root == ROOT
+        else (
+            root == VEBIX_ROOT
+            and (path in {"/careers", "/robots.txt"} or VEBIX_ROLE.fullmatch(path))
+        )
+    )
+    if not allowed:
         raise ValueError("Non-employer path")
     # Fixed hostname, redirects off, bounded read, no credentials or subrequests.
-    async with client.stream("GET", ROOT + path) as response:
+    async with client.stream("GET", root + path) as response:
         if robots and response.status_code == 404:
             return ""
         if response.status_code != 200:
@@ -139,6 +156,116 @@ async def collect(*, client: httpx.AsyncClient) -> list[dict]:
         await asyncio.sleep(delay)
         jobs.append(record_from_detail(path, await _read(client, path)))
     return jobs
+
+
+def vebix_paths(text: str) -> list[str]:
+    links = html.fromstring(text).xpath("//main//a/@href")
+    paths = list(dict.fromkeys(path for path in links if VEBIX_ROLE.fullmatch(path)))
+    if not 0 < len(paths) <= MAX_ROLES:
+        raise ValueError("Unknown Vebix careers index layout")
+    return paths
+
+
+def vebix_record(path: str, text: str) -> tuple[dict, bool]:
+    tree = html.fromstring(text)
+    url = VEBIX_ROOT + path
+    for raw in tree.xpath('//script[@type="application/ld+json"]/text()'):
+        node = json.loads(raw)
+        if not isinstance(node, dict) or node.get("@type") != "JobPosting":
+            continue
+        address = node["jobLocation"]["address"]
+        title = node["title"]
+        location = ", ".join(
+            part
+            for part in (
+                address.get("addressLocality"),
+                address.get("addressRegion"),
+                "India",
+            )
+            if part
+        )
+        expires = datetime.fromisoformat(node["validThrough"])
+        if (
+            node.get("url") != url
+            or not 0 < len(title) <= 160
+            or address.get("addressCountry") != "IN"
+            or not address.get("addressLocality")
+            or expires.tzinfo is None
+        ):
+            raise ValueError("Unknown Vebix vacancy details")
+        body = " ".join(html.fromstring(node["description"]).text_content().split())
+        record = _job(VEBIX_COMPANY_ID, url, title, location, body)
+        closed = expires <= datetime.now(timezone.utc) or bool(CLOSED.search(body))
+        if not closed and not tree.xpath('//form[@id="apply-form"]'):
+            raise ValueError("Vebix role lacks an application form")
+        return record, closed
+    raise ValueError("No structured Vebix vacancy found")
+
+
+async def collect_vebix(*, client: httpx.AsyncClient) -> tuple[list[dict], list[dict]]:
+    rules = RobotFileParser()
+    rules.parse(
+        (await _read(client, "/robots.txt", robots=True, root=VEBIX_ROOT)).splitlines()
+    )
+    delay = max(rules.crawl_delay(AGENT) or 0, rules.crawl_delay("*") or 0, 1)
+    if delay > 10 or rules.request_rate(AGENT) or rules.request_rate("*"):
+        raise ValueError("Employer crawl limits require review")
+    if not rules.can_fetch(AGENT, VEBIX_ROOT + "/careers"):
+        raise ValueError("Employer robots policy disallows careers index")
+    await asyncio.sleep(delay)
+    paths = vebix_paths(await _read(client, "/careers", root=VEBIX_ROOT))
+    opened, closed = [], []
+    for path in paths:
+        if not rules.can_fetch(AGENT, VEBIX_ROOT + path):
+            raise ValueError("Employer robots policy disallows role detail")
+        await asyncio.sleep(delay)
+        row, expired = vebix_record(path, await _read(client, path, root=VEBIX_ROOT))
+        (closed if expired else opened).append(row)
+    return opened, closed
+
+
+async def scan_employer_careers() -> dict:
+    """Run each approved source independently; a broken snapshot cannot close a job."""
+    tmlc = await run_direct_careers_discovery(apply=True)
+    count = tmlc["sources_ok"]
+    jobs = tmlc["jobs"]
+    try:
+        async with httpx.AsyncClient(
+            headers={"User-Agent": AGENT}, follow_redirects=False, timeout=8
+        ) as client:
+            opened, closed = await collect_vebix(client=client)
+        db = supabase()
+        db.table("companies").upsert(
+            {
+                "id": VEBIX_COMPANY_ID,
+                "name": "Vebix Automation",
+                "ats_type": "unknown",
+                "source": "direct-careers",
+                "careers_url": VEBIX_ROOT + "/careers",
+            },
+            on_conflict="id",
+            ignore_duplicates=True,
+        ).execute()
+        if opened:
+            now = datetime.now(timezone.utc).isoformat()
+            db.table("postings").upsert(
+                [stamp_seen(job, now) for job in opened],
+                on_conflict="company_id,ats_job_id",
+            ).execute()
+        if closed:
+            db.table("postings").update({"verification": "EXPIRED"}).eq(
+                "company_id", VEBIX_COMPANY_ID
+            ).in_("ats_job_id", [job["ats_job_id"] for job in closed]).execute()
+        count += 1
+        jobs += len(opened)
+    except Exception as exc:
+        log.warning("Vebix careers scan failed: %s", type(exc).__name__)
+    return {
+        "status": "ok" if count == 2 else "partial" if count else "failed",
+        "sources": 2,
+        "sources_ok": count,
+        "jobs": jobs,
+    }
 
 
 async def run_direct_careers_discovery(*, apply: bool = False) -> dict:
