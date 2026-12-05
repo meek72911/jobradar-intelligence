@@ -82,7 +82,9 @@ export function JobCard({ match, onStatusChange }: { match: any; onStatusChange?
       </div>
       {r.role && (
         <p className="small muted" style={{ margin: "8px 0 0" }}>
-          The title matches your {r.role} preference
+          {r.rule === "role_duties" && r.duty_evidence
+            ? `The employer lists “${r.duty_evidence}”, which aligns with your ${r.role} preference`
+            : `The role matches your ${r.role} preference`}
           {tailoringEnabled && typeof r.competition === "number" ? ` at competition ${r.competition.toFixed(2)}` : ""}.
         </p>
       )}

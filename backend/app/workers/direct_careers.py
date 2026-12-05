@@ -16,6 +16,7 @@ from lxml import html
 from ..core.logging import log
 from ..core.supabase import supabase
 from ..lib.canonical import stamp_seen
+from ..lib.role_duties import duty_facts, experience_requirements
 
 ROOT = "https://careers.tmlc.in"
 COMPANY = "The Machine Learning Company"
@@ -31,10 +32,6 @@ ROLE = re.compile(r"/jobs/[a-z0-9]+(?:-[a-z0-9]+)*")
 VEBIX_ROLE = re.compile(r"/careers/[a-z0-9]+(?:-[a-z0-9]+)*")
 CLOSED = re.compile(
     r"no longer accepting|applications? (?:are )?closed|position (?:has been |is )?filled",
-    re.IGNORECASE,
-)
-YEARS = re.compile(
-    r"\b(\d{1,2}(?:\s*(?:to|[-–])\s*\d{1,2})?\+?)\s+years?\s+of\s+experience",
     re.IGNORECASE,
 )
 FACTS = (
@@ -93,7 +90,17 @@ def _job(company_id: str, url: str, title: str, location: str, body: str) -> dic
         label for label, pattern in FACTS if re.search(pattern, body, re.IGNORECASE)
     ]
     facts = ["Listed skills and topics: " + ", ".join(skills)] if skills else []
-    facts.extend(f"{y} years of experience" for y in dict.fromkeys(YEARS.findall(body)))
+    facts.extend(duty_facts(body))
+    for match in experience_requirements(body.casefold()):
+        start = match.start()
+        months = re.search(
+            r"\b\d{1,2} months?\s*(?:to|[-–])\s*$", body[:start], re.IGNORECASE
+        )
+        if months:
+            start = months.start()
+        fact = body[start : match.end()]
+        if fact not in facts:
+            facts.append(fact)
     if re.search(
         r"\bbuild\b.{0,60}\b(?:genai|llms?|ai agents?)\b", body, re.IGNORECASE
     ):
@@ -259,7 +266,7 @@ def kyvo_records(page: str) -> list[dict]:
         metadata = card.xpath('.//ul[@aria-label="Role details"]/li/text()')
         if not re.fullmatch(r"role-[a-z0-9-]+", key) or not title or len(metadata) != 3:
             raise ValueError("Unknown Kyvo vacancy details")
-        body = " ".join(card.text_content().split())
+        body = " ".join(" ".join(card.itertext()).split())
         if not card.xpath('.//a[@href="#apply"]') or CLOSED.search(body):
             continue
         base = KYVO_ROOT + "/careers/"

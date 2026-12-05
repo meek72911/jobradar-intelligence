@@ -9,7 +9,8 @@ type Scan = {
   status: "idle" | "running" | "complete" | "partial" | "failed" | "stopped";
   started_at?: string;
   finished_at?: string;
-  events?: { message: string; url?: string }[];
+  events?: { message: string; url?: string; source_url?: string }[];
+  new_matches?: number;
   new_employer_leads?: number;
   leads_checked?: number;
   careers_found?: number;
@@ -33,6 +34,7 @@ function scanMessage(scan: Scan) {
     case "complete":
     case "partial":
       return [
+        ...(typeof scan.new_matches === "number" ? [`${scan.new_matches} new this scan`] : []),
         `${scan.jobs_verified ?? 0} open roles verified`,
         `${scan.matches ?? 0} shortlist matches`,
         ...(scan.leads_checked ? [`${scan.leads_checked} employer leads checked`] : []),
@@ -47,10 +49,11 @@ function ScanEvents({ scan }: { scan: Scan }) {
   if (!scan.events?.length) return null;
   return (
     <ul className="scan-events">
-      {scan.events.map(({ message, url }, index) => (
+      {scan.events.map(({ message, url, source_url }, index) => (
         <li key={index}>
           {message}
-          {url?.startsWith("https://") && <a href={url} target="_blank" rel="noreferrer" aria-label={`Source for ${message}`}>Source ↗</a>}
+          {url?.startsWith("https://") && <a href={url} target="_blank" rel="noreferrer" aria-label={`Source for ${message}`}>{source_url ? "Employer page ↗" : "Source ↗"}</a>}
+          {source_url?.startsWith("https://") && <a href={source_url} target="_blank" rel="noreferrer">Discovery source ↗</a>}
         </li>
       ))}
     </ul>

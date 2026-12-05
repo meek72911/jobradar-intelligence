@@ -19,6 +19,9 @@ from scoutforge.urls import canonicalize, is_ip_literal, registrable_domain, sam
 from ..core.supabase import supabase
 from ..lib.canonical import stamp_seen
 from .direct_careers import CLOSED, _job
+from .employer_html import mail_application_job
+from .employer_research import check_research_postings
+from .github_employers import github_leads
 
 DIRECTORY = "https://www.venturecenter.co.in/startups-and-success-stories/startups"
 LEADS = "job_scan_employer_leads"
@@ -225,17 +228,23 @@ def verified_jobs(page: str, url: str, company_id: str) -> list[dict]:
     if not page:
         return []
     tree = html.fromstring(page)
-    if len(tree.xpath("//h1")) != 1 or CLOSED.search(tree.text_content()):
+    if CLOSED.search(tree.text_content()):
         return []
+    if len(tree.xpath("//h1")) != 1:
+        if tree.xpath('//script[@type="application/ld+json"]'):
+            return []
+        return mail_application_job(tree, url, company_id)
     heading = " ".join(tree.xpath("//h1")[0].text_content().lower().split())
     extracted = [job for job in extract(url, page).jobs if job.method == "jsonld"]
     records = []
+    has_structured_job = False
     for block in tree.xpath('//script[@type="application/ld+json"]/text()'):
         try:
             decoded = json.loads(block)
         except ValueError:
             continue
         for node in _job_nodes(decoded):
+            has_structured_job = True
             expires = str(node.get("validThrough") or "")
             if expires:
                 try:
@@ -273,7 +282,56 @@ def verified_jobs(page: str, url: str, company_id: str) -> list[dict]:
                         job.description,
                     )
                 )
-    return records[:1]
+    if has_structured_job:
+        return records[:1]
+    mailed = mail_application_job(tree, url, company_id)
+    if mailed:
+        return mailed
+
+    # Require the employer to tie its application action to this particular role.
+    path = urlsplit(url).path.rstrip("/")
+    title = " ".join(tree.xpath("//h1")[0].text_content().split())
+    slug = re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-")
+    if not slug or not re.fullmatch(
+        r"/(?:jobs?|careers?|openings|positions)/" + re.escape(slug),
+        path,
+        re.IGNORECASE,
+    ):
+        return []
+    main = tree.xpath("//main[.//h1] | //article[.//h1 and not(ancestor::main)]")
+    if len(main) != 1:
+        return []
+    for hidden in main[0].xpath(
+        ".//script | .//style | .//template | .//noscript | .//*[@hidden or @aria-hidden='true']"
+    ):
+        hidden.drop_tree()
+    text = " ".join(" ".join(main[0].itertext()).split())
+    if (
+        len(text) < 160
+        or CLOSED.search(text)
+        or not re.search(
+            r"\b(requirements|qualifications|responsibilities)\b", text, re.IGNORECASE
+        )
+    ):
+        return []
+    locations = []
+    for item in main[0].xpath(".//p | .//li | .//dd | .//span[not(*)]"):
+        label = " ".join(item.text_content().split())
+        match = re.fullmatch(
+            r"(?:job |work )?location\s*:\s*(.{2,100})", label, re.IGNORECASE
+        )
+        if match:
+            locations.append(match.group(1))
+    if len(set(locations)) != 1:
+        return []
+    apply_url = canonicalize(url).split("?", 1)[0].rstrip("/") + "/apply"
+    for link in main[0].xpath(".//a[@href]"):
+        if (
+            _APPLY.search(link.text_content())
+            and canonicalize(urljoin(url, link.get("href"))) == apply_url
+        ):
+            return [_job(company_id, canonicalize(url), title, locations[0], text)]
+    return []
 
 
 def sitemap_details(body: str, careers_url: str) -> list[str]:
@@ -306,8 +364,26 @@ def sitemap_details(body: str, careers_url: str) -> list[str]:
     return list(dict.fromkeys(details))
 
 
+def research_priority(text: str, profile: dict) -> tuple[int, int]:
+    """Choose likely role links first, leaving final eligibility to the verifier and matcher."""
+    words = set(re.findall(r"[a-z0-9]+", text.casefold()))
+    target = set(
+        re.findall(r"[a-z0-9]+", " ".join(profile.get("target_roles") or []).casefold())
+    )
+    target -= {"of", "and", "the", "to"}
+    early = str(profile.get("seniority") or "").casefold()
+    penalty = bool(
+        early in {"entry", "junior", "intern", "entry-level"}
+        and words.intersection({"senior", "staff", "principal", "director"})
+    )
+    return -int(penalty), len(words & target)
+
+
 async def inspect_lead(
-    reader: EmployerReader, lead: dict, referrals: list | None = None
+    reader: EmployerReader,
+    lead: dict,
+    referrals: list | None = None,
+    profile: dict | None = None,
 ) -> tuple[dict, list[dict], str]:
     website = lead["website"]
     updated = {**lead, "checked_at": datetime.now(timezone.utc).isoformat()}
@@ -351,26 +427,61 @@ async def inspect_lead(
                 urljoin(final, "/careers"),
                 urljoin(final, "/jobs"),
             ]
-            for candidate in list(dict.fromkeys(path for path in paths if path))[:3]:
+            candidates = list(dict.fromkeys(path for path in paths if path))
+            visited = set()
+            sitemap_checked = False
+            found_careers = False
+            detail_budget = 3
+            while candidates and len(visited) < 3:
+                candidate = candidates.pop(0)
+                key = canonicalize(candidate)
+                if key in visited:
+                    continue
+                visited.add(key)
                 page, careers_url = await reader.read(candidate, website)
                 if not page or canonicalize(careers_url) == canonicalize(final):
                     continue
+                found_careers = True
                 updated["careers_url"] = careers_url
+                extracted = extract(careers_url, page)
+                # Some employers put the openings index one hop below a recruiting landing page.
+                next_indexes = [
+                    link
+                    for link in extracted.careers_links
+                    if same_site(careers_url, link)
+                    and canonicalize(link) not in visited
+                    and canonicalize(link) != canonicalize(final)
+                ]
+                candidates[0:0] = next_indexes
                 jobs = verified_jobs(page, careers_url, company_id)
                 details = [
                     link
-                    for link, _ in extract(careers_url, page).links
+                    for link, _ in extracted.links
                     if same_site(careers_url, link)
                     and _CAREER.search(urlsplit(link).path)
                     and urlsplit(link).path.rstrip("/").count("/") >= 2
                     and link.rstrip("/") != careers_url.rstrip("/")
                 ]
-                if not details and not jobs:
+                if (
+                    not details
+                    and not jobs
+                    and not next_indexes
+                    and not sitemap_checked
+                ):
+                    sitemap_checked = True
                     sitemap, _ = await reader.read(
                         urljoin(careers_url, "/sitemap.xml"), website
                     )
                     details = sitemap_details(sitemap, careers_url)
-                for detail in details[:3]:
+                labels = dict(extracted.links)
+                details.sort(
+                    key=lambda link: research_priority(
+                        f"{urlsplit(link).path} {labels.get(link, '')}", profile or {}
+                    ),
+                    reverse=True,
+                )
+                for detail in details[:detail_budget]:
+                    detail_budget -= 1
                     body, final_detail = await reader.read(detail, website)
                     if (
                         body
@@ -378,24 +489,50 @@ async def inspect_lead(
                         == urlsplit(careers_url).hostname
                     ):
                         jobs.extend(verified_jobs(body, final_detail, company_id))
-                return (
-                    updated,
-                    list({job["ats_job_id"]: job for job in jobs}.values()),
-                    "Careers page found",
-                )
+                if jobs:
+                    return (
+                        updated,
+                        list({job["ats_job_id"]: job for job in jobs}.values()),
+                        "Careers page found",
+                    )
+            if found_careers:
+                return updated, [], "Careers page found"
     except TimeoutError:
         return updated, [], "Employer check timed out"
     return updated, [], "No employer-owned careers page verified"
 
 
-async def discover_employers() -> dict:
+async def discover_employers(profile: dict | None = None) -> dict:
     db = supabase()
     events = []
     async with Fetcher(
         concurrency=_BATCH, per_host=1, timeout=5, gate=HostGate(per_host=1)
     ) as fetcher:
         reader = EmployerReader(fetcher)
-        page, result = await reader.read(DIRECTORY, DIRECTORY)
+        # Independent sources share the network gate and cannot cancel a healthy source.
+        source_results = await asyncio.gather(
+            reader.read(DIRECTORY, DIRECTORY),
+            asyncio.wait_for(github_leads(reader), timeout=16),
+            asyncio.wait_for(
+                check_research_postings(reader, profile or {}, db), timeout=30
+            ),
+            return_exceptions=True,
+        )
+        directory, github, research = source_results
+        page, result = (
+            ("", "source unavailable")
+            if isinstance(directory, Exception)
+            else directory
+        )
+        if isinstance(research, Exception):
+            research = {
+                "events": [
+                    {
+                        "message": f"Job-link research unavailable ({type(research).__name__})"
+                    }
+                ]
+            }
+        events.extend(research.get("events", []))
         new_leads = 0
         leads = directory_leads(page) if page else []
         if leads:
@@ -418,6 +555,39 @@ async def discover_employers() -> dict:
                     "url": DIRECTORY,
                 }
             )
+        if isinstance(github, Exception):
+            events.append(
+                {
+                    "message": f"GitHub employer search unavailable ({type(github).__name__})"
+                }
+            )
+        elif github:
+            added = (
+                db.table(LEADS)
+                .upsert(github, on_conflict="domain", ignore_duplicates=True)
+                .execute()
+                .data
+                or []
+            )
+            new_leads += len(added)
+            events.append(
+                {
+                    "message": f"GitHub Pune organizations: {len(github)} employer leads, {len(added)} new"
+                }
+            )
+            events.extend(
+                {
+                    "message": f"Discovered employer: {lead['company_name']}",
+                    "url": lead["source_url"],
+                }
+                for lead in added
+            )
+        else:
+            events.append(
+                {
+                    "message": "GitHub search found no eligible employer websites in this batch"
+                }
+            )
         queue = (
             db.table(LEADS)
             .select("*")
@@ -431,7 +601,7 @@ async def discover_employers() -> dict:
         )
         referrals = []
         results = await asyncio.gather(
-            *(inspect_lead(reader, lead, referrals) for lead in queue),
+            *(inspect_lead(reader, lead, referrals, profile) for lead in queue),
             return_exceptions=True,
         )
     if referrals:
@@ -451,7 +621,7 @@ async def discover_employers() -> dict:
                     "url": lead["source_url"],
                 }
             )
-    verified = 0
+    verified = research.get("discovered_jobs", 0)
     career_pages = 0
     for lead, outcome in zip(queue, results, strict=True):
         if isinstance(outcome, BaseException):
@@ -500,5 +670,10 @@ async def discover_employers() -> dict:
         "leads_checked": len(queue),
         "careers_found": career_pages,
         "discovered_jobs": verified,
-        "discovery_failed": not page or not leads,
+        "research_checked": research.get("research_checked", 0),
+        "discovery_failed": not (
+            leads
+            or (isinstance(github, list) and github)
+            or research.get("research_checked")
+        ),
     }

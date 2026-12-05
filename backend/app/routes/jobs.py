@@ -43,7 +43,18 @@ async def _scan_jobs(user_id: str, scan: dict) -> None:
                 if not settings.job_scan_scheduler_token:
                     return {}
                 try:
-                    return await discover_employers()
+                    rows = (
+                        supabase()
+                        .table("profiles")
+                        .select(
+                            "target_roles,seniority,location,locations,work_authorization"
+                        )
+                        .eq("user_id", user_id)
+                        .limit(1)
+                        .execute()
+                        .data
+                    )
+                    return await discover_employers(rows[0] if rows else {})
                 except Exception as exc:
                     log.warning("Employer discovery failed: %s", type(exc).__name__)
                     return {
@@ -64,7 +75,9 @@ async def _scan_jobs(user_id: str, scan: dict) -> None:
                 jobs_verified=report["jobs"] + found.get("discovered_jobs", 0),
                 **found,
             )
-            if not report["sources_ok"] and not scan.get("careers_found"):
+            if not report["sources_ok"] and not (
+                scan.get("careers_found") or scan.get("discovered_jobs")
+            ):
                 scan["status"] = "failed"
                 return
             scan["events"].append(
@@ -77,6 +90,19 @@ async def _scan_jobs(user_id: str, scan: dict) -> None:
                 else "partial",
                 matches=matches["matched"],
             )
+            if settings.job_scan_scheduler_token:
+                try:
+                    new = (
+                        supabase()
+                        .table("matches")
+                        .select("id", count="exact", head=True)
+                        .eq("user_id", user_id)
+                        .gte("created_at", scan["started_at"])
+                        .execute()
+                    )
+                    scan["new_matches"] = new.count
+                except Exception as exc:
+                    log.warning("New match count unavailable: %s", type(exc).__name__)
             scan["events"].append(
                 {"message": f"Shortlist updated · {matches['matched']} matches"}
             )

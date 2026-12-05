@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from ..core.logging import log
 from ..core.supabase import single_or_none, supabase
+from ..lib.role_duties import alternate_duty, experience_requirements, sales_first
 
 
 def days_old(posting: dict, now: datetime | None = None) -> int:
@@ -61,6 +62,8 @@ def title_match(
     normalized_title = _words(title or "")
     for role in target_roles:
         words = _words(role)
+        if sales_first(words, description):
+            continue
         if words and f" {words} " in f" {normalized_title} ":
             return True, role
         if _GENAI_AUTOMATION_ROLE.fullmatch(words) and _GENAI_ENGINEER.fullmatch(
@@ -69,6 +72,10 @@ def title_match(
             text = _text(description)
             if re.search(r"\bautomation\b", text) and _GENAI_BUILD.search(text):
                 return True, role
+    text = _text(description)
+    for role in target_roles:
+        if alternate_duty(normalized_title, _words(role), text):
+            return True, role
     return (True, None) if not target_roles else (False, None)
 
 
@@ -94,39 +101,6 @@ _SENIOR_TITLE = re.compile(
 _INTERNSHIP = re.compile(
     r"\b(?:intern|internship|apprentice|apprenticeship)\b", re.IGNORECASE
 )
-_EXPERIENCE = re.compile(
-    r"\b(\d{1,2})(?:\s*(?:[–-]|to)\s*\d{1,2})?\s*\+?\s*years?\s+"
-    r"(?:of\s+)?(?:(?:relevant|professional|work|hands-on|industry|software|"
-    r"engineering|development|technical|product|backend|frontend|full-stack|"
-    r"platform|architecture|commercial|applied|ai|ml|data|machine|learning)\s+){0,6}"
-    r"experience\b",
-    re.IGNORECASE,
-)
-_EXPERIENCE_HEADING = re.compile(
-    r"\b(?:(?P<optional>preferred qualifications?|nice to have|bonus points?|"
-    r"optional qualifications?)|requirements|minimum qualifications?|"
-    r"required qualifications?|qualifications|what you bring|"
-    r"what we(?:'re| are) looking for)\b\s*:?"
-)
-_EMPLOYER_EXPERIENCE = re.compile(
-    r"\b(?:our|the) (?:engineering )?(?:team|company|founders?|leadership|"
-    r"engineers|employees) (?:has|have|brings?|combined with|with)\b[^.!?;]{0,45}$"
-)
-
-
-def _required_experience(text: str, match: re.Match[str]) -> bool:
-    if re.match(
-        r"\s*(?:(?:is|would be) )?(?:preferred|a plus|nice to have)\b",
-        text[match.end() :],
-    ):
-        return False
-    clause = re.split(r"[.!?;]", text[max(0, match.start() - 96) : match.start()])[-1]
-    if _EMPLOYER_EXPERIENCE.search(clause):
-        return False
-    if re.search(r"\b(?:required|minimum|must have|at least)\b[^,]{0,25}$", clause):
-        return True
-    headings = list(_EXPERIENCE_HEADING.finditer(text, 0, match.start()))
-    return not headings or not headings[-1].group("optional")
 
 
 def _text(description: str) -> str:
@@ -192,8 +166,8 @@ def _level_ok(title: str, description: str, seniority: str) -> bool:
     if _SENIOR_TITLE.search(title):
         return False
     text = _text(description)
-    for match in _EXPERIENCE.finditer(text):
-        if int(match.group(1)) >= 4 and _required_experience(text, match):
+    for match in experience_requirements(text):
+        if int(match.group(1)) >= 4:
             return False
     return True
 
@@ -315,10 +289,17 @@ def score_posting(
             0.799 if geography == "Global" else 0.899 if geography == "India" else 1.0
         )
         score = round(score + (ceiling - score) * weight, 3)
+    normalized_title = _words(posting.get("title") or "")
+    duty = None
+    if role and f" {_words(role)} " not in f" {normalized_title} ":
+        duty = alternate_duty(
+            normalized_title, _words(role), _text(posting.get("jd_text") or "")
+        )
     return {
         "score": score,
         "reasons_json": {
-            "rule": "title_keyword",
+            "rule": "role_duties" if duty else "title_keyword",
+            "duty_evidence": duty,
             "role": role,
             "competition": comp,
             "resume_terms_in_posting": overlap,

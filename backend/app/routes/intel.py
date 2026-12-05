@@ -64,7 +64,10 @@ async def brief(user_id: str, uid: str = Depends(current_user_id)):
         r = m.get("reasons_json") or {}
         why = []
         if r.get("role"):
-            why.append(f"Role title matches {r['role']}")
+            if r.get("rule") == "role_duties" and r.get("duty_evidence"):
+                why.append(f"Employer duty matches {r['role']}: {r['duty_evidence']}")
+            else:
+                why.append(f"Role matches {r['role']}")
         if r.get("competition") is not None:
             why.append(f"competition {r['competition']:.2f}")
         why.append(f"score {m['score']:.2f}")

@@ -13,7 +13,7 @@ export function WhyPanel({ match }: { match: any }) {
     ["Hiring Momentum", c.momentum ?? "—"],
   ];
   const edge = [
-    r.role && `Strong skill overlap (${r.role})`,
+    r.role && (r.duty_evidence ? `Employer duty: ${r.duty_evidence}` : `Matches role preference (${r.role})`),
     r.requirements && `${r.requirements} requirements covered`,
     p.posted_at && "Recently posted",
     c.team_size && c.team_size < 200 && "Small hiring team",
