@@ -72,6 +72,7 @@ def test_scan_requires_sign_in():
     with TestClient(app) as client:
         for method in ("GET", "POST", "DELETE"):
             assert client.request(method, "/job-scan").status_code == 401
+        assert client.get("/job-scan/logs").status_code == 401
 
 
 @pytest.mark.asyncio
@@ -95,3 +96,18 @@ async def test_scheduler_requires_its_own_token_and_only_starts_due_owner(monkey
     result.data = [{"user_id": "due-owner"}]
     assert await jobs.kick_job_scan("worker-test-token") == {"status": "started"}
     start.assert_called_once_with("due-owner")
+
+
+@pytest.mark.asyncio
+async def test_scan_history_queries_the_signed_in_owner_only(monkeypatch):
+    monkeypatch.setattr(jobs.settings, "job_scan_scheduler_token", "worker-test-token")
+    db = MagicMock()
+    monkeypatch.setattr(jobs, "supabase", lambda: db)
+    query = db.table.return_value.select.return_value
+    query.eq.return_value.order.return_value.limit.return_value.execute.return_value.data = [
+        {"report": {"status": "complete", "matches": 1}}
+    ]
+    assert await jobs.job_scan_logs("current-owner") == [
+        {"status": "complete", "matches": 1}
+    ]
+    query.eq.assert_called_once_with("user_id", "current-owner")

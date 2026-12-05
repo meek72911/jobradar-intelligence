@@ -14,6 +14,7 @@ from ..core.logging import log
 from ..core.supabase import supabase
 from ..workers.direct_careers import scan_employer_careers
 from ..workers.matching import run_matching
+from ..workers.rolling_discovery import discover_employers
 
 router = APIRouter()
 _scans: OrderedDict[str, dict] = OrderedDict()
@@ -22,6 +23,7 @@ _scan_owner: str | None = None
 _next_scan_at = 0.0
 _SUBSCRIPTIONS = "job_scan_subscriptions"
 _SCAN_INTERVAL = timedelta(hours=6)
+_HISTORY = "job_scan_history"
 
 
 def _schedule(user_id: str) -> str:
@@ -35,19 +37,47 @@ def _schedule(user_id: str) -> str:
 async def _scan_jobs(user_id: str, scan: dict) -> None:
     try:
         async with asyncio.timeout(90):
-            report = await scan_employer_careers()
+
+            async def discovery():
+                if not settings.job_scan_scheduler_token:
+                    return {}
+                try:
+                    return await discover_employers()
+                except Exception as exc:
+                    log.warning("Employer discovery failed: %s", type(exc).__name__)
+                    return {
+                        "discovery_failed": True,
+                        "events": [
+                            {
+                                "message": "Employer discovery failed; saved matches are still available."
+                            }
+                        ],
+                    }
+
+            report, found = await asyncio.gather(scan_employer_careers(), discovery())
+            scan["events"].extend(report.get("events", []))
+            scan["events"].extend(found.pop("events", []))
             scan.update(
                 sources_checked=report["sources_ok"],
                 sources_total=report["sources"],
-                jobs_verified=report["jobs"],
+                jobs_verified=report["jobs"] + found.get("discovered_jobs", 0),
+                **found,
             )
-            if not report["sources_ok"]:
+            if not report["sources_ok"] and not scan.get("careers_found"):
                 scan["status"] = "failed"
                 return
+            scan["events"].append(
+                {"message": "Ranking verified roles against your profile"}
+            )
             matches = await run_matching(user_id)
             scan.update(
-                status="complete" if report["status"] == "ok" else "partial",
+                status="complete"
+                if report["status"] == "ok" and not scan.get("discovery_failed")
+                else "partial",
                 matches=matches["matched"],
+            )
+            scan["events"].append(
+                {"message": f"Shortlist updated · {matches['matched']} matches"}
             )
     except asyncio.CancelledError:
         scan["status"] = "stopped"
@@ -55,8 +85,20 @@ async def _scan_jobs(user_id: str, scan: dict) -> None:
     except Exception as exc:
         log.warning("Job scan failed: %s", type(exc).__name__)
         scan["status"] = "failed"
+        scan["events"].append({"message": "Scan could not finish"})
     finally:
         scan["finished_at"] = datetime.now(timezone.utc).isoformat()
+        if settings.job_scan_scheduler_token:
+            try:
+                supabase().table(_HISTORY).upsert(
+                    {
+                        "user_id": user_id,
+                        "started_at": scan["started_at"],
+                        "report": scan,
+                    }
+                ).execute()
+            except Exception as exc:
+                log.warning("Could not save scan history: %s", type(exc).__name__)
         if "next_scan_at" in scan and scan["status"] != "stopped":
             try:
                 supabase().table(_SUBSCRIPTIONS).update({"last_scan": scan}).eq(
@@ -95,6 +137,23 @@ async def job_scan(uid: str = Depends(current_user_id)) -> dict:
     }
 
 
+@router.get("/job-scan/logs")
+async def job_scan_logs(uid: str = Depends(current_user_id)) -> list[dict]:
+    if not settings.job_scan_scheduler_token:
+        return []
+    rows = (
+        supabase()
+        .table(_HISTORY)
+        .select("report")
+        .eq("user_id", uid)
+        .order("started_at", desc=True)
+        .limit(8)
+        .execute()
+        .data
+    )
+    return [row["report"] for row in rows or []]
+
+
 @router.post("/job-scan", status_code=202)
 async def start_job_scan(uid: str = Depends(current_user_id)) -> dict:
     return _start_scan(uid)
@@ -109,7 +168,13 @@ def _start_scan(uid: str) -> dict:
     now = monotonic()
     if now < _next_scan_at:
         raise HTTPException(429, "Wait a minute between scans.")
-    scan = {"status": "running", "started_at": datetime.now(timezone.utc).isoformat()}
+    scan = {
+        "status": "running",
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "events": [
+            {"message": "Checking known careers pages and looking for more employers"}
+        ],
+    }
     if settings.job_scan_scheduler_token:
         scan.update(auto_scan=True, next_scan_at=_schedule(uid))
     _next_scan_at = now + 60

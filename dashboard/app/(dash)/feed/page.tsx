@@ -7,7 +7,12 @@ import { EmptyState } from "../../../components/ui";
 
 type Scan = {
   status: "idle" | "running" | "complete" | "partial" | "failed" | "stopped";
+  started_at?: string;
   finished_at?: string;
+  events?: { message: string; url?: string }[];
+  new_employer_leads?: number;
+  leads_checked?: number;
+  careers_found?: number;
   sources_checked?: number;
   sources_total?: number;
   jobs_verified?: number;
@@ -27,11 +32,29 @@ function scanMessage(scan: Scan) {
     case "running": return "Checking employer careers pages…";
     case "complete":
     case "partial":
-      return `${scan.sources_checked}/${scan.sources_total} employers checked · ${scan.jobs_verified} open roles verified · ${scan.matches} shortlist matches${scan.status === "partial" ? ". Some sources could not be checked." : ""}`;
+      return [
+        `${scan.jobs_verified ?? 0} open roles verified`,
+        `${scan.matches ?? 0} shortlist matches`,
+        ...(scan.leads_checked ? [`${scan.leads_checked} employer leads checked`] : []),
+      ].join(" · ") + (scan.status === "partial" ? ". See scan log for skipped sources." : "");
     case "failed": return "Last scan failed. Your earlier matches are still available.";
     case "stopped": return "Automatic scanning is off.";
     default: return "Scan employer careers pages and add matches to your shortlist.";
   }
+}
+
+function ScanEvents({ scan }: { scan: Scan }) {
+  if (!scan.events?.length) return null;
+  return (
+    <ul className="scan-events">
+      {scan.events.map(({ message, url }, index) => (
+        <li key={index}>
+          {message}
+          {url?.startsWith("https://") && <a href={url} target="_blank" rel="noreferrer" aria-label={`Source for ${message}`}>Source ↗</a>}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function Feed() {
@@ -41,6 +64,10 @@ export default function Feed() {
   const [visible, setVisible] = useState(30);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [scan, setScan] = useState<Scan>({ status: "idle" });
+  const [logOpen, setLogOpen] = useState(false);
+  const [history, setHistory] = useState<Scan[]>([]);
+  const [logState, setLogState] = useState<"loading" | "ready" | "error">("loading");
+  const [logAttempt, setLogAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -89,6 +116,26 @@ export default function Feed() {
     return () => { disposed = true; clearTimeout(timer); };
   }, [scan.status, scan.auto_scan, scan.finished_at, loadFeed]);
 
+  useEffect(() => {
+    if (!logOpen) return;
+    let disposed = false;
+    setLogState("loading");
+    apiFetch("/job-scan/logs").then(async (response) => {
+      if (!response.ok) throw new Error("Scan log unavailable");
+      const reports: Scan[] = await response.json();
+      if (!disposed) {
+        setHistory(reports);
+        setLogState("ready");
+      }
+    }).catch(() => {
+      if (!disposed) setLogState("error");
+    });
+    return () => { disposed = true; };
+  }, [logOpen, logAttempt, scan.finished_at]);
+
+  const lastScan = scan.events?.length ? scan : history[0];
+  const previousScans = history.filter((report) => report.started_at !== lastScan?.started_at);
+
   const scanning = scan.auto_scan || scan.status === "running";
 
   const controlScan = async () => {
@@ -127,6 +174,24 @@ export default function Feed() {
         {scan.auto_scan && scan.next_scan_at && <><br />Automatic scanning is on · next check after <time dateTime={scan.next_scan_at}>{new Date(scan.next_scan_at).toLocaleString()}</time></>}
       </p>
       {error && <p className="small error" role="alert">{error}</p>}
+      <details className="scan-log" onToggle={(event) => setLogOpen(event.currentTarget.open)}>
+        <summary>Scan log</summary>
+        {lastScan && (
+          <>
+            {lastScan.started_at && <time className="small muted" dateTime={lastScan.started_at}>{new Date(lastScan.started_at).toLocaleString()}</time>}
+            <ScanEvents scan={lastScan} />
+          </>
+        )}
+        {logState === "loading" && <div className="skel" aria-label="Loading scan log" style={{ height: 24 }} />}
+        {logState === "error" && <p className="small">Couldn’t load scan history. <button className="btn" onClick={() => setLogAttempt((value) => value + 1)}>Retry</button></p>}
+        {logState === "ready" && !lastScan && <p className="small muted">Run a scan to see which employers were checked.</p>}
+        {previousScans.map((report) => (
+          <details className="scan-log-past" key={report.started_at}>
+            <summary>{report.started_at && new Date(report.started_at).toLocaleString()} · {report.status} · {report.matches ?? 0} matches</summary>
+            <ScanEvents scan={report} />
+          </details>
+        ))}
+      </details>
       <div className="row shortlist-filters">
         <input value={query} onChange={(event) => { setQuery(event.target.value); setVisible(30); }} placeholder="Filter shortlist" aria-label="Filter shortlist" />
         <button className={`chipbtn${savedOnly ? " on" : ""}`} aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setVisible(30); }}>Saved</button>

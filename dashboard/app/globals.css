@@ -729,3 +729,10 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
   box-shadow: 0 12px 32px #0006;
 }
 .manual-more .btn { margin: 8px 4px; }
+
+.scan-log { padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: .875rem; }
+.scan-log summary { padding: 10px 0; cursor: pointer; }
+.scan-log-past { border-top: 1px solid var(--border); }
+.scan-events { margin: 4px 0 12px; padding-left: 18px; color: var(--muted); overflow-wrap: anywhere; }
+.scan-events li + li { margin-top: 6px; }
+.scan-events a { margin-left: 8px; text-decoration: underline; white-space: nowrap; }

@@ -281,6 +281,14 @@ async def scan_employer_careers() -> dict:
     tmlc = await run_direct_careers_discovery(apply=True)
     count = tmlc["sources_ok"]
     jobs = tmlc["jobs"]
+    events = [
+        {
+            "message": f"{COMPANY}: {jobs} roles verified"
+            if count
+            else f"{COMPANY}: check failed",
+            "url": ROOT + "/",
+        }
+    ]
     sources = (
         (VEBIX_COMPANY_ID, "Vebix Automation", VEBIX_ROOT + "/careers", collect_vebix),
         (KYVO_COMPANY_ID, "Kyvo", KYVO_ROOT + "/careers/", collect_kyvo),
@@ -315,14 +323,22 @@ async def scan_employer_careers() -> dict:
                 ).in_("ats_job_id", [job["ats_job_id"] for job in closed]).execute()
             count += 1
             jobs += len(opened)
+            events.append(
+                {
+                    "message": f"{name}: {len(opened)} roles verified · {len(closed)} confirmed closed",
+                    "url": careers_url,
+                }
+            )
         except Exception as exc:
             log.warning("%s careers scan failed: %s", name, type(exc).__name__)
+            events.append({"message": f"{name}: check failed", "url": careers_url})
     total = len(sources) + 1
     return {
         "status": "ok" if count == total else "partial" if count else "failed",
         "sources": total,
         "sources_ok": count,
         "jobs": jobs,
+        "events": events,
     }
 
 
