@@ -127,12 +127,23 @@ export default function Feed() {
       </p>
       {error && <p className="small error" role="alert">{error}</p>}
       <div className="row shortlist-filters">
-        <input value={query} onChange={(event) => { setQuery(event.target.value); setVisible(30); }} placeholder="Search your jobs" aria-label="Search your jobs" />
+        <input value={query} onChange={(event) => { setQuery(event.target.value); setVisible(30); }} placeholder="Filter shortlist" aria-label="Filter shortlist" />
         <button className={`chipbtn${savedOnly ? " on" : ""}`} aria-pressed={savedOnly} onClick={() => { setSavedOnly(!savedOnly); setVisible(30); }}>Saved</button>
       </div>
       {state === "loading" && <div className="skel" aria-label="Loading jobs" style={{ height: 100 }} />}
       {state === "error" && <div className="error">Couldn’t load your jobs. <button className="btn" onClick={loadFeed}>Retry</button></div>}
-      {state === "ready" && filtered.length === 0 && <EmptyState title="No jobs in this view" hint={savedOnly || query ? "Clear your filters to see more." : "Start a scan to look for matches."} />}
+      {state === "ready" && filtered.length === 0 && (
+        <>
+          <EmptyState title={savedOnly || query.trim() ? "No jobs match these filters" : "No shortlist matches"} hint="Start scan checks employer pages using your profile preferences." />
+          {(savedOnly || query.trim()) && (
+            <div className="shortlist-reset">
+              <button className="btn" onClick={() => { setQuery(""); setSavedOnly(false); setVisible(30); }}>
+                {items.some((match) => match.status !== "skipped") ? "Show all matches" : "Clear filters"}
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {state === "ready" && filtered.slice(0, visible).map((match) => (
         <JobCard key={match.id} match={match} onStatusChange={(status) => setItems((rows) => rows.map((row) => row.id === match.id ? { ...row, status } : row))} />
       ))}

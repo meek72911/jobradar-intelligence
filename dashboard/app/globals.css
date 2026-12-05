@@ -699,12 +699,17 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
 .shortlist-heading { flex-wrap: wrap; gap: 10px; }
 .shortlist-heading h1 { margin: 0; }
 .shortlist-filters { margin: 18px 0 14px; }
-.shortlist-filters input { flex: 1; min-width: 0; }
+.shortlist-filters input {
+  flex: 1; min-width: 0; min-height: 40px; padding: 8px 12px;
+  background: var(--surface); color: var(--text); font: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.shortlist-reset { display: flex; justify-content: center; margin-top: 8px; }
 .manual-more { margin: 0 8px; }
 .manual-more summary { cursor: pointer; padding: 9px 6px; color: var(--muted); }
 .manual-more .btn { margin: 8px 4px; }
 @media (max-width: 768px) {
-  .manual-shell { grid-template-columns: minmax(0, 1fr); }
+  .manual-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .manual-shell .sidebar {
     display: flex; align-items: center; flex-direction: row; flex-wrap: wrap;
     position: static; height: auto; padding: 8px 12px; gap: 3px 10px;
