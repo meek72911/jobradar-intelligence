@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     upstash_redis_url: str = "redis://localhost:6379"
     openrouter_api_key: str = ""
     supabase_jwt_secret: str = ""
+    job_scan_scheduler_token: str = ""
     openrouter_model: str = "x-ai/grok-4"
     embedding_model: str = "text-embedding-3-small"
 

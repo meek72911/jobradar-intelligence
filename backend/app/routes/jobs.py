@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import asyncio
 from collections import OrderedDict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from secrets import compare_digest
 from time import monotonic
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 
 from ..core.auth import current_user_id, require_user
+from ..core.config import settings
 from ..core.logging import log
+from ..core.supabase import supabase
 from ..workers.direct_careers import scan_employer_careers
 from ..workers.matching import run_matching
 
@@ -17,6 +20,16 @@ _scans: OrderedDict[str, dict] = OrderedDict()
 _scan_task: asyncio.Task | None = None
 _scan_owner: str | None = None
 _next_scan_at = 0.0
+_SUBSCRIPTIONS = "job_scan_subscriptions"
+_SCAN_INTERVAL = timedelta(hours=6)
+
+
+def _schedule(user_id: str) -> str:
+    due = (datetime.now(timezone.utc) + _SCAN_INTERVAL).isoformat()
+    supabase().table(_SUBSCRIPTIONS).upsert(
+        {"user_id": user_id, "next_scan_at": due}, on_conflict="user_id"
+    ).execute()
+    return due
 
 
 async def _scan_jobs(user_id: str, scan: dict) -> None:
@@ -44,15 +57,50 @@ async def _scan_jobs(user_id: str, scan: dict) -> None:
         scan["status"] = "failed"
     finally:
         scan["finished_at"] = datetime.now(timezone.utc).isoformat()
+        if "next_scan_at" in scan and scan["status"] != "stopped":
+            try:
+                supabase().table(_SUBSCRIPTIONS).update({"last_scan": scan}).eq(
+                    "user_id", user_id
+                ).eq("next_scan_at", scan["next_scan_at"]).execute()
+            except Exception as exc:
+                log.warning("Could not save scan status: %s", type(exc).__name__)
 
 
 @router.get("/job-scan")
 async def job_scan(uid: str = Depends(current_user_id)) -> dict:
-    return _scans.get(uid, {"status": "idle"})
+    if not settings.job_scan_scheduler_token:
+        return _scans.get(uid, {"status": "idle"})
+    rows = (
+        supabase()
+        .table(_SUBSCRIPTIONS)
+        .select("next_scan_at,last_scan")
+        .eq("user_id", uid)
+        .limit(1)
+        .execute()
+        .data
+    )
+    if not rows:
+        return {"status": "stopped"}
+    subscription = rows[0]
+    current = _scans.get(uid)
+    result = (
+        current
+        if current and current.get("next_scan_at") == subscription["next_scan_at"]
+        else subscription.get("last_scan")
+    )
+    return {
+        **(result or {"status": "idle"}),
+        "auto_scan": True,
+        "next_scan_at": subscription["next_scan_at"],
+    }
 
 
 @router.post("/job-scan", status_code=202)
 async def start_job_scan(uid: str = Depends(current_user_id)) -> dict:
+    return _start_scan(uid)
+
+
+def _start_scan(uid: str) -> dict:
     global _scan_task, _scan_owner, _next_scan_at
     if _scan_task is not None and not _scan_task.done():
         if uid == _scan_owner:
@@ -61,8 +109,10 @@ async def start_job_scan(uid: str = Depends(current_user_id)) -> dict:
     now = monotonic()
     if now < _next_scan_at:
         raise HTTPException(429, "Wait a minute between scans.")
-    _next_scan_at = now + 60
     scan = {"status": "running", "started_at": datetime.now(timezone.utc).isoformat()}
+    if settings.job_scan_scheduler_token:
+        scan.update(auto_scan=True, next_scan_at=_schedule(uid))
+    _next_scan_at = now + 60
     _scans[uid] = scan
     _scans.move_to_end(uid)
     if len(_scans) > 64:
@@ -75,6 +125,10 @@ async def start_job_scan(uid: str = Depends(current_user_id)) -> dict:
 @router.delete("/job-scan")
 async def stop_job_scan(uid: str = Depends(current_user_id)) -> dict:
     scan = _scans.get(uid)
+    if settings.job_scan_scheduler_token:
+        supabase().table(_SUBSCRIPTIONS).delete().eq("user_id", uid).execute()
+        if scan is None:
+            return {"status": "stopped"}
     if scan is None:
         return {"status": "idle"}
     if uid == _scan_owner and _scan_task is not None and not _scan_task.done():
@@ -82,7 +136,32 @@ async def stop_job_scan(uid: str = Depends(current_user_id)) -> dict:
         scan.update(
             status="stopped", finished_at=datetime.now(timezone.utc).isoformat()
         )
-    return scan
+    return {**scan, "status": "stopped", "auto_scan": False, "next_scan_at": None}
+
+
+@router.post("/job-scan/kick")
+async def kick_job_scan(x_job_scan_token: str = Header(default="")) -> dict:
+    token = settings.job_scan_scheduler_token
+    if not token or not compare_digest(x_job_scan_token.encode(), token.encode()):
+        raise HTTPException(401, "Invalid scheduler credential")
+    if (
+        _scan_task is not None and not _scan_task.done()
+    ) or monotonic() < _next_scan_at:
+        return {"status": "busy"}
+    due = (
+        supabase()
+        .table(_SUBSCRIPTIONS)
+        .select("user_id")
+        .lte("next_scan_at", datetime.now(timezone.utc).isoformat())
+        .order("next_scan_at")
+        .limit(1)
+        .execute()
+        .data
+    )
+    if not due:
+        return {"status": "idle"}
+    _start_scan(due[0]["user_id"])
+    return {"status": "started"}
 
 
 @router.post("/sourcing/run")

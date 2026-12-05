@@ -705,21 +705,27 @@ a.btn.primary { background: var(--accent); border-color: var(--accent); color: #
   border: 1px solid var(--border); border-radius: var(--radius-sm);
 }
 .shortlist-reset { display: flex; justify-content: center; margin-top: 8px; }
-.manual-more { margin: 0 8px; }
-.manual-more summary { cursor: pointer; padding: 9px 6px; color: var(--muted); }
-.manual-more .btn { margin: 8px 4px; }
-@media (max-width: 768px) {
-  .manual-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .manual-shell .sidebar {
-    display: flex; align-items: center; flex-direction: row; flex-wrap: wrap;
-    position: static; height: auto; padding: 8px 12px; gap: 3px 10px;
-  }
-  .manual-shell .brand { padding: 4px 0; margin: 0; }
-  .manual-navigation { display: flex; gap: 2px; }
-  .manual-navigation .navlink { min-height: 38px; padding: 6px 8px; }
-  .manual-navigation svg { display: none; }
-  .manual-more { margin: 0; }
-  .manual-more[open] { flex-basis: 100%; }
-  .manual-more > div { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-  .manual-shell .content { padding: 16px; }
+.manual-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.manual-shell .sidebar {
+  flex-direction: row; align-items: center; justify-content: space-between;
+  position: relative; z-index: 5; height: auto; padding: 8px 16px;
+  border-right: 0; border-bottom: 1px solid var(--border);
 }
+.manual-shell .brand { align-items: center; padding: 0; margin: 0; }
+.manual-shell .content { padding: 16px; margin: 0 auto; }
+.manual-more { position: relative; }
+.manual-more summary {
+  display: grid; place-items: center; list-style: none; cursor: pointer;
+  width: 44px; height: 44px; color: var(--text); border-radius: var(--radius-sm);
+}
+.manual-more summary::-webkit-details-marker { display: none; }
+.manual-more summary:hover, .manual-more[open] summary { background: var(--surface); }
+.menu-icon { display: grid; gap: 4px; }
+.menu-icon i { display: block; width: 19px; height: 2px; background: currentColor; }
+.manual-more nav {
+  position: absolute; right: 0; top: calc(100% + 5px);
+  width: min(230px, 85vw); max-height: 70dvh; overflow-y: auto; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 12px 32px #0006;
+}
+.manual-more .btn { margin: 8px 4px; }

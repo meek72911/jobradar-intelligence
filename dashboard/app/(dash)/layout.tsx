@@ -150,13 +150,20 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
           </span>
         </div>
         {manualMode ? <>
-          <nav className="manual-navigation" aria-label="Main navigation">{renderNav(QUICK_LINKS)}</nav>
-          <details className="manual-more">
-            <summary>More</summary>
-            <div>{renderNav(GROUP_MAIN.filter(({ href }) => href !== "/feed" && href !== "/tracker"))}
+          <details className="manual-more" onKeyDown={(event) => {
+            if (event.key === "Escape" && event.currentTarget.open) {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}>
+            <summary aria-label="Menu"><span className="menu-icon" aria-hidden="true"><i /><i /><i /></span></summary>
+            <nav aria-label="Main navigation">
+            {renderNav(QUICK_LINKS)}
+            <div className="navsep" />
+            {renderNav(GROUP_MAIN.filter(({ href }) => href !== "/feed" && href !== "/tracker"))}
             {renderNav(GROUP_BUILD)}
             {renderNav(GROUP_SYSTEM.filter(({ href }) => href !== "/settings"))}
-            <button className="btn small" onClick={signOut}>Sign out</button></div>
+            <button className="btn small" onClick={signOut}>Sign out</button></nav>
           </details>
         </> : <>
         {renderNav(GROUP_MAIN)}

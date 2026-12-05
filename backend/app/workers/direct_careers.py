@@ -22,6 +22,8 @@ COMPANY = "The Machine Learning Company"
 COMPANY_ID = str(uuid5(NAMESPACE_URL, "jobradar:direct-careers:tmlc.in"))
 VEBIX_ROOT = "https://vebixautomation.com"
 VEBIX_COMPANY_ID = "c6f7b735-4388-5dd8-9e65-aa0cb0f317a1"
+KYVO_ROOT = "https://kyvo-ai.com"
+KYVO_COMPANY_ID = "a4195c5a-c358-59ab-9c8d-cdb34f8aa51d"
 AGENT = "JobRadar/1.0"
 MAX_BODY = 750_000
 MAX_ROLES = 20
@@ -117,7 +119,7 @@ async def _read(
             and (path in {"/careers", "/robots.txt"} or VEBIX_ROLE.fullmatch(path))
         )
     )
-    if not allowed:
+    if not allowed and not (root == KYVO_ROOT and path in {"/careers/", "/robots.txt"}):
         raise ValueError("Non-employer path")
     # Fixed hostname, redirects off, bounded read, no credentials or subrequests.
     async with client.stream("GET", root + path) as response:
@@ -224,45 +226,101 @@ async def collect_vebix(*, client: httpx.AsyncClient) -> tuple[list[dict], list[
     return opened, closed
 
 
+async def collect_kyvo(*, client: httpx.AsyncClient) -> tuple[list[dict], list[dict]]:
+    path = "/careers/"
+    careers_url = KYVO_ROOT + path
+    rules = RobotFileParser()
+    rules.parse(
+        (await _read(client, "/robots.txt", robots=True, root=KYVO_ROOT)).splitlines()
+    )
+    delay = max(rules.crawl_delay(AGENT) or 0, rules.crawl_delay("*") or 0, 1)
+    if (
+        not rules.can_fetch(AGENT, careers_url)
+        or delay > 10
+        or rules.request_rate(AGENT)
+        or rules.request_rate("*")
+    ):
+        raise ValueError("Kyvo careers policy does not allow this crawl")
+    await asyncio.sleep(delay)
+    return kyvo_records(await _read(client, path, root=KYVO_ROOT)), []
+
+
+def kyvo_records(page: str) -> list[dict]:
+    tree = html.fromstring(page)
+    cards = tree.xpath(
+        '//article[contains(concat(" ",normalize-space(@class)," ")," careers-role ")]'
+    )
+    if not 0 < len(cards) <= MAX_ROLES or not tree.xpath('//form[@id="careersForm"]'):
+        raise ValueError("Unknown Kyvo careers layout")
+    records = []
+    for card in cards:
+        key = card.get("id", "")
+        title = " ".join(card.xpath(".//h3/text()")).strip()
+        metadata = card.xpath('.//ul[@aria-label="Role details"]/li/text()')
+        if not re.fullmatch(r"role-[a-z0-9-]+", key) or not title or len(metadata) != 3:
+            raise ValueError("Unknown Kyvo vacancy details")
+        body = " ".join(card.text_content().split())
+        if not card.xpath('.//a[@href="#apply"]') or CLOSED.search(body):
+            continue
+        base = KYVO_ROOT + "/careers/"
+        # Keep the ID of the role already imported from the employer's careers page.
+        stable_url = base if key == "role-ai-ml-engineer" else f"{base}#{key}"
+        record = _job(
+            KYVO_COMPANY_ID,
+            stable_url,
+            title,
+            metadata[1],
+            f"{body} {metadata[2]} of experience",
+        )
+        records.append({**record, "url": f"{base}#{key}"})
+    return records
+
+
 async def scan_employer_careers() -> dict:
     """Run each approved source independently; a broken snapshot cannot close a job."""
     tmlc = await run_direct_careers_discovery(apply=True)
     count = tmlc["sources_ok"]
     jobs = tmlc["jobs"]
-    try:
-        async with httpx.AsyncClient(
-            headers={"User-Agent": AGENT}, follow_redirects=False, timeout=8
-        ) as client:
-            opened, closed = await collect_vebix(client=client)
-        db = supabase()
-        db.table("companies").upsert(
-            {
-                "id": VEBIX_COMPANY_ID,
-                "name": "Vebix Automation",
-                "ats_type": "unknown",
-                "source": "direct-careers",
-                "careers_url": VEBIX_ROOT + "/careers",
-            },
-            on_conflict="id",
-            ignore_duplicates=True,
-        ).execute()
-        if opened:
-            now = datetime.now(timezone.utc).isoformat()
-            db.table("postings").upsert(
-                [stamp_seen(job, now) for job in opened],
-                on_conflict="company_id,ats_job_id",
+    sources = (
+        (VEBIX_COMPANY_ID, "Vebix Automation", VEBIX_ROOT + "/careers", collect_vebix),
+        (KYVO_COMPANY_ID, "Kyvo", KYVO_ROOT + "/careers/", collect_kyvo),
+    )
+    for company_id, name, careers_url, collect_source in sources:
+        try:
+            async with httpx.AsyncClient(
+                headers={"User-Agent": AGENT}, follow_redirects=False, timeout=8
+            ) as client:
+                opened, closed = await collect_source(client=client)
+            db = supabase()
+            db.table("companies").upsert(
+                {
+                    "id": company_id,
+                    "name": name,
+                    "ats_type": "unknown",
+                    "source": "direct-careers",
+                    "careers_url": careers_url,
+                },
+                on_conflict="id",
+                ignore_duplicates=True,
             ).execute()
-        if closed:
-            db.table("postings").update({"verification": "EXPIRED"}).eq(
-                "company_id", VEBIX_COMPANY_ID
-            ).in_("ats_job_id", [job["ats_job_id"] for job in closed]).execute()
-        count += 1
-        jobs += len(opened)
-    except Exception as exc:
-        log.warning("Vebix careers scan failed: %s", type(exc).__name__)
+            if opened:
+                now = datetime.now(timezone.utc).isoformat()
+                db.table("postings").upsert(
+                    [stamp_seen(job, now) for job in opened],
+                    on_conflict="company_id,ats_job_id",
+                ).execute()
+            if closed:
+                db.table("postings").update({"verification": "EXPIRED"}).eq(
+                    "company_id", company_id
+                ).in_("ats_job_id", [job["ats_job_id"] for job in closed]).execute()
+            count += 1
+            jobs += len(opened)
+        except Exception as exc:
+            log.warning("%s careers scan failed: %s", name, type(exc).__name__)
+    total = len(sources) + 1
     return {
-        "status": "ok" if count == 2 else "partial" if count else "failed",
-        "sources": 2,
+        "status": "ok" if count == total else "partial" if count else "failed",
+        "sources": total,
         "sources_ok": count,
         "jobs": jobs,
     }

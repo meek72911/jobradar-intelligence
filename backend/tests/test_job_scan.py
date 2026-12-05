@@ -1,6 +1,6 @@
 import asyncio
 from collections import OrderedDict
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi import HTTPException
@@ -72,3 +72,26 @@ def test_scan_requires_sign_in():
     with TestClient(app) as client:
         for method in ("GET", "POST", "DELETE"):
             assert client.request(method, "/job-scan").status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_scheduler_requires_its_own_token_and_only_starts_due_owner(monkeypatch):
+    monkeypatch.setattr(jobs.settings, "job_scan_scheduler_token", "worker-test-token")
+    db = MagicMock()
+    monkeypatch.setattr(jobs, "supabase", lambda: db)
+    start = MagicMock()
+    monkeypatch.setattr(jobs, "_start_scan", start)
+
+    with pytest.raises(HTTPException) as invalid:
+        await jobs.kick_job_scan("not-the-worker-token")
+    assert invalid.value.status_code == 401
+    db.table.assert_not_called()
+
+    due = db.table.return_value.select.return_value.lte.return_value
+    result = due.order.return_value.limit.return_value.execute.return_value
+    result.data = []
+    assert await jobs.kick_job_scan("worker-test-token") == {"status": "idle"}
+    start.assert_not_called()
+    result.data = [{"user_id": "due-owner"}]
+    assert await jobs.kick_job_scan("worker-test-token") == {"status": "started"}
+    start.assert_called_once_with("due-owner")

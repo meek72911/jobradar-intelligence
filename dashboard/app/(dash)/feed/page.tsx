@@ -12,6 +12,8 @@ type Scan = {
   sources_total?: number;
   jobs_verified?: number;
   matches?: number;
+  auto_scan?: boolean;
+  next_scan_at?: string;
 };
 
 type Match = {
@@ -26,9 +28,9 @@ function scanMessage(scan: Scan) {
     case "complete":
     case "partial":
       return `${scan.sources_checked}/${scan.sources_total} employers checked · ${scan.jobs_verified} open roles verified · ${scan.matches} shortlist matches${scan.status === "partial" ? ". Some sources could not be checked." : ""}`;
-    case "failed": return "Scan failed. Your previous shortlist is still available.";
-    case "stopped": return "Scan stopped.";
-    default: return "Start a live check of TMLC and Vebix Automation careers pages.";
+    case "failed": return "Last scan failed. Your earlier matches are still available.";
+    case "stopped": return "Automatic scanning is off.";
+    default: return "Scan employer careers pages and add matches to your shortlist.";
   }
 }
 
@@ -64,7 +66,7 @@ export default function Feed() {
   }, [loadFeed]);
 
   useEffect(() => {
-    if (scan.status !== "running") return;
+    if (scan.status !== "running" && !scan.auto_scan) return;
     let disposed = false;
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
@@ -74,27 +76,26 @@ export default function Feed() {
         const next: Scan = await response.json();
         if (disposed) return;
         setError("");
-        if (next.status === "running") {
-          timer = setTimeout(poll, 2000);
-          return;
-        }
         setScan(next);
-        if (next.status === "complete" || next.status === "partial") void loadFeed();
+        if (next.finished_at !== scan.finished_at && (next.status === "complete" || next.status === "partial")) void loadFeed();
+        if (next.status === "running" || next.auto_scan) timer = setTimeout(poll, next.status === "running" ? 2000 : 60000);
       } catch {
         if (disposed) return;
         setError("Can’t check scan status. Retrying…");
         timer = setTimeout(poll, 5000);
       }
     }
-    timer = setTimeout(poll, 1500);
+    timer = setTimeout(poll, scan.status === "running" ? 1500 : 60000);
     return () => { disposed = true; clearTimeout(timer); };
-  }, [scan.status, loadFeed]);
+  }, [scan.status, scan.auto_scan, scan.finished_at, loadFeed]);
+
+  const scanning = scan.auto_scan || scan.status === "running";
 
   const controlScan = async () => {
     setBusy(true);
     setError("");
     try {
-      const response = await apiFetch("/job-scan", { method: scan.status === "running" ? "DELETE" : "POST" });
+      const response = await apiFetch("/job-scan", { method: scanning ? "DELETE" : "POST" });
       const next = await response.json();
       if (!response.ok) throw new Error(typeof next.detail === "string" ? next.detail : "Could not change the scan. Try again.");
       setScan(next);
@@ -117,13 +118,13 @@ export default function Feed() {
     <section className="shortlist">
       <div className="spread shortlist-heading">
         <h1>Your jobs</h1>
-        <button className={`btn ${scan.status === "running" ? "danger" : "primary"}`} disabled={busy} onClick={controlScan}>
-          {busy ? "Please wait…" : scan.status === "running" ? "Stop scan" : "Start scan"}
+        <button className={`btn ${scanning ? "danger" : "primary"}`} disabled={busy} onClick={controlScan}>
+          {busy ? "Please wait…" : scanning ? "Stop scanning" : "Start scanning"}
         </button>
       </div>
       <p className="small muted" role="status">
         {scanMessage(scan)}
-        {scan.finished_at && <> <time dateTime={scan.finished_at}>{new Date(scan.finished_at).toLocaleString()}</time></>}
+        {scan.auto_scan && scan.next_scan_at && <><br />Automatic scanning is on · next check after <time dateTime={scan.next_scan_at}>{new Date(scan.next_scan_at).toLocaleString()}</time></>}
       </p>
       {error && <p className="small error" role="alert">{error}</p>}
       <div className="row shortlist-filters">
