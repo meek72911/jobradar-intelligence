@@ -22,7 +22,8 @@ _scan_task: asyncio.Task | None = None
 _scan_owner: str | None = None
 _next_scan_at = 0.0
 _SUBSCRIPTIONS = "job_scan_subscriptions"
-_SCAN_INTERVAL = timedelta(hours=6)
+# Leave headroom for network latency between the quarter-hour scheduler ticks.
+_SCAN_INTERVAL = timedelta(minutes=12)
 _HISTORY = "job_scan_history"
 
 

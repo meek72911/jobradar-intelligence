@@ -304,12 +304,24 @@ def score_posting(
         score = round(0.7 + 0.1 * tier + 0.09 * (1 - comp), 3)
     else:
         score = round(0.7 + 0.3 * (1 - comp), 3)
+    description = " " + _words(posting.get("jd_text") or "") + " "
+    overlap = [
+        term for term in profile.get("resume_terms", []) if f" {term} " in description
+    ]
+    if overlap:
+        # Preserve geography tiers while allowing evidence to outweigh the competition proxy.
+        weight = min(1, len(overlap) / 3)
+        ceiling = (
+            0.799 if geography == "Global" else 0.899 if geography == "India" else 1.0
+        )
+        score = round(score + (ceiling - score) * weight, 3)
     return {
         "score": score,
         "reasons_json": {
             "rule": "title_keyword",
             "role": role,
             "competition": comp,
+            "resume_terms_in_posting": overlap,
             "geography": geography,
             "title": posting.get("title"),
         },
@@ -323,6 +335,25 @@ async def run_matching(user_id: str):
     if not profile:
         log.warning(f"no profile for {user_id}")
         return {"matched": 0}
+    resumes = (
+        sb.table("resumes")
+        .select("source_text")
+        .eq("user_id", user_id)
+        .eq("variant_key", "base")
+        .order("version", desc=True)
+        .limit(1)
+        .execute()
+        .data
+    )
+    resume = _words((resumes[0].get("source_text") or "") if resumes else "")
+    profile = {
+        **profile,
+        "resume_terms": [
+            term
+            for term in ("python", "fastapi", "rag", "automation", "ai agents", "llms")
+            if f" {term} " in f" {resume} "
+        ],
+    }
     page_size = 200
     last_id = None
     n = 0

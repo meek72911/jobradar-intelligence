@@ -80,3 +80,22 @@ async def test_new_employer_returns_feed_eligible_posting_with_stable_identity()
     assert posting["url"] == ROLE
     again = discovery.verified_jobs(detail(), ROLE, posting["company_id"])
     assert again[0]["ats_job_id"] == posting["ats_job_id"]
+
+
+@pytest.mark.asyncio
+async def test_follow_partner_on_next_scan_and_verify_job():
+    parent = {"website": "https://incubator.org/", "domain": "incubator.org"}
+    page = f'<section><h2>Portfolio companies</h2><a href="{SITE}">Employer</a><a href="{SITE}/">Employer</a><a href="https://127.0.0.1/">Private</a></section>'
+    reader = AsyncMock()
+    reader.read.side_effect = [(page, parent["website"]), ("", "404"), ("", "404")]
+    referrals = []
+    await discovery.inspect_lead(reader, parent, referrals)
+    assert len(referrals) == 1
+    assert referrals[0]["source_url"] == parent["website"]
+    reader.read.side_effect = [
+        ('<h1>Company</h1><a href="/careers/">Careers</a>', SITE + "/"),
+        (f'<h1>Careers</h1><a href="{ROLE}">AI Engineer</a>', CAREERS),
+        (detail(), ROLE),
+    ]
+    _, jobs, _ = await discovery.inspect_lead(reader, referrals[0])
+    assert [job["url"] for job in jobs] == [ROLE]

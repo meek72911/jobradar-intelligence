@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from urllib.parse import urljoin, urlsplit
 from uuid import NAMESPACE_URL, uuid5
 
-from lxml import html
+from lxml import etree, html
 
 from scoutforge.extract import ATS_HOSTS, JOB_BOARDS, extract
 from scoutforge.fetcher import Fetcher, HostGate
@@ -93,6 +93,66 @@ def directory_leads(page: str) -> list[dict]:
                 },
             )
     return list(leads.values())[:250]
+
+
+def linked_employers(page: str, source_url: str) -> list[dict]:
+    """Collect external company links only from explicitly labeled partner/portfolio sections."""
+    records = {}
+    tree = html.fromstring(page)
+    for section in tree.xpath("//section | //article | //main"):
+        headings = section.xpath("./h1 | ./h2 | ./h3 | ./header/h2")
+        if not any(
+            re.search(
+                r"\b(our partners|portfolio companies|our startups|cohort members|our portfolio)\b",
+                heading.text_content(),
+                re.IGNORECASE,
+            )
+            for heading in headings
+        ):
+            continue
+        for anchor in section.xpath(
+            ".//a[@href and not(ancestor::nav or ancestor::footer)]"
+        ):
+            try:
+                url = urljoin(source_url, anchor.get("href"))
+                parts = urlsplit(url)
+                host = parts.hostname or ""
+                domain = registrable_domain(host)
+                if (
+                    parts.scheme != "https"
+                    or parts.netloc.lower() != host
+                    or parts.path not in {"", "/"}
+                    or parts.query
+                    or parts.fragment
+                    or "." not in domain
+                    or is_ip_literal(host)
+                    or domain in _EXCLUDED
+                    or same_site(source_url, url)
+                ):
+                    continue
+            except ValueError:
+                continue
+            label = (
+                " ".join(anchor.text_content().split())
+                or " ".join(anchor.xpath(".//img/@alt")).strip()
+            )
+            if not 2 <= len(label) <= 120:
+                continue
+            if label.lower() in {"visit website", "website", "learn more", "read more"}:
+                label = domain
+            records.setdefault(
+                domain,
+                {
+                    "domain": domain,
+                    "company_name": label,
+                    "website": f"https://{host}/",
+                    "source_url": source_url,
+                    "priority": 1,
+                },
+            )
+            if len(records) == 10:
+                return list(records.values())
+    return list(records.values())
 
 
 class EmployerReader:
@@ -216,8 +276,38 @@ def verified_jobs(page: str, url: str, company_id: str) -> list[dict]:
     return records[:1]
 
 
+def sitemap_details(body: str, careers_url: str) -> list[str]:
+    if not body:
+        return []
+    try:
+        root = etree.fromstring(
+            body.encode(),
+            parser=etree.XMLParser(
+                resolve_entities=False, load_dtd=False, no_network=True
+            ),
+        )
+    except etree.XMLSyntaxError:
+        return []
+    details = []
+    for entry in root.findall("{*}url/{*}loc"):
+        url = (entry.text or "").strip()
+        try:
+            parsed = urlsplit(url)
+            if (
+                parsed.scheme == "https"
+                and parsed.netloc == urlsplit(careers_url).netloc
+                and _CAREER.search(parsed.path)
+                and parsed.path.rstrip("/").count("/") >= 2
+                and canonicalize(url) != canonicalize(careers_url)
+            ):
+                details.append(url)
+        except ValueError:
+            continue
+    return list(dict.fromkeys(details))
+
+
 async def inspect_lead(
-    reader: EmployerReader, lead: dict
+    reader: EmployerReader, lead: dict, referrals: list | None = None
 ) -> tuple[dict, list[dict], str]:
     website = lead["website"]
     updated = {**lead, "checked_at": datetime.now(timezone.utc).isoformat()}
@@ -227,6 +317,29 @@ async def inspect_lead(
             homepage, final = await reader.read(website, website)
             if not homepage:
                 return updated, [], final
+            if referrals is not None:
+                referrals.extend(linked_employers(homepage, final))
+                for link, label in extract(final, homepage).links:
+                    if label.casefold().strip() not in {
+                        "portfolio",
+                        "our portfolio",
+                        "portfolio companies",
+                        "our startups",
+                        "cohort members",
+                    }:
+                        continue
+                    if not same_site(final, link) or link.rstrip("/") == final.rstrip(
+                        "/"
+                    ):
+                        continue
+                    try:
+                        async with asyncio.timeout(3):
+                            portfolio, evidence = await reader.read(link, website)
+                            if portfolio:
+                                referrals.extend(linked_employers(portfolio, evidence))
+                    except TimeoutError:
+                        pass
+                    break
             career_links = [
                 url
                 for url in extract(final, homepage).careers_links
@@ -252,6 +365,11 @@ async def inspect_lead(
                     and urlsplit(link).path.rstrip("/").count("/") >= 2
                     and link.rstrip("/") != careers_url.rstrip("/")
                 ]
+                if not details and not jobs:
+                    sitemap, _ = await reader.read(
+                        urljoin(careers_url, "/sitemap.xml"), website
+                    )
+                    details = sitemap_details(sitemap, careers_url)
                 for detail in details[:3]:
                     body, final_detail = await reader.read(detail, website)
                     if (
@@ -311,9 +429,28 @@ async def discover_employers() -> dict:
             .data
             or []
         )
+        referrals = []
         results = await asyncio.gather(
-            *(inspect_lead(reader, lead) for lead in queue), return_exceptions=True
+            *(inspect_lead(reader, lead, referrals) for lead in queue),
+            return_exceptions=True,
         )
+    if referrals:
+        unique = {lead["domain"]: lead for lead in referrals}
+        added = (
+            db.table(LEADS)
+            .upsert(list(unique.values()), on_conflict="domain", ignore_duplicates=True)
+            .execute()
+            .data
+            or []
+        )
+        new_leads += len(added)
+        for lead in added:
+            events.append(
+                {
+                    "message": f"Queued {lead['domain']} from a linked company page",
+                    "url": lead["source_url"],
+                }
+            )
     verified = 0
     career_pages = 0
     for lead, outcome in zip(queue, results, strict=True):
