@@ -6,7 +6,7 @@ bypasses robots/access controls. Known ATS boards are emitted to the separate
 ATS collector; generic sites are traversed here.
 """
 from __future__ import annotations
-import argparse, asyncio, collections, csv, datetime, hashlib, html, ipaddress, json, os, re, time
+import argparse, asyncio, collections, datetime, hashlib, html, ipaddress, json, os, re, time
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, urldefrag
 from urllib.robotparser import RobotFileParser
@@ -16,6 +16,7 @@ from app.acquisition.normalize import normalize_job
 from app.acquisition.providers import extract_ld_jobpostings
 from app.people.safefetch import resolve_public
 from app.acquisition.career_collect import ATS as ATS_DOMAINS
+from .registry_input import load_registry, split_source_urls
 
 UA = "JobRadar/2.0 (public career-page research)"
 EXTERNAL = ("ycombinator.com", "wellfound.com", "linkedin.com", "indeed.com", "producthunt.com", "crunchbase.com", "glassdoor.com", "naukri.com", "github.com", "facebook.com", "instagram.com", "twitter.com", "x.com", "docs.google.com", "forms.gle", "tally.so", "typeform.com", "google.com")
@@ -85,7 +86,7 @@ def clean_url(u, base=""):
         return ""
 
 def split_urls(text):
-    return [u for x in (text or "").split(" | ") if safe(u := clean_url(x))]
+    return [u for u in split_source_urls(text) if safe(u)]
 
 def read_jsonl(path):
     if path.exists():
@@ -98,6 +99,8 @@ def read_jsonl(path):
 
 def access_failure(message):
     """Distinguish permanent access refusal from temporary reachability."""
+    if re.search(r"dns[- ](?:failure|unavailable)|(?:name or service not known|temporary failure in name resolution|nodename nor servname provided)",message,re.I):
+        return "dns_unavailable"
     if re.search(r"ProxyError:.*(?:403|Forbidden)", message,re.I):
         return "network_denied"
     if re.search(r"robots (?:disallowed|unavailable HTTP (?:401|403))|HTTPStatusError:.*(?:401 Unauthorized|403 Forbidden)|host paused",message,re.I):
@@ -333,7 +336,7 @@ def extract_page(content,url):
 async def crawl(store,client,r,seeds,limit):
     roots={base_host(u) for u in seeds if not external(u) and not board(u)}
     q=collections.deque(seeds);queued=set(seeds);seen=set();errs=[];pages=0;jobs=0;boards=0
-    career_discovered=False;probe_added=False;js_shells=0;homepage=seeds[0] if seeds else ""
+    career_discovered=False;probe_added=False;js_shells=0;career_pages=0;closed_signals=0;homepage=seeds[0] if seeds else ""
     def push(url,base,kind):
         nonlocal boards,career_discovered
         u=clean_url(url,base)
@@ -361,6 +364,10 @@ async def crawl(store,client,r,seeds,limit):
             data=extract_page(content,final)
             if data.get("js_shell"):
                 js_shells+=1
+            if data.get("page_kind") in {"career_listing","role_detail"} or data.get("jobs"):
+                career_pages+=1
+            if data.get("closed_signal"):
+                closed_signals+=1
             for obj in data.get("jobs",[]):
                 if isinstance(obj,dict):
                     jobs+=store.job(r,final,obj)
@@ -376,18 +383,19 @@ async def crawl(store,client,r,seeds,limit):
     # A page fetch is evidence of retrieval, not proof there are no openings.
     failures=collections.Counter(access_failure(e["error"]) for e in errs)
     if q:state="partial_budget"
-    elif pages:state="partial_errors" if errs else ("js_shell_unresolved" if js_shells else "retrieved")
+    elif pages:state="partial_errors" if errs else ("js_shell_unresolved" if js_shells else ("retrieved" if career_pages or jobs or boards else "no_career_page_found"))
     elif boards and not errs:state="ats_discovered"
     elif failures and len(failures)==1 and "network_denied" in failures:state="network_denied"
     elif failures and len(failures)==1 and "access_denied" in failures:state="access_denied"
+    elif failures and len(failures)==1 and "dns_unavailable" in failures:state="dns_unavailable"
     else:state="unresolved"
-    return {"id":r["_i"],"company":r["company"],"seeds":seeds,"status":state,"pages":pages,"jobs":jobs,"ats_links":boards,"errors":len(errs),"error_samples":errs[:10],"failure_kinds":dict(failures),"remaining_queued":len(q),"js_shells":js_shells,"at":now()}
+    return {"id":r["_i"],"company":r["company"],"seeds":seeds,"status":state,"pages":pages,"career_pages":career_pages,"closed_signals":closed_signals,"jobs":jobs,"ats_links":boards,"errors":len(errs),"error_samples":errs[:10],"failure_kinds":dict(failures),"remaining_queued":len(q),"js_shells":js_shells,"at":now()}
 
 async def main(args):
-    rows=list(csv.DictReader(open(args.registry,encoding="utf-8-sig"),delimiter="\t"))
+    rows=load_registry(Path(args.registry))
     store=Store(Path(args.output))
     latest={s["id"]:s for s in read_jsonl(store.out/"web-status.jsonl") if "id" in s}
-    completed={i for i,s in latest.items() if s.get("status") in ("retrieved","ats_only","ats_discovered","excluded","missing_url")}
+    completed={i for i,s in latest.items() if s.get("status") in ("retrieved","ats_only","ats_discovered","excluded","missing_url","no_career_page_found")}
     tasks=[];skip=collections.Counter()
     for i,r in enumerate(rows):
         r["_i"]=i
@@ -412,11 +420,15 @@ async def main(args):
         # Known API sources covered by the ATS lane. Still traverse explicit
         # non-ATS careers URLs so hybrid/parallel sources aren't lost.
         for u in known_boards:store.board(r,u)
-        seeds=list(dict.fromkeys(official or ([] if known_boards else websites)))
+        # Homepage fallback helps when a linked custom careers path moved or
+        # a second hiring portal exists. Don't probe a website unnecessarily
+        # if the only verified source is already an ATS board.
+        seeds=list(dict.fromkeys(official + websites if official else ([] if known_boards else websites)))
         if not seeds:
             state="ats_only" if known_boards else "missing_url"
             skip[state]+=1
-            store.append("web-status.jsonl",{"id":i,"company":r["company"],"status":state,"pages":0,"jobs":0,"at":now()})
+            reason="no public employer website/careers seed; domain resolution needed" if state=="missing_url" else "employer ATS source delegated to ATS lane"
+            store.append("web-status.jsonl",{"id":i,"company":r["company"],"status":state,"reason":reason,"pages":0,"career_pages":0,"jobs":0,"at":now()})
             continue
         tasks.append((r,seeds))
     tasks.sort(key=lambda t:(t[0].get("priority","9")[:1], not bool(t[0].get("careers_urls")), "Pune" not in t[0].get("priority",""), t[0].get("company","")))
