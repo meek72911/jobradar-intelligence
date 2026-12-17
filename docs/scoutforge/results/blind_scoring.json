@@ -1,0 +1,306 @@
+{
+ "n": 92,
+ "states": {
+  "active_verified": {
+   "n": 40,
+   "decided": 39,
+   "strict_precision": 0.7692,
+   "strict_ci95": [
+    0.6166,
+    0.8735
+   ],
+   "real_job_precision": 0.7692,
+   "real_job_ci95": [
+    0.6166,
+    0.8735
+   ],
+   "false_positives": 9,
+   "closed_missed": 0,
+   "uncertain": 1
+  },
+  "candidate": {
+   "n": 30,
+   "decided": 27,
+   "strict_precision": 0.5185,
+   "strict_ci95": [
+    0.3399,
+    0.6926
+   ],
+   "real_job_precision": 0.6667,
+   "real_job_ci95": [
+    0.4782,
+    0.8136
+   ],
+   "false_positives": 9,
+   "closed_missed": 4,
+   "uncertain": 3
+  },
+  "closed": {
+   "n": 2,
+   "decided": 2,
+   "strict_precision": 1.0,
+   "strict_ci95": [
+    0.3424,
+    1.0
+   ],
+   "real_job_precision": 1.0,
+   "real_job_ci95": [
+    0.3424,
+    1.0
+   ],
+   "false_positives": 0,
+   "closed_missed": 0,
+   "uncertain": 0
+  },
+  "structured_observed": {
+   "n": 20,
+   "decided": 19,
+   "strict_precision": 0.3158,
+   "strict_ci95": [
+    0.1536,
+    0.5399
+   ],
+   "real_job_precision": 0.3158,
+   "real_job_ci95": [
+    0.1536,
+    0.5399
+   ],
+   "false_positives": 13,
+   "closed_missed": 0,
+   "uncertain": 1
+  }
+ },
+ "false_positives": [
+  {
+   "id": "S001",
+   "state": "active_verified",
+   "url": "https://happenstance.ai/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S005",
+   "state": "active_verified",
+   "url": "https://www.ycombinator.com/companies/uselemma/jobs",
+   "reviewer_reason": "YC company jobs listing (aggregator, lists 2 roles), not a single job page"
+  },
+  {
+   "id": "S022",
+   "state": "active_verified",
+   "url": "https://happenstance.ai/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S028",
+   "state": "active_verified",
+   "url": "https://ryvn.ai/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S033",
+   "state": "active_verified",
+   "url": "https://ryvn.ai/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S036",
+   "state": "active_verified",
+   "url": "https://adenhq.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S041",
+   "state": "active_verified",
+   "url": "https://www.ycombinator.com/companies/uselemma/jobs",
+   "reviewer_reason": "YC company jobs listing (aggregator, lists 2 roles), not a single job page"
+  },
+  {
+   "id": "S059",
+   "state": "active_verified",
+   "url": "https://ryvn.ai/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S079",
+   "state": "active_verified",
+   "url": "https://www.pelica.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S004",
+   "state": "candidate",
+   "url": "https://agent.nexus/roles/sales",
+   "reviewer_reason": "Marketing page for a product audience/role persona, not a job"
+  },
+  {
+   "id": "S014",
+   "state": "candidate",
+   "url": "https://www.mezmo.com/roles/platform-engineers",
+   "reviewer_reason": "Marketing page for a product audience/role persona, not a job"
+  },
+  {
+   "id": "S027",
+   "state": "candidate",
+   "url": "https://outset.ai/roles/ux-researchers",
+   "reviewer_reason": "Marketing page for a product audience/role persona, not a job"
+  },
+  {
+   "id": "S048",
+   "state": "candidate",
+   "url": "https://www.alaan.com/roles/finance-managers",
+   "reviewer_reason": "Marketing page for a product audience/role persona, not a job"
+  },
+  {
+   "id": "S052",
+   "state": "candidate",
+   "url": "https://greatquestion.co/roles/researchers",
+   "reviewer_reason": "Marketing page for a product audience/role persona, not a job"
+  },
+  {
+   "id": "S054",
+   "state": "candidate",
+   "url": "https://thndr.app/careers/job-category/thndr-rols/thndr-role-product",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S062",
+   "state": "candidate",
+   "url": "https://thndr.app/careers/job-category/thndr-rols/thndr-role-brand-marketing",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S063",
+   "state": "candidate",
+   "url": "https://www.mezmo.com/roles/site-reliability-engineers",
+   "reviewer_reason": "Marketing page for a product audience/role persona, not a job"
+  },
+  {
+   "id": "S064",
+   "state": "candidate",
+   "url": "https://quotain.com/roles/sales-managers",
+   "reviewer_reason": "Marketing page for a product audience/role persona, not a job"
+  },
+  {
+   "id": "S003",
+   "state": "structured_observed",
+   "url": "https://standout.work/jobs/staff-software-engineer-at-interface-ai",
+   "reviewer_reason": "Standout is a job board/aggregator hosting listing for another company"
+  },
+  {
+   "id": "S012",
+   "state": "structured_observed",
+   "url": "https://taigabilling.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S016",
+   "state": "structured_observed",
+   "url": "https://lezzoo.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S017",
+   "state": "structured_observed",
+   "url": "https://standout.work/jobs/founding-customer-success-manager-at-collectwise-2",
+   "reviewer_reason": "Standout is a job board/aggregator hosting listing for another company"
+  },
+  {
+   "id": "S018",
+   "state": "structured_observed",
+   "url": "https://standout.work/jobs/founding-core-engineer-at-horizontal",
+   "reviewer_reason": "Standout is a job board/aggregator hosting listing for another company"
+  },
+  {
+   "id": "S024",
+   "state": "structured_observed",
+   "url": "https://lezzoo.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S038",
+   "state": "structured_observed",
+   "url": "https://taigabilling.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S042",
+   "state": "structured_observed",
+   "url": "https://standout.work/jobs/account-executive-at-enhans",
+   "reviewer_reason": "Standout is a job board/aggregator hosting listing for another company"
+  },
+  {
+   "id": "S050",
+   "state": "structured_observed",
+   "url": "https://taigabilling.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S057",
+   "state": "structured_observed",
+   "url": "https://taigabilling.com/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S082",
+   "state": "structured_observed",
+   "url": "https://www.finaldose.ai/careers",
+   "reviewer_reason": "Careers/job-listing index page, not a single job posting"
+  },
+  {
+   "id": "S083",
+   "state": "structured_observed",
+   "url": "https://standout.work/jobs/founding-engineer-at-render",
+   "reviewer_reason": "Standout is a job board/aggregator hosting listing for another company"
+  },
+  {
+   "id": "S085",
+   "state": "structured_observed",
+   "url": "https://standout.work/jobs/sales-engineer-at-interface-ai-2",
+   "reviewer_reason": "Standout is a job board/aggregator hosting listing for another company"
+  }
+ ],
+ "uncertain": [
+  {
+   "id": "S055",
+   "state": "active_verified",
+   "url": "https://www.kairoxsys.com/jobs/summer-internships",
+   "reviewer_reason": "Internship page is a placeholder ([Location TBD], [Summer 2027]) and says they will reach out when roles open"
+  },
+  {
+   "id": "S013",
+   "state": "candidate",
+   "url": "https://app.notion.com/p/Field-Engineer-3d80855c9448819bb725d0dd7e1eb533?source=copy_link",
+   "reviewer_reason": "Notion page needs JavaScript; no content visible, cannot verify"
+  },
+  {
+   "id": "S031",
+   "state": "candidate",
+   "url": "https://app.notion.com/p/Controls-Firmware-Engineer-4140855c9448808ea467e5dcd2279917?source=copy_link",
+   "reviewer_reason": "Notion page needs JavaScript; no content visible, cannot verify"
+  },
+  {
+   "id": "S072",
+   "state": "candidate",
+   "url": "https://steinmetzmotors.com/careers/apply?role=firmware-engineer",
+   "reviewer_reason": "Bare application form for ?role=firmware-engineer; no role description or posting shown"
+  },
+  {
+   "id": "S087",
+   "state": "structured_observed",
+   "url": "https://www.turingsaas.com/career",
+   "reviewer_reason": "Titled Senior Software Engineer but page is mostly company marketing/careers; could not confirm a specific live posting or apply path"
+  }
+ ],
+ "recall": {
+  "open_vacancy_items": 50,
+  "as_active_verified": 30,
+  "recall_strict": 0.6,
+  "as_active_or_structured": 36,
+  "recall_lenient": 0.72,
+  "open_by_state": {
+   "active_verified": 30,
+   "candidate": 14,
+   "closed": 0,
+   "structured_observed": 6
+  }
+ }
+}

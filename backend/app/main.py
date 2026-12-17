@@ -16,6 +16,7 @@ from .routes.people import router as people_router
 from .routes.product import router as product_router
 from .routes.referral import router as referral_router
 from .routes.runs import router as runs_router
+from .routes.scoutforge import router as scoutforge_router
 from .routes.submit import router as submit_router
 
 
@@ -64,6 +65,7 @@ app.include_router(metrics_router, tags=["metrics"])
 app.include_router(intel_router, tags=["intel"])
 app.include_router(product_router, tags=["product"])
 app.include_router(runs_router, tags=["runs"])
+app.include_router(scoutforge_router, tags=["scoutforge"])
 
 
 @app.get("/")

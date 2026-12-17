@@ -1,0 +1,16 @@
+{
+ "note": "re-verification crawl of the same 217 real jobs with the blind-review fixes, same DB pipeline as verify_jobs.db",
+ "db_copy_excluded": "verify_jobs_v2.db stays local (crawl DBs are never committed)",
+ "sample_rescore": {
+  "active_verified": {
+   "n": 34,
+   "tp": 31,
+   "fp": 1,
+   "uncertain": 2,
+   "precision": 0.969
+  },
+  "fp_remaining": "S027 outset.ai/roles/ux-researchers (persona page promoted via seeded job; fixed post-rescore by persona guard in is_detail_url)",
+  "recall_strict": 0.62,
+  "recall_lenient": 0.74
+ }
+}

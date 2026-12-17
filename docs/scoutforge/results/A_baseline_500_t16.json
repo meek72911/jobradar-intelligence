@@ -1,0 +1,22 @@
+{
+ "experiment": "A-baseline-existing-safefetch",
+ "synthetic": true,
+ "domains": 500,
+ "threads": 16,
+ "min_interval": 0.0,
+ "elapsed_s": 24.62,
+ "http_requests_logged": 4044,
+ "pages_attempted": 3552,
+ "pages_ok": 3527,
+ "pages_per_s": 144.3,
+ "domains_per_hour_measured_rate": 73111,
+ "peak_rss_mb": 48.0,
+ "crawler_cpu_s": 3.49,
+ "jobs_unique": 918,
+ "true_pos": 864,
+ "false_pos": 0,
+ "false_neg": 267,
+ "precision": 1.0,
+ "recall": 0.7639,
+ "recall_reachable": 0.858
+}

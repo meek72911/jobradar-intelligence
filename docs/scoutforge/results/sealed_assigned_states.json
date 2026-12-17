@@ -1,0 +1,741 @@
+{
+ "seed": 20261202,
+ "items": [
+  {
+   "sample_id": "S000",
+   "job_id": "job_bf32de16f62123a9b574",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Mobile frontend engineering"
+  },
+  {
+   "sample_id": "S001",
+   "job_id": "job_073abd437948e9bbcfab",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "AI Engineer"
+  },
+  {
+   "sample_id": "S002",
+   "job_id": "job_62b822e7809da5e5161e",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Facilities Lead"
+  },
+  {
+   "sample_id": "S003",
+   "job_id": "job_62688a87a5e67db58b73",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Staff Software EngineerInterface AISan Francisco, United States$295k - $330kFull-time"
+  },
+  {
+   "sample_id": "S004",
+   "job_id": "job_4ba0a56e1fb29a7ba202",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Sales"
+  },
+  {
+   "sample_id": "S005",
+   "job_id": "job_9171b0317eb5b226e54c",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Product Engineer"
+  },
+  {
+   "sample_id": "S006",
+   "job_id": "job_19d1d5aa137a2ea6a34a",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Mechanical Engineer, Machined PartsCentennial, Colorado"
+  },
+  {
+   "sample_id": "S007",
+   "job_id": "job_5bf640c471b9df922fee",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Growth Engineer"
+  },
+  {
+   "sample_id": "S008",
+   "job_id": "job_251b42efa785806356a1",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Internal Control Officer"
+  },
+  {
+   "sample_id": "S009",
+   "job_id": "job_c0f36865f0a4fd7d1ae0",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "AI Engineer Product \u00b7 HQ - Barcelona \u00b7 Hybrid"
+  },
+  {
+   "sample_id": "S010",
+   "job_id": "job_5f2fbaa246302f92a27b",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Sales Executive"
+  },
+  {
+   "sample_id": "S011",
+   "job_id": "job_c16073307ee6af7e2242",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Account Executive - Inbound (Spanish Speaker) Sales \u00b7 HQ - Barcelona \u00b7 Hybrid"
+  },
+  {
+   "sample_id": "S012",
+   "job_id": "job_6cd173b1277e5c5aaeb6",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Founding Engineer"
+  },
+  {
+   "sample_id": "S013",
+   "job_id": "job_22994bd82674afb61f5d",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Senior Field Engineer"
+  },
+  {
+   "sample_id": "S014",
+   "job_id": "job_8c95dfc911ec4e94b1a0",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Platform engineers"
+  },
+  {
+   "sample_id": "S015",
+   "job_id": "job_6308f148020484f0142f",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Infrastructure Engineer, 3D Data at Scale"
+  },
+  {
+   "sample_id": "S016",
+   "job_id": "job_caca494ba53c14cc701a",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Software Engineer"
+  },
+  {
+   "sample_id": "S017",
+   "job_id": "job_51709ab2f5dc1b8a82e0",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Founding Customer Success ManagerCollectWiseNew York, United States$130k - $150kFull-time"
+  },
+  {
+   "sample_id": "S018",
+   "job_id": "job_9d4ee04272bcef500f11",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "(Founding) Core Engineerhorizontal.Munich, Germany\u2014Full-time"
+  },
+  {
+   "sample_id": "S019",
+   "job_id": "job_7b67d5b97ce1f0e2efc9",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Compressor Aerodynamics EngineerCentennial, Colorado"
+  },
+  {
+   "sample_id": "S020",
+   "job_id": "job_62a733e552ef8a4b01ef",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Materials Engineer (Lab & Test)Centennial, Colorado"
+  },
+  {
+   "sample_id": "S021",
+   "job_id": "job_e970367acff5003c0009",
+   "assigned_trust_state": "closed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Key Relationship Manager"
+  },
+  {
+   "sample_id": "S022",
+   "job_id": "job_754f59c9518a8e1bdf73",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Backend Engineer"
+  },
+  {
+   "sample_id": "S023",
+   "job_id": "job_c79fc79cef392754cbcf",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Payroll Systems Analyst"
+  },
+  {
+   "sample_id": "S024",
+   "job_id": "job_a50f9dfcf364c5441a1a",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Growth Marketing Manager"
+  },
+  {
+   "sample_id": "S025",
+   "job_id": "job_88e883a3973813dbddff",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Service Associate"
+  },
+  {
+   "sample_id": "S026",
+   "job_id": "job_3bbe8e732f16fc2e4230",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Senior Recruiter"
+  },
+  {
+   "sample_id": "S027",
+   "job_id": "job_c7771ca6ec5e11075ede",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "UX Researchers"
+  },
+  {
+   "sample_id": "S028",
+   "job_id": "job_6ce5908d4ec1f65221ec",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Designer"
+  },
+  {
+   "sample_id": "S029",
+   "job_id": "job_12a2f7a24c4b4830afa7",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Delivery & Operations LeadWroclaw, PolandApply now"
+  },
+  {
+   "sample_id": "S030",
+   "job_id": "job_eb9064c8e1c971b07da3",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Payroll & Benefits Manager"
+  },
+  {
+   "sample_id": "S031",
+   "job_id": "job_dd6df8b06b00b38f9fd8",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Controls & Firmware Engineer"
+  },
+  {
+   "sample_id": "S032",
+   "job_id": "job_ac67bfe29799e0ff2d72",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Country Growth Operations Lead"
+  },
+  {
+   "sample_id": "S033",
+   "job_id": "job_7ef049a508f8593a3e12",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Growth Lead"
+  },
+  {
+   "sample_id": "S034",
+   "job_id": "job_25a30c05f34a2a5914af",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Core platform growth engineering"
+  },
+  {
+   "sample_id": "S035",
+   "job_id": "job_866942c883761f8f9a9f",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Business Development Team Lead Tel-Aviv \u00b7 Full-time \u00b7 Intermediate"
+  },
+  {
+   "sample_id": "S036",
+   "job_id": "job_306b6a82d38574a31b84",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Infrastructure Lead"
+  },
+  {
+   "sample_id": "S037",
+   "job_id": "job_3cc7626e84f8f951457f",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Senior Marketing Manager"
+  },
+  {
+   "sample_id": "S038",
+   "job_id": "job_752e57ff62bb673ae4ec",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Customer Success Manager"
+  },
+  {
+   "sample_id": "S039",
+   "job_id": "job_759d343fefdd986dd142",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Insurance Trainer"
+  },
+  {
+   "sample_id": "S040",
+   "job_id": "job_d9edca6c5408401c32b5",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Machine Learning Engineer, Scene Understanding"
+  },
+  {
+   "sample_id": "S041",
+   "job_id": "job_e67582a9a43f88ea6acf",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "AI/ML Engineer"
+  },
+  {
+   "sample_id": "S042",
+   "job_id": "job_2bea473ea8205bb62c1f",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Account ExecutiveEnhansRemote$180k - $225kFull-time"
+  },
+  {
+   "sample_id": "S043",
+   "job_id": "job_3b87741af2de1532ab80",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "HYROX Operations Associate (stage)"
+  },
+  {
+   "sample_id": "S044",
+   "job_id": "job_afa0da205c30a024f506",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "AI Sales Development RepresentativeNew York, United StatesApply now"
+  },
+  {
+   "sample_id": "S045",
+   "job_id": "job_7a7fc2350f62e83c443d",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Software Engineer, Full StackCentennial, Colorado"
+  },
+  {
+   "sample_id": "S046",
+   "job_id": "job_0885e5f7c59a00825f14",
+   "assigned_trust_state": "closed",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Assembly & Production Technician"
+  },
+  {
+   "sample_id": "S047",
+   "job_id": "job_d44ea3136420f229bb85",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Software Engineer"
+  },
+  {
+   "sample_id": "S048",
+   "job_id": "job_6f2dab6e8c13bbc0242c",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Finance Managers"
+  },
+  {
+   "sample_id": "S049",
+   "job_id": "job_d2219b2681feef23838f",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Kernel Research Engineer"
+  },
+  {
+   "sample_id": "S050",
+   "job_id": "job_87fb8de4a7a77c1b7356",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Founding Machine Learning Engineer"
+  },
+  {
+   "sample_id": "S051",
+   "job_id": "job_a4919fb2a6f8435ca06a",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Senior Security Engineer"
+  },
+  {
+   "sample_id": "S052",
+   "job_id": "job_7d8aaa0f9256e01382f3",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "UX researchers"
+  },
+  {
+   "sample_id": "S053",
+   "job_id": "job_3c62e7eb15bb1d4ee502",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "RL Research Engineer"
+  },
+  {
+   "sample_id": "S054",
+   "job_id": "job_8b0b41c03b3edc7964bf",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Product"
+  },
+  {
+   "sample_id": "S055",
+   "job_id": "job_4cf1e50d377e328c22ab",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Summer InternshipsEngineeringApply"
+  },
+  {
+   "sample_id": "S056",
+   "job_id": "job_304af8aa4859e60adcc2",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Marketing & Communications Specialist \u2013 Egypt"
+  },
+  {
+   "sample_id": "S057",
+   "job_id": "job_dac82a8e2d9246ae8fd1",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Founding Account Executive"
+  },
+  {
+   "sample_id": "S058",
+   "job_id": "job_209f8357330c9ea1fc00",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Marketing Manager"
+  },
+  {
+   "sample_id": "S059",
+   "job_id": "job_13f0447701ae93abf3b1",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "DevRel"
+  },
+  {
+   "sample_id": "S060",
+   "job_id": "job_a4aadacc510edca0d101",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Integration Engineer, Engine AssemblyCentennial, Colorado"
+  },
+  {
+   "sample_id": "S061",
+   "job_id": "job_9fe66e6cfa41768b8767",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "BIM and Geometry Engineer"
+  },
+  {
+   "sample_id": "S062",
+   "job_id": "job_34e746c2dd4d5709a24c",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Brand Marketing"
+  },
+  {
+   "sample_id": "S063",
+   "job_id": "job_7f7eaa1db4960dc18698",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Site reliability engineers"
+  },
+  {
+   "sample_id": "S064",
+   "job_id": "job_6bf1074043e818716590",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Sales managers"
+  },
+  {
+   "sample_id": "S065",
+   "job_id": "job_37cc737ad10dab817165",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Sales Development Representative (SDR) (Spanish... Sales \u00b7 HQ - Barcelona \u00b7 Hybrid"
+  },
+  {
+   "sample_id": "S066",
+   "job_id": "job_7e78884c99b908c5b491",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Marketing ManagerZurich, SwitzerlandApply now"
+  },
+  {
+   "sample_id": "S067",
+   "job_id": "job_02500ead84eca4e303c6",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Product Engineer (AI, Senior Full Stack) Product \u00b7 HQ - Barcelona \u00b7 Hybrid"
+  },
+  {
+   "sample_id": "S068",
+   "job_id": "job_e58a6d70fe65b04367a2",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Engine Test Engineering ManagerCentennial, Colorado"
+  },
+  {
+   "sample_id": "S069",
+   "job_id": "job_fd35b383f0b78b4eadbc",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Founders associate"
+  },
+  {
+   "sample_id": "S070",
+   "job_id": "job_a6cf731d7b752ff93aad",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Regional IT Manager"
+  },
+  {
+   "sample_id": "S071",
+   "job_id": "job_ae3196d0540d85288813",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Mechanical Engineer (Early Career, Exceptional Talent)Centennial, Colorado"
+  },
+  {
+   "sample_id": "S072",
+   "job_id": "job_cb5a648ac58549181853",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Electrical Engineer"
+  },
+  {
+   "sample_id": "S073",
+   "job_id": "job_c836f60439e278f37d81",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Business Development Manager - Guinea Conakry"
+  },
+  {
+   "sample_id": "S074",
+   "job_id": "job_625f6de0cfc30d42b869",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Build Engineer (Sign On Eligible)Centennial, Colorado"
+  },
+  {
+   "sample_id": "S075",
+   "job_id": "job_f3c77bfc3ff773fd4fad",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Turbomachinery Structural Analysis EngineerCentennial, Colorado"
+  },
+  {
+   "sample_id": "S076",
+   "job_id": "job_8c0d79e767fbd6e4d489",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Founding Engineer"
+  },
+  {
+   "sample_id": "S077",
+   "job_id": "job_7478584e02a908080fed",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Principal Manufacturing Engineer, MachiningCentennial, Colorado"
+  },
+  {
+   "sample_id": "S078",
+   "job_id": "job_38d47a73c038c883adc2",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Hiring - Financial Analyst"
+  },
+  {
+   "sample_id": "S079",
+   "job_id": "job_3aab02c3b766aea2012b",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Full-Stack Software Engineer"
+  },
+  {
+   "sample_id": "S080",
+   "job_id": "job_f0e30fca3c3cc5537d8b",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "RL Environment Engineer (Full-time, Part-time, or Contract)"
+  },
+  {
+   "sample_id": "S081",
+   "job_id": "job_01caa9cdeb9e0646d762",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Business Development Manager - CC (Strategic Alliances)"
+  },
+  {
+   "sample_id": "S082",
+   "job_id": "job_141ceab8ccf52c9e3421",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Delivery Scientist"
+  },
+  {
+   "sample_id": "S083",
+   "job_id": "job_35ead6110af126cf8d3d",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Founding EngineerRenderSan Francisco, CA$120k - $240kFull-time"
+  },
+  {
+   "sample_id": "S084",
+   "job_id": "job_43857ea5376340b8963a",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Agent Liquidity Admin Manager"
+  },
+  {
+   "sample_id": "S085",
+   "job_id": "job_5e0f7b21b79fad986d04",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Sales EngineerInterface AISan Francisco, United States$150k - $200kFull-time"
+  },
+  {
+   "sample_id": "S086",
+   "job_id": "job_e2d8ce019590bf66aa53",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "jsonld",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Robotics Simulation Engineer, SimReady"
+  },
+  {
+   "sample_id": "S087",
+   "job_id": "job_4d441f8f4311a23f8ee3",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Senior Software Engineer"
+  },
+  {
+   "sample_id": "S088",
+   "job_id": "job_1539cec20378c8cb72e8",
+   "assigned_trust_state": "structured_observed",
+   "evidence_method": "jsonld",
+   "builder_label": "",
+   "title_seen_by_builder": "Doctors - open applications"
+  },
+  {
+   "sample_id": "S089",
+   "job_id": "job_56aba507743e0ec04107",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Senior Site Reliability EngineerFull-Time, San Francisco Bay Area & Remote"
+  },
+  {
+   "sample_id": "S090",
+   "job_id": "job_4fa87837e688876d6232",
+   "assigned_trust_state": "candidate",
+   "evidence_method": "link-heuristic",
+   "builder_label": "",
+   "title_seen_by_builder": "Senior Contract Software Engineer (Data & Platform)"
+  },
+  {
+   "sample_id": "S091",
+   "job_id": "job_4a7509efff514d4fd223",
+   "assigned_trust_state": "active_verified",
+   "evidence_method": "link-heuristic",
+   "builder_label": "TP",
+   "title_seen_by_builder": "Director of Electrical EngineeringCentennial, Colorado"
+  }
+ ]
+}

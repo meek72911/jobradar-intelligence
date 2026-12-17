@@ -1,0 +1,656 @@
+{
+ "seed": 20261202,
+ "strata": {
+  "active_verified": 40,
+  "structured_observed": 20,
+  "candidate": 30,
+  "closed": 2
+ },
+ "instruction": "For each item, judge from the evidence only: is this URL a real, currently-open job vacancy on a company-owned site? Label open_vacancy / not_a_vacancy / closed_or_gone / cannot_tell.",
+ "items": [
+  {
+   "sample_id": "S000",
+   "apply_url": "https://jobs.ashbyhq.com/lucis/c0792e85-9fe0-43f6-a342-52b490d702f5/application",
+   "found_on": "https://www.lucis.life/careers",
+   "http_status": 200,
+   "page_excerpt": "Mobile frontend engineering @ Lucis"
+  },
+  {
+   "sample_id": "S001",
+   "apply_url": "https://happenstance.ai/careers",
+   "found_on": "https://happenstance.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Happenstance Happenstance Product Use cases Pricing Careers We're hiring Careers at Happenstance Help us create luck We're reshaping how humans find each other. If you move fast, are curious, and have a good sense of humor, we'd love to meet you. Every role is full-time and based in San Francisco. Email careers@happenstance.ai . Include a paragraph about the hardest problem you've solved. Full-time \u00b7 San Francisco AI Engineer Make our People Intelligence smarter. Optimize embedding pipelines, fine-tune models, and deeply integrate LLMs into our product. Apply You might work on Optimizing our search pipeline with better retrieval and ranking Running experiments to improve relevance and accuracy Integrating new LLM capabilities into the product Building evaluation frameworks to quantify search accuracy and research quality Applying experience with LLM fine-tuning, AI research, or prompt engineering Tech stack Python Vector databases OpenAI RAG Embeddings Full-time \u00b7 San Francisco Backend Engineer Build the reliable systems behind our search and agent infrastructure. Own foundational architecture, remove bottlenecks, and help us scale with confidence. Apply You might work on"
+  },
+  {
+   "sample_id": "S002",
+   "apply_url": "https://www.wave.com/en/careers/job/6113517004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Facilities Lead - Wave Personal Business About Careers Blog Facilities Lead Dakar, Senegal \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it We are looking for a Facilities Lead with strong organizational skills, respo"
+  },
+  {
+   "sample_id": "S003",
+   "apply_url": "https://standout.work/jobs/staff-software-engineer-at-interface-ai",
+   "found_on": "https://standout.work/jobs/category/engineering",
+   "http_status": 200,
+   "page_excerpt": "Staff Software Engineer at Interface AI | Standout Standout Talk to Standout Back Interface AI Staff Software Engineer San Francisco, United States Full-time About the role What we're looking for: A hands-on engineer who has led a production system end to end (designed, built, shipped and ran it) and can walk through the trade-offs. You've built LLM features with tool use, retrieval or evaluations that real users rely on, you write production TypeScript or Python, and you use coding agents (Claude Code, Cursor) every day. We care far more about what you've built and how fast you learn than about years of experience. Founding or early-startup engineers, conversational or voice AI, and fintech or banking infrastructure are a plus. San Francisco, on site five days a week. What you'll do: Own systems end to end, from design through release and production follow-up. Build agentic AI features (tool use, retrieval, evaluations) that are reliable, fast and cost-aware. Build TypeScript and Python platform services other teams reuse, with strong observability. Work directly with customer-facing teams and customers to close the last mile. Raise the bar on code review, testing and release prac"
+  },
+  {
+   "sample_id": "S004",
+   "apply_url": "https://agent.nexus/roles/sales",
+   "found_on": "https://agent.nexus/",
+   "http_status": 200,
+   "page_excerpt": "Nexus Agent for Sales | Nexus Agent NEW $4.3M seed + Cue is live \u00b7 Read the announcement \u2192 Solutions Case studies Platform Compare Blog Sign in Request a demo Sales Marketing Customer Support Strategy Recruiting Case studies Platform Compare Blog Sign in Request a demo Nexus Agent for Sales Reps sell. The fleet does the rest. Eight agents that share one brain, your rules and your systems. Not eight tools. Owned by the business. Trusted by IT. Talk to our team \u2192 See it in action Trusted by world-leading enterprises Not one agent. A fleet. What one fleet changes. CONVERSION +50% Conversion uplift at Orange, plus $6M annual LTV, from conversational onboarding. EFFICIENCY 10,000+ Sales-rep hours saved a year at Lambda.ai, scoring every account on 100+ data points. SCALE 24,000+ Research hours freed a year at Lambda.ai, sourcing and pre-qualifying accounts automatically. Meet your agent fleet. Running in production with our clients. Click any agent Agent fleet 01 Asset Copilot Proposals \u00b7 decks \u00b7 battlecards 02 Sales Coaching Live role-play + scoring 03 Customer Onboarding Convert + activate on channels 04 Lead Qualifier 05 Prospection 06 Team Scoring 07 Call Prep 08 Brief & Follow-up T"
+  },
+  {
+   "sample_id": "S005",
+   "apply_url": "https://www.ycombinator.com/companies/uselemma/jobs",
+   "found_on": "https://www.uselemma.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Jobs at Lemma | Y Combinator Open menu About What Happens at YC? Apply YC Interview Guide FAQ People YC Software YC Blog Companies Startup Directory Founder Directory Launch YC Library Partners Resources Startup School Newsletter Requests for Startups For Investors Verify Founders Hacker News Bookface SAFE Find a Co-Founder Events Startup Jobs Log in Apply Lemma Production Monitoring for AI agents Company Jobs 2 https://www.uselemma.ai/ Jobs at Lemma AI/ML Engineer San Francisco, CA, US $120K - $200K 0.50% - 2.00% Any (new grads ok) Apply Now \u203a Product Engineer San Francisco, CA, US $120K - $200K 0.50% - 2.00% Any (new grads ok) Apply Now \u203a Why you should join Lemma AI agents will soon handle the majority of the world's economic work. Lemma makes sure they're reliable. We build production monitoring that catches the silent failures observability tools miss, then turns production data into self-healing loops that make agents better automatically. Some of the fastest-growing startups in SF already run on Lemma, and we process millions of agent conversations a day. Backed by Y Combinator (F25), Matrix, Liquid 2, and operators from OpenAI, xAI and DoorDash. We hire people who act like "
+  },
+  {
+   "sample_id": "S006",
+   "apply_url": "https://boomsupersonic.com/go/jobs/80d8dee9-02d8-4368-8612-d62cd2eb4b5a?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Mechanical Engineer, Machined Parts Mechanical Engineer, Machined Parts A jet engine is a few thousand parts surviving temperatures above the melting point of the metals they're made from, at rotational speeds that push the limits of material science, for thousands of hours. Most engines take a decade and a billion dollars to develop. We are building ours differently. At Boom we are developing Symphony \u2014 the engine that will power Overture, the world's fastest airliner and Superpower, the natural gas turbine and revenue engine that fuels our endeavors while unblocking next-gen AI data centers. We are building it in Denver, at a pace and cost point the industry says is impossible, because the industry has forgotten what's possible. We are hiring a Mechanical Engineer, Machined Parts to own modules of the engine end-to-end: concept, design, drawings, supplier interface, first article, assembly, and test integration. You will not hand a drawing to \"manufacturing.\" You are manufacturing \u2014 and design, and supply chain, and the test stand tech you brought a coffee to this morning. You will delete parts. You will simplify interfaces. You will put your hands on hardware. And when your modu"
+  },
+  {
+   "sample_id": "S007",
+   "apply_url": "https://rove.com/companies/rove/jobs/bJWUbv2-growth-engineer",
+   "found_on": "https://rove.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Rove | Travel the World for Free Give 500 miles, get 500 miles + 10% of the miles they earn\u2014 invite a friend to Rove and start earning together. Ends 12/31. Sign in Sign up Turn your hotel stay into free flights Earn up to 25x airline miles when you book hotels with Rove. Stack with your usual credit card rewards. 2 0 B+ Miles earned 300 0 K+ Members 450 0 K+ Properties Explore hotels Get the app AS SEEN IN 25 x miles The Thompson Hotel \u00b7 2 Nights \u00b7 New York 2 nights $616 Miles earned 15,400 Rove Miles HOW TO USE ROVE Earn airline miles on every stay Book hotels with any card, earn up to 25x miles per dollar spent, then redeem for free travel or transfer your miles to 21+ airline and hotel loyalty programs. The Thompson Hotel 2 Nights \u2022 New York 25x 01 Book your hotel Earn up to 25x miles per dollar spent at hundreds of thousands of properties. Economy NYC LHR 6k 02 Turn your miles into free travel Book flights with your miles or transfer to 21+ partner loyalty programs. 2,306 Miles Added 03 Keep earning between trips Earn more miles on shopping, dining, flights, gift cards, and everyday purchases. The Thompson Hotel 2 Nights \u2022 New York 25x 01 Book your hotel Earn up to 25x miles p"
+  },
+  {
+   "sample_id": "S008",
+   "apply_url": "https://www.wave.com/en/careers/job/6222489004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Internal Control Officer - Wave Personal Business About Careers Blog Internal Control Officer Abidjan, C\u00f4te d'Ivoire \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it We are seeking an Internal Control Officer to join "
+  },
+  {
+   "sample_id": "S009",
+   "apply_url": "https://jobs.haddock.app/jobs/8810264-ai-engineer",
+   "found_on": "https://jobs.haddock.app/",
+   "http_status": 200,
+   "page_excerpt": "AI Engineer - haddock Skip to main content This website uses cookies to ensure you get the best experience. haddock and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics and marketing purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, which is always available at the bottom of the site. To learn more about what the different types of cookies do, how your data is used when they are set etc"
+  },
+  {
+   "sample_id": "S010",
+   "apply_url": "https://careers.trella.app/jobs/8058531-sales-executive",
+   "found_on": "https://careers.trella.app/",
+   "http_status": 200,
+   "page_excerpt": "Sales Executive - Trella Skip to main content This website uses cookies to ensure you get the best experience. Trella and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, which is always available at the bottom of the site. To learn more about what the different types of cookies do, how your data is used when they are set etc, see our Co"
+  },
+  {
+   "sample_id": "S011",
+   "apply_url": "https://jobs.haddock.app/jobs/8495226-account-executive-inbound-spanish-speaker",
+   "found_on": "https://jobs.haddock.app/",
+   "http_status": 200,
+   "page_excerpt": "Account Executive - Inbound (Spanish Speaker) - haddock Skip to main content This website uses cookies to ensure you get the best experience. haddock and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics and marketing purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, which is always available at the bottom of the site. To learn more about what the different types of cookies do, how your "
+  },
+  {
+   "sample_id": "S012",
+   "apply_url": "https://taigabilling.com/careers",
+   "found_on": "https://taigabilling.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Taiga TAIGA About Services FAQ Sign in Get started Careers at Taiga Taiga is building autonomous medical billing. We grew up inside our parents' independent medical practices and watched billing eat their nights and weekends. Independent doctors lose money to it every month, and many end up selling to larger systems because they can't keep up with the admin. We're building AI that does the whole job, so a practice never has to think about billing again. Practices already run on Taiga today. We're a small team in San Francisco, backed by Y Combinator. We're hiring a founding ML engineer, a founding engineer, a founding account executive, and a customer success manager. Every early hire owns a core part of the company. All roles are in San Francisco or US remote, and candidates must already be authorized to work in the US. Open roles Where we need help right now Founding Machine Learning Engineer Full-time On-site, San Francisco, CA $350K\u2013$400K 1%\u20132% equity 7+ years You will be our first ML hire. You will own the models and agents that do the billing work, plus the evals and data pipelines behind them, and you will decide how we build all of it. You have 7+ years building M"
+  },
+  {
+   "sample_id": "S013",
+   "apply_url": "https://app.notion.com/p/Field-Engineer-3d80855c9448819bb725d0dd7e1eb533?source=copy_link",
+   "found_on": "https://edgerun.com/careers",
+   "http_status": 0,
+   "page_excerpt": ""
+  },
+  {
+   "sample_id": "S014",
+   "apply_url": "https://www.mezmo.com/roles/platform-engineers",
+   "found_on": "https://www.mezmo.com/",
+   "http_status": 200,
+   "page_excerpt": "Repeatable AI Agent Workflows for Platform Teams with Mezmo Platform Agentic SRE Governance Insights Integrations Solutions By use case SRE agent for root cause AI-ready context engineering OTel Migrations By role Site reliability engineers Platform engineers Developers Resources Mezmo Docs AURA Docs Support Blog Recipes Learn Videos Events Resource Library About Company Events News Customers Culture Partners Sign in Get started Platform engineers Define once. Trust everywhere. Repeatable AI SRE workflows that scale across your org: same config, same outcome, every time. AURA handles the 80% so your team can focus on the 20% that matters. Talk to an expert One AURA configuration file, sre-agent.toml, from the Kubernetes health check recipe: an orchestrated Kubernetes SRE agent with a prometheus-analyst worker limited to the health_check and execute_query tools. The same file at commit 7c41e2 is deployed to staging, prod-us, and prod-eu, and each environment reports the same config. sre-agent.toml main @ 7c41e2 [agent] name = \"Kubernetes SRE Agent (Orchestrated)\" [orchestration.worker.prometheus-analyst] turn_depth = 8 mcp_filter = [ \"health_check\" , \"execute_query\" ] staging Same c"
+  },
+  {
+   "sample_id": "S015",
+   "apply_url": "https://movingatoms.ai/careers/infrastructure-engineer-3d-data",
+   "found_on": "https://movingatoms.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Infrastructure Engineer, 3D Data at Scale \u00b7 Moving Atoms, San Francisco moving atoms Examples Scan to BIM Blog Tutorials We\u2019re hiring Hiring \u2192 Sign in Book a demo Home Careers Infrastructure Engineer, 3D Data at Scale Engineering Infrastructure Engineer, 3D Data at Scale Move and process hundred-gigabyte scans quickly, in our cloud and on customer sites. San Francisco \u00b7 on-site Full time Engineering Apply All roles About Moving Atoms Moving Atoms turns LiDAR and SLAM scans of real buildings, plants and warehouses into separated, measured, editable models: a BIM model for Revit and IFC, and a SimReady world in USD where robots train and are tested before they reach the site. We deliver within 48 hours, and we are building the team that makes that instant. We are a small team in San Francisco, backed by Y Combinator and NVIDIA Inception. What you will do Run the pipeline that takes a 200 GB upload to a delivered model: storage, GPU scheduling, retries and observability. Package the full conversion so it runs on-site for customers whose data cannot leave the building. Make large point clouds and models fast to stream and inspect in the browser. Own security, access control and data ha"
+  },
+  {
+   "sample_id": "S016",
+   "apply_url": "https://lezzoo.com/careers",
+   "found_on": "https://lezzoo.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers \u2014 Build the Future of Iraq's Digital Economy | Lezzoo Skip to main content Lezzoo . Ecosystem Our Story Why Lezzoo Careers EN Get the App Careers Build the future of Iraq's digital economy. We're 3,000+ strong and growing. Join us in Erbil, Sulaymaniyah, or remote. View Open Roles 0+ Team Network 0 Cities 0 Founded W0 YC Batch How We Work Our Values \u26a1 Move Fast We shipped our first product in weeks, not months. Speed is in our DNA \u2014 it's in our name. Quick decisions, rapid iteration, bias toward action. \ud83c\udf0d Build for Iraq We don't copy-paste Silicon Valley playbooks. We build for the realities of our market \u2014 cash economies, infrastructure gaps, and a young population hungry for innovation. \ud83e\udd1d One Team From engineers in Erbil to riders on the streets \u2014 we're one team. No egos, no silos. The person who coded Lezzoo's first feature also delivered its first order. \ud83c\udfaf Think Big, Start Small Our vision is to build Iraq's digital infrastructure. But we get there one order, one product, one city at a time. Ambition grounded in execution. \ud83e\uddea Experiment Relentlessly Trivia, Scrolls, Jiran, Xomali AI \u2014 each started as an experiment. We launch fast, learn faster, and double down on what wo"
+  },
+  {
+   "sample_id": "S017",
+   "apply_url": "https://standout.work/jobs/founding-customer-success-manager-at-collectwise-2",
+   "found_on": "https://standout.work/jobs",
+   "http_status": 200,
+   "page_excerpt": "Founding Customer Success Manager at CollectWise | Standout Standout Talk to Standout Back CollectWise Founding Customer Success Manager New York, United States Full-time About the role The Role We\u2019re looking for a Founding Customer Success Manager to own customer relationships after launch, drive revenue expansion, and ensure customers are successful with CollectWise. You\u2019ll work at the intersection of customer success, account management, and operations, managing customer communication, resolving technical issues, optimizing AI agents, monitoring performance, and growing revenue from existing customers. This is a highly hands-on role. You should be comfortable managing multiple customer relationships, proactively identifying opportunities to improve customer outcomes, making adjustments to AI agents and workflows, collaborating with engineering to resolve more complex issues, and growing revenue across your accounts by increasing platform usage and expanding customers into additional products and use cases. Your success will be measured by customer satisfaction, retention, revenue expansion, product adoption, and customer performance. Responsibilities Own day-to-day customer rela"
+  },
+  {
+   "sample_id": "S018",
+   "apply_url": "https://standout.work/jobs/founding-core-engineer-at-horizontal",
+   "found_on": "https://standout.work/jobs",
+   "http_status": 200,
+   "page_excerpt": "(Founding) Core Engineer at horizontal. | Standout Standout Talk to Standout Back horizontal. (Founding) Core Engineer Munich, Germany Full-time About the role We're building the manufacturing aOS for enterprises. Our AI agents take over the operational work that keeps factories running, inside the systems those factories already use. We met doing robotics research at Stanford. Jakob built ML systems for industrial machines at MAN Energy Solutions and BMW. Niklas sold and rolled out agentic AI at more than 150 industrial companies. We both saw the same thing: the work that keeps factories running is still done by hand across disconnected systems. Our team comes from ETH Zurich, Stanford and TUM, and we're based in Munich. We're now hiring our first founding core engineers. You'll build the core of Horizontal: the agent runtime, the context layer our agents reason on, and the integrations into ERP, MES, quality and maintenance systems that our agents act through. What you'll do Design and build core platform components from scratch Make agents reliable across fragmented, plant-specific systems Build integrations into systems like SAP, MES and quality tools Own large parts of the arc"
+  },
+  {
+   "sample_id": "S019",
+   "apply_url": "https://boomsupersonic.com/go/jobs/326203e8-2866-4510-9215-d99703eb1c11?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Compressor Aerodynamics Engineer Compressor Aerodynamics Engineer Start the Best Work of Your Career at Boom Boom Supersonic is building the breakthrough Overture supersonic airliner and the Superpower natural gas turbine \u2014 machines that push the boundaries of physics, manufacturing, and industrial ambition. But aircraft and engines don't build themselves. The single most important variable in our success is a world-class team \u2014 people who are unusually talented, unusually driven, and willing to do what others won't even attempt. That's where you come in. As a Compressor Design Engineer, you\u2019ll work shoulder to shoulder with aircraft designers, systems leads, and test engineers to architect the front end of Symphony\u2014from concept through certification. You\u2019ll design, optimize, and build high-performance fan and compression systems that make supersonic travel possible. And you\u2019ll be there when it all comes together\u2014when the Symphony prototype roars to life on the test stand this year, and takes flight just a few years from now. If you\u2019re the kind of engineer who chases understanding, thrives in the unknown, and gets energy from building what\u2019s never been built\u2014you\u2019ll fit right in. Wh"
+  },
+  {
+   "sample_id": "S020",
+   "apply_url": "https://boomsupersonic.com/go/jobs/8b0323c7-8908-49c5-a9e0-96cc35a941cb?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Materials Engineer (Lab & Test) Materials Engineer (Lab & Test) Boom is building jet engines out of high-temperature superalloys, and every material decision we make - alloy selection, heat treat verification, allowables, failure analysis on parts pulled from our own test cell - depends on data generated in a materials lab. We're standing that lab up right now: mechanical testing (tensile, LCF, HCF, creep, high-temperature), metallography, and SEM. This is your chance to be the first dedicated lab and test engineer in a brand new lab and work with world-class material scientists and engineers to create the supersonic jet engine that enables a supersonic passenger renaissance. Create a new, state-of-the-art materials lab - this is the role you\u2019ve been looking for. At most places, you\u2019ll inherit a lab with equipment other people picked and processes others defined. This is your chance to create a new lab from scratch, the way you\u2019ve always wanted to see it done. Help spec equipment, hire lab techs, and define the way lab work gets done. You\u2019ll select and commission the test frames, write the initial procedures, run the campaigns, reduce the data, and work directly with the design eng"
+  },
+  {
+   "sample_id": "S021",
+   "apply_url": "https://www.gromo.in/Key Account Manager",
+   "found_on": "https://www.gromo.in/careers",
+   "http_status": 404,
+   "page_excerpt": ""
+  },
+  {
+   "sample_id": "S022",
+   "apply_url": "https://happenstance.ai/careers",
+   "found_on": "https://happenstance.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Happenstance Happenstance Product Use cases Pricing Careers We're hiring Careers at Happenstance Help us create luck We're reshaping how humans find each other. If you move fast, are curious, and have a good sense of humor, we'd love to meet you. Every role is full-time and based in San Francisco. Email careers@happenstance.ai . Include a paragraph about the hardest problem you've solved. Full-time \u00b7 San Francisco AI Engineer Make our People Intelligence smarter. Optimize embedding pipelines, fine-tune models, and deeply integrate LLMs into our product. Apply You might work on Optimizing our search pipeline with better retrieval and ranking Running experiments to improve relevance and accuracy Integrating new LLM capabilities into the product Building evaluation frameworks to quantify search accuracy and research quality Applying experience with LLM fine-tuning, AI research, or prompt engineering Tech stack Python Vector databases OpenAI RAG Embeddings Full-time \u00b7 San Francisco Backend Engineer Build the reliable systems behind our search and agent infrastructure. Own foundational architecture, remove bottlenecks, and help us scale with confidence. Apply You might work on"
+  },
+  {
+   "sample_id": "S023",
+   "apply_url": "https://www.wave.com/en/careers/job/6207291004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Payroll Systems Analyst - Wave Personal Business About Careers Blog Payroll Systems Analyst Remote \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it Wave is seeking a Payroll Systems Analyst to help us streamline our p"
+  },
+  {
+   "sample_id": "S024",
+   "apply_url": "https://lezzoo.com/careers",
+   "found_on": "https://lezzoo.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers \u2014 Build the Future of Iraq's Digital Economy | Lezzoo Skip to main content Lezzoo . Ecosystem Our Story Why Lezzoo Careers EN Get the App Careers Build the future of Iraq's digital economy. We're 3,000+ strong and growing. Join us in Erbil, Sulaymaniyah, or remote. View Open Roles 0+ Team Network 0 Cities 0 Founded W0 YC Batch How We Work Our Values \u26a1 Move Fast We shipped our first product in weeks, not months. Speed is in our DNA \u2014 it's in our name. Quick decisions, rapid iteration, bias toward action. \ud83c\udf0d Build for Iraq We don't copy-paste Silicon Valley playbooks. We build for the realities of our market \u2014 cash economies, infrastructure gaps, and a young population hungry for innovation. \ud83e\udd1d One Team From engineers in Erbil to riders on the streets \u2014 we're one team. No egos, no silos. The person who coded Lezzoo's first feature also delivered its first order. \ud83c\udfaf Think Big, Start Small Our vision is to build Iraq's digital infrastructure. But we get there one order, one product, one city at a time. Ambition grounded in execution. \ud83e\uddea Experiment Relentlessly Trivia, Scrolls, Jiran, Xomali AI \u2014 each started as an experiment. We launch fast, learn faster, and double down on what wo"
+  },
+  {
+   "sample_id": "S025",
+   "apply_url": "https://gromo.zohorecruit.com/recruit/ViewJob.na?digest=53ESnyQuSa7p0gLLLTRshg1UrX%401yYwsTKpnTmha8Tw-&embedsource=CareerSite",
+   "found_on": "https://www.gromo.in/careers",
+   "http_status": 200,
+   "page_excerpt": ""
+  },
+  {
+   "sample_id": "S026",
+   "apply_url": "https://www.wave.com/en/careers/job/6184860004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Senior Recruiter - Wave Personal Business About Careers Blog Senior Recruiter Kinshasa, Democratic Republic of the Congo \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it Wave is rapidly expanding across Africa, and th"
+  },
+  {
+   "sample_id": "S027",
+   "apply_url": "https://outset.ai/roles/ux-researchers",
+   "found_on": "https://outset.ai/roles/market-researchers",
+   "http_status": 200,
+   "page_excerpt": "AI UX Research Tools for Qualitative Insights | Outset Outset Digital Twins. Bespoke audiences, grounded in 1:1 humans. Read more Platform Use Cases Roles Industries Customers Resources Pricing Book a demo Log in Just launched: Outset Digital Twins. Learn more Book a demo Platform Use Cases Roles Industries Customers Resources Pricing UX Researchers AI UX research tools for insights at scale Outset was built with UX researchers in mind \u2014 combining deep qualitative insights with the speed and scale of AI. Plan studies, run interviews, and generate findings in one seamless workspace. Book a demo Leading orgs use Outset to ship more confidently by learning from real users, faster. Run the UX studies you rely on \u2014 at a pace your roadmap can handle Discovery Interviews Explore needs, behaviors, and mental models with consistent AI moderation that adapts to each participant. Prototype Testing Validate flows early by screensharing designs and probing comprehension, expectations, and decision points. Onboarding / First-Use Tests Identify early drop-off drivers and moments of confusion with task-based sessions and targeted probes. Moderated Usability Testing Watch real task completion with "
+  },
+  {
+   "sample_id": "S028",
+   "apply_url": "https://ryvn.ai/careers",
+   "found_on": "https://ryvn.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Ryvn Toggle menu Marketplace Company Careers Changelog Blog Docs Pricing Log in Book Demo Come build with us . Team 01 / New York City. 02 / In-person. 03 / End-to-end ownership. 04 / Features shipped the same day customers ask. Open roles Software Engineer Apply Growth Lead Apply Forward Deployed Engineer Apply DevRel Apply Designer Apply Chief of Staff Apply Make customer cloud deployments boring. \u00a9 2026 Ryvn Technologies Inc. Terms of Service \u00b7 Privacy Policy \u00b7 Cookie settings Company Pricing Marketplace Customers Company Careers Changelog Blog Docs Contact Social LinkedIn X / Twitter GitHub All systems normal"
+  },
+  {
+   "sample_id": "S029",
+   "apply_url": "https://careers.cerrion.com/jobs/8280156-delivery-operations-lead/applications/new",
+   "found_on": "https://www.cerrion.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Delivery & Operations Lead - Cerrion AG Skip to main content This website uses cookies to ensure you get the best experience. Cerrion AG and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, that is always available at the bottom of the site. To learn more about what the different types of cookies do, how your data is used when they are s"
+  },
+  {
+   "sample_id": "S030",
+   "apply_url": "https://www.wave.com/en/careers/job/6261004004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Payroll & Benefits Manager - Wave Personal Business About Careers Blog Payroll & Benefits Manager Kinshasa, Democratic Republic of the Congo \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it We're looking for a resourc"
+  },
+  {
+   "sample_id": "S031",
+   "apply_url": "https://app.notion.com/p/Controls-Firmware-Engineer-4140855c9448808ea467e5dcd2279917?source=copy_link",
+   "found_on": "https://edgerun.com/careers",
+   "http_status": 0,
+   "page_excerpt": ""
+  },
+  {
+   "sample_id": "S032",
+   "apply_url": "https://www.wave.com/en/careers/job/6228798004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Country Growth Operations Lead - Wave Personal Business About Careers Blog Country Growth Operations Lead Kinshasa, Democratic Republic of the Congo \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it We\u2019re hiring a Coun"
+  },
+  {
+   "sample_id": "S033",
+   "apply_url": "https://ryvn.ai/careers",
+   "found_on": "https://ryvn.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Ryvn Toggle menu Marketplace Company Careers Changelog Blog Docs Pricing Log in Book Demo Come build with us . Team 01 / New York City. 02 / In-person. 03 / End-to-end ownership. 04 / Features shipped the same day customers ask. Open roles Software Engineer Apply Growth Lead Apply Forward Deployed Engineer Apply DevRel Apply Designer Apply Chief of Staff Apply Make customer cloud deployments boring. \u00a9 2026 Ryvn Technologies Inc. Terms of Service \u00b7 Privacy Policy \u00b7 Cookie settings Company Pricing Marketplace Customers Company Careers Changelog Blog Docs Contact Social LinkedIn X / Twitter GitHub All systems normal"
+  },
+  {
+   "sample_id": "S034",
+   "apply_url": "https://jobs.ashbyhq.com/lucis/cb0c551d-5ec5-4184-aca8-0b437d7fe51e/application",
+   "found_on": "https://www.lucis.life/careers",
+   "http_status": 200,
+   "page_excerpt": "Core platform growth engineering @ Lucis"
+  },
+  {
+   "sample_id": "S035",
+   "apply_url": "https://www.getbalance.com/careers/co/tel-aviv/2E.17B/business-development-team-lead/all",
+   "found_on": "https://www.getbalance.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers at Balance | Build the Future of B2B Payments Skip to content Products Solutions Pay-By-Invoice B2B BNPL Payments Marketplace OS Order-To-Cash Invoicing Collections Cash Application Platform Infrastructure Integrations Solutions By Use cases Grow sales with net terms Digital Trade Credit Integrations By Team Integrations By Industry Integrations Solution 1 Learn Resource center Blog Guides & Reports Case Studies Webinars Product Updates API Docs AI Underwriting Learn 1 Partners Company Company About Us Careers Contact Us Newsroom Company 1 Sign in Book a Call Products Products Pay-By-Invoice B2B BNPL Order-To-Cash Invoicing Collections Cash Application Payments Platform Infrastructure Integrations Learn Resource center Blog Guides & Reports Case Studies Webinars Product Updates API Docs AI Underwriting Partners Company About Us Careers Newsroom Contact Us Book a call Join Balance Join us in shaping the systems that power how businesses buy and sell and grow. Open Position Filter by: All locations All teams No open positions match the selected filters. \u2190 All Jobs Business Development Team Lead Tel-Aviv \u00b7 Full-time \u00b7 Intermediate About The Position We're seeking a BD Team Lea"
+  },
+  {
+   "sample_id": "S036",
+   "apply_url": "https://adenhq.com/careers",
+   "found_on": "https://adenhq.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers - Aden Next-gen automation platform for your business First Name* Last Name* Work Email* Phone Number* Get started ADEN Join Us Try Aden's Hive Join Us Try Aden's Hive CAREERS Build the infrastructure for AI agents We're assembling a small, exceptional team to build the native cloud for autonomous AI. If you want to work on hard infrastructure problems that matter, we'd like to hear from you. Open positions Infrastructure Lead San Francisco, CA Full-time Lead the design and operation of Aden's core cloud infrastructure \u2014 hypervisors, runtime kernels, and secure VDI environments purpose-built for autonomous AI agents. Responsibilities Architect and scale the virtualization and compute layer powering agent workloads Own reliability, performance, and security across multi-tenant infrastructure Build tooling for automated provisioning, monitoring, and lifecycle management Collaborate with hardware and product teams to define the agent-native stack Qualifications 7+ years in infrastructure, platform, or systems engineering Deep experience with hypervisors, containers, and cloud-native orchestration Strong background in Linux internals, networking, and distributed systems Experie"
+  },
+  {
+   "sample_id": "S037",
+   "apply_url": "https://www.wave.com/en/careers/job/6108713004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Senior Marketing Manager - Wave Personal Business About Careers Blog Senior Marketing Manager Dakar, Senegal \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it Do you have a proven track record of defining and implement"
+  },
+  {
+   "sample_id": "S038",
+   "apply_url": "https://taigabilling.com/careers",
+   "found_on": "https://taigabilling.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Taiga TAIGA About Services FAQ Sign in Get started Careers at Taiga Taiga is building autonomous medical billing. We grew up inside our parents' independent medical practices and watched billing eat their nights and weekends. Independent doctors lose money to it every month, and many end up selling to larger systems because they can't keep up with the admin. We're building AI that does the whole job, so a practice never has to think about billing again. Practices already run on Taiga today. We're a small team in San Francisco, backed by Y Combinator. We're hiring a founding ML engineer, a founding engineer, a founding account executive, and a customer success manager. Every early hire owns a core part of the company. All roles are in San Francisco or US remote, and candidates must already be authorized to work in the US. Open roles Where we need help right now Founding Machine Learning Engineer Full-time On-site, San Francisco, CA $350K\u2013$400K 1%\u20132% equity 7+ years You will be our first ML hire. You will own the models and agents that do the billing work, plus the evals and data pipelines behind them, and you will decide how we build all of it. You have 7+ years building M"
+  },
+  {
+   "sample_id": "S039",
+   "apply_url": "https://gromo.zohorecruit.com/recruit/Apply.na?digest=53ESnyQuSa7p0gLLLTRshmjGAWjoSNvI9ZzSzQGIvOI-&embedsource=CareerSite",
+   "found_on": "https://www.gromo.in/careers",
+   "http_status": 200,
+   "page_excerpt": ""
+  },
+  {
+   "sample_id": "S040",
+   "apply_url": "https://movingatoms.ai/careers/ml-engineer-scene-understanding",
+   "found_on": "https://movingatoms.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Machine Learning Engineer, Scene Understanding \u00b7 Moving Atoms, San Francisco moving atoms Examples Scan to BIM Blog Tutorials We\u2019re hiring Hiring \u2192 Sign in Book a demo Home Careers Machine Learning Engineer, Scene Understanding Machine learning Machine Learning Engineer, Scene Understanding Teach the pipeline what every object is, and which Revit category and family it belongs to. San Francisco \u00b7 on-site Full time Machine learning Apply All roles About Moving Atoms Moving Atoms turns LiDAR and SLAM scans of real buildings, plants and warehouses into separated, measured, editable models: a BIM model for Revit and IFC, and a SimReady world in USD where robots train and are tested before they reach the site. We deliver within 48 hours, and we are building the team that makes that instant. We are a small team in San Francisco, backed by Y Combinator and NVIDIA Inception. What you will do Classify reconstructed objects into BIM categories and families (Mechanical Equipment, Pipes, Structural Framing, Casework\u2026) and IFC classes. Match scanned objects to parametric families and CAD libraries, and infer their parameters. Use vision-language models to read labels, nameplates and context fro"
+  },
+  {
+   "sample_id": "S041",
+   "apply_url": "https://www.ycombinator.com/companies/uselemma/jobs",
+   "found_on": "https://www.uselemma.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Jobs at Lemma | Y Combinator Open menu About What Happens at YC? Apply YC Interview Guide FAQ People YC Software YC Blog Companies Startup Directory Founder Directory Launch YC Library Partners Resources Startup School Newsletter Requests for Startups For Investors Verify Founders Hacker News Bookface SAFE Find a Co-Founder Events Startup Jobs Log in Apply Lemma Production Monitoring for AI agents Company Jobs 2 https://www.uselemma.ai/ Jobs at Lemma AI/ML Engineer San Francisco, CA, US $120K - $200K 0.50% - 2.00% Any (new grads ok) Apply Now \u203a Product Engineer San Francisco, CA, US $120K - $200K 0.50% - 2.00% Any (new grads ok) Apply Now \u203a Why you should join Lemma AI agents will soon handle the majority of the world's economic work. Lemma makes sure they're reliable. We build production monitoring that catches the silent failures observability tools miss, then turns production data into self-healing loops that make agents better automatically. Some of the fastest-growing startups in SF already run on Lemma, and we process millions of agent conversations a day. Backed by Y Combinator (F25), Matrix, Liquid 2, and operators from OpenAI, xAI and DoorDash. We hire people who act like "
+  },
+  {
+   "sample_id": "S042",
+   "apply_url": "https://standout.work/jobs/account-executive-at-enhans",
+   "found_on": "https://standout.work/jobs",
+   "http_status": 200,
+   "page_excerpt": "Account Executive at Enhans | Standout Standout Talk to Standout Back Enhans Account Executive Remote Full-time About the role Enhans is bringing its AI-ready data layer (ontology) platform to the US. Enterprises buy it as a subscription after a 4\u201316 week deployment by Enhans' FDE team. With $60M raised and 50+ global clients from its Korea business, Enhans is hiring its first Account Executives in the US. This person will source and close new enterprise logos, primarily in manufacturing and financial services. They'll run discovery, presentations, demos and paid POCs (typically 2\u201310 weeks) through to production contracts, with support from FDEs and the Korea team on demos. The focus for the first 3 months is landing the first 1\u20132 US customers. Once the motion is proven, there's room to help build and lead the US team. Responsibilities Discover customer needs and connect business priorities to AgentOS capabilities. Deliver customer presentations, proposals, and demonstrations with technical teams. Explain technical concepts to executive, business, and technical audiences. Manage customer communication, follow-ups, and opportunity progression. Coordinate internal stakeholders throug"
+  },
+  {
+   "sample_id": "S043",
+   "apply_url": "https://jobs.ashbyhq.com/lucis/8adb109c-7cff-485b-a102-dc138cda8a43/application",
+   "found_on": "https://www.lucis.life/careers",
+   "http_status": 200,
+   "page_excerpt": "HYROX Operations Associate (stage) @ Lucis"
+  },
+  {
+   "sample_id": "S044",
+   "apply_url": "https://careers.cerrion.com/jobs/8279865-ai-sales-development-representative/applications/new",
+   "found_on": "https://www.cerrion.com/careers",
+   "http_status": 200,
+   "page_excerpt": "AI Sales Development Representative - Cerrion AG Skip to main content This website uses cookies to ensure you get the best experience. Cerrion AG and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, that is always available at the bottom of the site. To learn more about what the different types of cookies do, how your data is used when t"
+  },
+  {
+   "sample_id": "S045",
+   "apply_url": "https://boomsupersonic.com/go/jobs/21b8325e-66aa-40e7-8fe7-c8ed7ab80af2?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Software Engineer, Full Stack Software Engineer, Full Stack Aerospace runs on software the rest of the industry stopped buying a decade ago. The system that holds every part design takes six clicks to find a part number. The system that runs the factory floor takes two years to roll out. Most aerospace OEMs have accepted this. We have not. At Boom we are building Boomie \u2014 the integrated software platform that connects design, supply chain, manufacturing, and test into one coherent system. It is the digital backbone of how our aircraft and engines get built. We are building it ourselves because the vendors who sell aerospace software stopped innovating before most of our engineers graduated college. We are hiring Senior Full Stack Software Engineers to own domains of Boomie end-to-end. You will sit with the aerospace engineer burning twenty minutes a day copying part numbers between systems, decide what to build, and have it in their hands by the end of the week. You will design APIs that humans and AI agents consume on equal footing, because we have no pre-AI architecture to retrofit. What you'll do Own a domain of Boomie end-to-end \u2014 design, supply chain, or manufacturing \u2014 from d"
+  },
+  {
+   "sample_id": "S046",
+   "apply_url": "https://almond.bot/companies/almond-2/jobs/pBOdInA-assembly-production-technician",
+   "found_on": "https://almond.bot/careers",
+   "http_status": 404,
+   "page_excerpt": ""
+  },
+  {
+   "sample_id": "S047",
+   "apply_url": "https://jobs.ashbyhq.com/ryvn/fc9bac77-7913-4182-bbe6-c7889ec7ca76",
+   "found_on": "https://ryvn.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Founding Software Engineer @ Ryvn"
+  },
+  {
+   "sample_id": "S048",
+   "apply_url": "https://www.alaan.com/roles/finance-managers",
+   "found_on": "https://www.alaan.com/",
+   "http_status": 200,
+   "page_excerpt": "Spend Management Solution for Finance Managers l Alaan English English \u0639\u0631\u0628\u064a English English (UAE) \u0639\u0631\u0628\u064a (UAE) English (KSA) \u0639\u0631\u0628\u064a (KSA) Log In Book a Demo Products SuperCard Corporate Cards Smarter spending with built-in controls Expense Management Automate expenses from start to finish Travel Simplify business travel expenses SuperPay Accounts Payable Automation Automate invoices, approvals and payments Payroll Simplify and streamline salary payments SuperAccount Business Banking All your business banking in one place Treasury Manage and optimise your business cash Accounts Receivable Collect payments and track receivables NEW RELEASE AI-native business accounts now live! Manage funds and domestic payments in one place Learn more Solutions By Industry Real Estate Establish robust financial processes and stay in control Facilities Management Restrictions for payments in every project and site Healthcare Get rid of petty cash issues and procurement payment delays Logistics and Transportation Vendor payments to merchant analytics - all in one place View All By role CEO Get total visibility and control to support scaling up CFO Track every payment and get complete visibility with one to"
+  },
+  {
+   "sample_id": "S049",
+   "apply_url": "https://careers.nodus-compute.ai/jobs/kernel-research-engineer",
+   "found_on": "https://careers.nodus-compute.ai/",
+   "http_status": 200,
+   "page_excerpt": "Kernel Research Engineer \u2014 Nodus Compute Nodus Compute Company \u2197 \u2190 All job openings RESEARCH & ENGINEERING Kernel Research Engineer Develop and optimize GPU kernels for AI workloads, combining numerical correctness with careful performance measurement. Your application Submit your application below. We\u2019ll email you the next steps. 01 About you Full name Email address University Enter N/A if you\u2019re not currently enrolled. Country of residence Select your country Resume \u2191 Choose your resume PDF \u00b7 up to 5 MB 02 Written response Why are you interested in this role, and what relevant experience would you bring? I agree to Nodus Compute using my application and resume to review my candidacy. Your information is handled in accordance with our application process. Contact pranav@nodus-compute.ai . Submit application \u2197 Thank you for applying. Your application is saved. Your online assessment invitation will arrive by email shortly. Please check your inbox and spam folder. Nodus Compute Research starts with curiosity. Get in touch \u2197"
+  },
+  {
+   "sample_id": "S050",
+   "apply_url": "https://taigabilling.com/careers",
+   "found_on": "https://taigabilling.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Taiga TAIGA About Services FAQ Sign in Get started Careers at Taiga Taiga is building autonomous medical billing. We grew up inside our parents' independent medical practices and watched billing eat their nights and weekends. Independent doctors lose money to it every month, and many end up selling to larger systems because they can't keep up with the admin. We're building AI that does the whole job, so a practice never has to think about billing again. Practices already run on Taiga today. We're a small team in San Francisco, backed by Y Combinator. We're hiring a founding ML engineer, a founding engineer, a founding account executive, and a customer success manager. Every early hire owns a core part of the company. All roles are in San Francisco or US remote, and candidates must already be authorized to work in the US. Open roles Where we need help right now Founding Machine Learning Engineer Full-time On-site, San Francisco, CA $350K\u2013$400K 1%\u20132% equity 7+ years You will be our first ML hire. You will own the models and agents that do the billing work, plus the evals and data pipelines behind them, and you will decide how we build all of it. You have 7+ years building M"
+  },
+  {
+   "sample_id": "S051",
+   "apply_url": "https://www.wave.com/en/careers/job/6216596004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Senior Security Engineer - Wave Personal Business About Careers Blog Senior Security Engineer Ghana; Kenya; Spain; United Kingdom \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it We\u2019re looking for an experienced secur"
+  },
+  {
+   "sample_id": "S052",
+   "apply_url": "https://greatquestion.co/roles/researchers",
+   "found_on": "https://greatquestion.co/",
+   "http_status": 200,
+   "page_excerpt": "Trusted, all-in-one UX Research platform | Great Question Features Solutions Resources Enterprise Pricing Log in Book a demo UX researchers Research without the admin overhead Recruit, schedule, and analyze in one platform, so you can trade coordination headaches for actual insights. Book a demo Start free study with AI Trusted by 300+ customer-obsessed teams The problem Running studies shouldn\u2019t feel like running operations. Researchers spend hours wrangling tools, chasing participants, and formatting reports. Time that could be spent making an impact. The impact With Great Question Faster setup with recruitment, scheduling, and incentives handled. All methods connected so you don\u2019t need five different tools. Access a global B2B and B2C panel when you need broader reach. Insights delivered instantly with AI-powered analysis. Book a demo Research methods, minus the tool sprawl Run moderated or unmoderated studies you need without hopping between platforms: Interviews & usability tests : Live, recorded, transcribed, and summarized automatically. Surveys & card sorts : Test concepts, messaging, and navigation. Prototype testing : Watch users click through designs to spot friction ear"
+  },
+  {
+   "sample_id": "S053",
+   "apply_url": "https://careers.nodus-compute.ai/jobs/rl-research-engineer",
+   "found_on": "https://careers.nodus-compute.ai/",
+   "http_status": 200,
+   "page_excerpt": "RL Research Engineer \u2014 Nodus Compute Nodus Compute Company \u2197 \u2190 All job openings RESEARCH & ENGINEERING RL Research Engineer Build reinforcement learning environments, training pipelines, and evaluations to improve model and agent capabilities. Your application Submit your application below. We\u2019ll email you the next steps. 01 About you Full name Email address University Enter N/A if you\u2019re not currently enrolled. Country of residence Select your country Resume \u2191 Choose your resume PDF \u00b7 up to 5 MB 02 Written response Why are you interested in this role, and what relevant experience would you bring? I agree to Nodus Compute using my application and resume to review my candidacy. Your information is handled in accordance with our application process. Contact pranav@nodus-compute.ai . Submit application \u2197 Thank you for applying. Your application is saved. Your online assessment invitation will arrive by email shortly. Please check your inbox and spam folder. Nodus Compute Research starts with curiosity. Get in touch \u2197"
+  },
+  {
+   "sample_id": "S054",
+   "apply_url": "https://thndr.app/careers/job-category/thndr-rols/thndr-role-product",
+   "found_on": "https://thndr.app/careers",
+   "http_status": 200,
+   "page_excerpt": "Product \u2013 Thndr Career Skip to content Blog Learn Support Rumble Menu Blog Learn Support Rumble Blog Learn Support Rumble Menu Blog Learn Support Rumble Product Product We\u2019re a user-obsessed team of innovators working together with teams across Thndr to create an experience that people love to use. From identifying user issues to making bets on how to address said issues to working on surfacing these bets to reiterating based on findings; our focus is to achieve Thndr\u2019s vision of democratizing investing for all by elevating the Thndr product to exceed user expectation Join our team Check us out Explore entertaining and educational content Facebook X-twitter Instagram Linkedin Tiktok Youtube All investment involves risk. The information contained on this page is not financial advice. You should always do your own research before making any investment decisions. The Thndr platforms and brand name are the property of Axis Markets BV. Trading is done through our regulated entities: Thndr Securities Brokerage in Egypt, regulated by Egypt\u2019s Financial Regulatory Authority , and Thndr Financial Ltd, regulated by ADGM\u2019s Financial Services Regulatory Authority . Privacy Policy \u2022 Terms and Co"
+  },
+  {
+   "sample_id": "S055",
+   "apply_url": "https://www.kairoxsys.com/jobs/summer-internships",
+   "found_on": "https://www.kairoxsys.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Summer Internships | Kairox Systems Skip to content Home KX1 Careers Request a Briefing Menu Home KX1 Careers Request a Briefing info@kairoxsys.com San Francisco, California All open roles Summer Internships Kairox Systems (YC F26) \u00b7 On-site, [Location TBD] \u00b7 [Summer 2027] Kairox builds KX1, a low-cost fixed-wing drone that flies, dives beneath the surface, and flies back out. Summer Applications Apply here for a summer internship. We\u2019ll keep your application on file and reach out when summer roles open. In the note, tell us which area interests you (mechanical, embedded, or something else) and when you\u2019re available. Required: U.S. Citizen Email jobs@kairoxsys.com with any questions Apply for summer Name Enter your name. Email Enter a valid email address. Resume PDF or Word, up to 10 MB. Attach your resume. Non-work related Fun Fact: Add a fun fact. Note (optional) Leave this field empty Submit Resume Keep classified and export-controlled information out of your resume. See our privacy policy . Site Home KX1 Careers Contact Contact info@kairoxsys.com San Francisco, California Follow LinkedIn \u00a9 2026 Kairox Systems Inc. Privacy policy 37\u00b046\u2032N 122\u00b025\u2032W Back to top"
+  },
+  {
+   "sample_id": "S056",
+   "apply_url": "https://careers.trella.app/jobs/8699909-marketing-communications-specialist-egypt",
+   "found_on": "https://careers.trella.app/",
+   "http_status": 200,
+   "page_excerpt": "Marketing & Communications Specialist \u2013 Egypt - Trella Skip to main content This website uses cookies to ensure you get the best experience. Trella and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, which is always available at the bottom of the site. To learn more about what the different types of cookies do, how your data is used whe"
+  },
+  {
+   "sample_id": "S057",
+   "apply_url": "https://taigabilling.com/careers",
+   "found_on": "https://taigabilling.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Taiga TAIGA About Services FAQ Sign in Get started Careers at Taiga Taiga is building autonomous medical billing. We grew up inside our parents' independent medical practices and watched billing eat their nights and weekends. Independent doctors lose money to it every month, and many end up selling to larger systems because they can't keep up with the admin. We're building AI that does the whole job, so a practice never has to think about billing again. Practices already run on Taiga today. We're a small team in San Francisco, backed by Y Combinator. We're hiring a founding ML engineer, a founding engineer, a founding account executive, and a customer success manager. Every early hire owns a core part of the company. All roles are in San Francisco or US remote, and candidates must already be authorized to work in the US. Open roles Where we need help right now Founding Machine Learning Engineer Full-time On-site, San Francisco, CA $350K\u2013$400K 1%\u20132% equity 7+ years You will be our first ML hire. You will own the models and agents that do the billing work, plus the evals and data pipelines behind them, and you will decide how we build all of it. You have 7+ years building M"
+  },
+  {
+   "sample_id": "S058",
+   "apply_url": "https://www.wave.com/en/careers/job/6145124004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Marketing Manager - Wave Personal Business About Careers Blog Marketing Manager Banjul, The Gambia \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it As Wave continues to grow in The Gambia, we\u2019re looking for a Marketin"
+  },
+  {
+   "sample_id": "S059",
+   "apply_url": "https://ryvn.ai/careers",
+   "found_on": "https://ryvn.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | Ryvn Toggle menu Marketplace Company Careers Changelog Blog Docs Pricing Log in Book Demo Come build with us . Team 01 / New York City. 02 / In-person. 03 / End-to-end ownership. 04 / Features shipped the same day customers ask. Open roles Software Engineer Apply Growth Lead Apply Forward Deployed Engineer Apply DevRel Apply Designer Apply Chief of Staff Apply Make customer cloud deployments boring. \u00a9 2026 Ryvn Technologies Inc. Terms of Service \u00b7 Privacy Policy \u00b7 Cookie settings Company Pricing Marketplace Customers Company Careers Changelog Blog Docs Contact Social LinkedIn X / Twitter GitHub All systems normal"
+  },
+  {
+   "sample_id": "S060",
+   "apply_url": "https://boomsupersonic.com/go/jobs/dd506d11-3036-4a60-b76a-85d4a9259f16?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Integration Engineer, Engine Assembly Integration Engineer, Engine Assembly We\u2019re not just designing an engine \u2014 we\u2019re building the systems, tooling, and processes to assemble one from scratch. As a Integration Engineer focused on engine assembly, you\u2019ll define how Superpower comes together: how components are staged, assembled, torqued, inspected, and tested. If you\u2019ve lived inside turbomachinery builds, engine overhauls, or high-stakes mechanical assemblies \u2014 this is where you can leave your mark. Role Overview Define and own engine assembly processes for Superpower from first build through production. Develop assembly sequences, tooling, fixtures, and work instructions. Capture, document, and continuously refine engine assembly knowledge \u2014 translating hard-earned build. experience into clear work instructions, build sequences, tooling requirements, and lessons learned that enable repeatable, high-quality assembly. Partner with design, quality, and test teams to ensure assemblies meet performance and reliability requirements. Support hands-on engine builds, troubleshooting fit-up and assembly issues in real time. Drive continuous improvement in assembly efficiency, quality, and r"
+  },
+  {
+   "sample_id": "S061",
+   "apply_url": "https://movingatoms.ai/careers/bim-geometry-engineer",
+   "found_on": "https://movingatoms.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "BIM and Geometry Engineer \u00b7 Moving Atoms, San Francisco moving atoms Examples Scan to BIM Blog Tutorials We\u2019re hiring Hiring \u2192 Sign in Book a demo Home Careers BIM and Geometry Engineer Engineering BIM and Geometry Engineer Own the output: native Revit and IFC that BIM teams trust on the first open. San Francisco \u00b7 on-site Full time Engineering Apply All roles About Moving Atoms Moving Atoms turns LiDAR and SLAM scans of real buildings, plants and warehouses into separated, measured, editable models: a BIM model for Revit and IFC, and a SimReady world in USD where robots train and are tested before they reach the site. We deliver within 48 hours, and we are building the team that makes that instant. We are a small team in San Francisco, backed by Y Combinator and NVIDIA Inception. What you will do Generate native Revit elements and families through the Revit API, on the right levels, phases and worksets. Write IFC4 that opens cleanly in every major tool, with the right classes and property sets. Fit parametric pipes, ducts, walls and structural members to scan geometry at the requested LOD. Build automated checks against the scan for every delivery. What we look for You do not need"
+  },
+  {
+   "sample_id": "S062",
+   "apply_url": "https://thndr.app/careers/job-category/thndr-rols/thndr-role-brand-marketing",
+   "found_on": "https://thndr.app/careers",
+   "http_status": 200,
+   "page_excerpt": "Brand Marketing \u2013 Thndr Career Skip to content Blog Learn Support Rumble Menu Blog Learn Support Rumble Blog Learn Support Rumble Menu Blog Learn Support Rumble Brand Marketing Brand Marketing We\u2019re a team of creatives using dynamic design and lively content to craft a human brand that users connect with. We make learning about investing and money simple and, dare we say, exciting. From colorful instagram designs and memes on tiktok to hour long youtube videos and playful push notifications, we sing the song of financial freedom and dance in money moves far and wide. We\u2019re also the team that gets to claim that they\u2019re the very best because we got to write all the team descriptions. Join our team Check us out Explore entertaining and educational content Facebook X-twitter Instagram Linkedin Tiktok Youtube All investment involves risk. The information contained on this page is not financial advice. You should always do your own research before making any investment decisions. The Thndr platforms and brand name are the property of Axis Markets BV. Trading is done through our regulated entities: Thndr Securities Brokerage in Egypt, regulated by Egypt\u2019s Financial Regulatory Authority , "
+  },
+  {
+   "sample_id": "S063",
+   "apply_url": "https://www.mezmo.com/roles/site-reliability-engineers",
+   "found_on": "https://www.mezmo.com/",
+   "http_status": 200,
+   "page_excerpt": "Handle the 2 a.m. Page Faster with an Open-Source SRE Agent Platform Agentic SRE Governance Insights Integrations Solutions By use case SRE agent for root cause AI-ready context engineering OTel Migrations By role Site reliability engineers Platform engineers Developers Resources Mezmo Docs AURA Docs Support Blog Recipes Learn Videos Events Resource Library About Company Events News Customers Culture Partners Sign in Get started Site reliability engineers That 2 a.m. page, handled by 2:05. Respond to incidents faster, understand where to focus automatically, and reclaim time to fix the things that cause fires, not just fight them. Talk to an expert An example incident for the tile-server service. At 02:00 PagerDuty pages on-call: 5xx rate above 2%. At 02:01 AURA starts triage, pulling the alert, recent deploys, and pod events. At 02:03 it finds the root cause: deploy 4f1c raised memory use and pods were OOMKilled. At 02:04 it proposes rolling back to the previous release, which needs approval. At 02:05 the on-call engineer approves, the rollback completes, and the 5xx rate returns to baseline. Incident tile-server Resolved 02:05 02:00 Paged PagerDuty: tile-server 5xx rate above 2% "
+  },
+  {
+   "sample_id": "S064",
+   "apply_url": "https://quotain.com/roles/sales-managers",
+   "found_on": "https://quotain.com/",
+   "http_status": 200,
+   "page_excerpt": "Focused Sales Coaching for Frontline Managers | Quotain Skip to main content Product Solutions Customers Pricing Resources Sign in l Start for free s Start for free Know who to coach this week, and on what The coaching queue ranks your reps by what needs you first, with the call moment behind each item and practice one click away. Start for free Try our demo The Coaching queue on Quotain's Progress page, past 7 days. Leo Chen is High priority with 3 low-score attempts that need manager attention. Jordan Park is Medium, with readiness below the coaching threshold on Anchored value before price. Maya Ilic is Low: practice has gone quiet for 7+ days. Each item has Draft a coaching plan and Assign practice. Coaching queue 3 5 Active reps LC Leo Chen High 3 low-score attempts Repeated low-score attempts need manager attention Next: coach Anchored value before price with one replay and one retry Draft a coaching plan for Leo Chen Assign practice JP Jordan Park Medium Anchored value before price Readiness is below the coaching threshold Next: coach Anchored value before price with one replay and one retry Draft a coaching plan for Jordan Park Assign practice MI Maya Ilic Low 7+ days quiet"
+  },
+  {
+   "sample_id": "S065",
+   "apply_url": "https://jobs.haddock.app/jobs/8495231-sales-development-representative-sdr-spanish-speaker",
+   "found_on": "https://jobs.haddock.app/",
+   "http_status": 200,
+   "page_excerpt": "Sales Development Representative (SDR) (Spanish Speaker) - haddock Skip to main content This website uses cookies to ensure you get the best experience. haddock and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics and marketing purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, which is always available at the bottom of the site. To learn more about what the different types of cookies do"
+  },
+  {
+   "sample_id": "S066",
+   "apply_url": "https://careers.cerrion.com/jobs/8655385-marketing-manager/applications/new",
+   "found_on": "https://www.cerrion.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Marketing Manager - Cerrion AG Skip to main content This website uses cookies to ensure you get the best experience. Cerrion AG and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, that is always available at the bottom of the site. To learn more about what the different types of cookies do, how your data is used when they are set etc, s"
+  },
+  {
+   "sample_id": "S067",
+   "apply_url": "https://jobs.haddock.app/jobs/4528645-product-engineer-ai-senior-full-stack",
+   "found_on": "https://jobs.haddock.app/",
+   "http_status": 200,
+   "page_excerpt": "Product Engineer (AI, Senior Full Stack) - haddock Skip to main content This website uses cookies to ensure you get the best experience. haddock and our selected partners use cookies and similar technologies (together \u201ccookies\u201d) that are necessary to present this website, and to ensure you get the best experience of it. If you consent to it, we will also use cookies for analytics and marketing purposes. See our Cookie Policy to read more about the cookies we set. You can withdraw and manage your consent at any time, by clicking \u201cManage cookies\u201d at the bottom of each website page. Accept all cookies Decline all non-necessary cookies Cookie preferences Select which cookies you accept On this site, we always set cookies that are strictly necessary, meaning they are necessary for the site to function properly. If you consent to it, we will also set other types of cookies. You can provide or withdraw your consent to the different types of cookies using the toggles below. You can change or withdraw your consent at any time, by clicking the link \u201cManage Cookies\u201d, which is always available at the bottom of the site. To learn more about what the different types of cookies do, how your data "
+  },
+  {
+   "sample_id": "S068",
+   "apply_url": "https://boomsupersonic.com/go/jobs/f1886587-0e60-43c2-8509-c5225be5bb17?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Engine Test Engineering Manager Engine Test Engineering Manager Boom is building the Superpower industrial gas turbine, and the Symphony supersonic turbofan. Both of these machines share a common core which is metaphorically and literally, the core of our business. In the Superpower configuration, we will deliver gigawatts of electrical power to the frontier AI data centers building their own co-located power plants. The sales of Superpower directly fund Symphony and Overture's testing and certification effort. You will own the test programs that take our first engine from assembled hardware to first fire, and then through back-to-back development campaigns toward a revenue-generating turbine and the first aero engine. This isn't a role where you inherit a mature program and run a fixed test matrix. You'll build the test organization, define how it operates, and own the judgment calls that keep us moving fast without compromising safety. This unique role will have a huge impact on the development of the worlds first clean sheet civil supersonic turbofan and could grow to own the acceptance testing of hundreds of turbines per year, the flight testing of Overture, or both. What you'l"
+  },
+  {
+   "sample_id": "S069",
+   "apply_url": "https://jobs.ashbyhq.com/lucis/160edbe8-43a6-4f64-b57e-9299a4178eb8/application",
+   "found_on": "https://www.lucis.life/careers",
+   "http_status": 200,
+   "page_excerpt": "Founders associate @ Lucis"
+  },
+  {
+   "sample_id": "S070",
+   "apply_url": "https://www.wave.com/en/careers/job/6102657004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Regional IT Manager - Wave Personal Business About Careers Blog Regional IT Manager Abidjan, C\u00f4te d'Ivoire; Ouagadougou, Burkina Faso \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it Our IT Operations team provides st"
+  },
+  {
+   "sample_id": "S071",
+   "apply_url": "https://boomsupersonic.com/go/jobs/3cb7c9fb-6dfe-4e72-b4a9-89deb9a1cbf2?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Mechanical Engineer (Early Career, Exceptional Talent) Mechanical Engineer (Early Career, Exceptional Talent) Fuel and lube systems. Structural hardware. Component testing. Assembly processes built from scratch. At Boom, you'll own some of the hardest mechanical engineering challenges and real hardware \u2014 on day one of your career. We hire a small number of early-career engineers and give them a level of ownership that most companies reserve for people with a decade of experience. You won't be supporting someone else's design or waiting your turn. You'll be the engineer of record on systems that matter, making real decisions, and seeing your work turn into hardware. We're building two engines at once: Superpower, a 42 MW gas turbine for AI data centers, and Symphony, a medium-bypass turbofan designed for Mach 1.7 cruise. That means designing mechanical systems that can withstand extreme temperatures, demanding operating conditions, and rapid iteration cycles. There isn't a playbook for what we're building. You'll help create it. This job is demanding and rewarding. This job isn't for everyone. You're the right person if: You've already done something real \u2014 built hardware, led a com"
+  },
+  {
+   "sample_id": "S072",
+   "apply_url": "https://steinmetzmotors.com/careers/apply?role=firmware-engineer",
+   "found_on": "https://steinmetzmotors.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Apply to Steinmetz | Careers | Steinmetz Skip to main content Products Motor Controllers Custom Power Electronics Docs Notes About Careers Contact Navigation Products Motor Controllers Custom Power Electronics Docs Notes About Careers Contact \u2190 Careers Apply Learn more on Y Combinator Name: Email: LinkedIn/website (optional): R\u00e9sum\u00e9 (optional): Drop r\u00e9sum\u00e9 here or choose file PDF, DOC, DOCX, TXT up to 8.0 MB Blurb: what's the hardest thing you've worked on Submit"
+  },
+  {
+   "sample_id": "S073",
+   "apply_url": "https://www.wave.com/en/careers/job/6013839004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Business Development Manager - Guinea Conakry - Wave Personal Business About Careers Blog Business Development Manager - Guinea Conakry Conakry, Conakry, Guinea \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it Wave is"
+  },
+  {
+   "sample_id": "S074",
+   "apply_url": "https://boomsupersonic.com/go/jobs/9a4d79c0-d602-4cb4-a1d3-629b13faaa74?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Build Engineer (Sign On Eligible) Build Engineer (Sign On Eligible) A jet engine is a few thousand parts surviving temperatures above the melting point of the metals they're made from, at rotational speeds that push the limits of material science, for thousands of hours. Most engines take a decade and a billion dollars to develop. We are building ours differently. At Boom we are developing Symphony \u2014 the engine that will power Overture, the world's fastest airliner and Superpower, the natural gas turbine and revenue engine that fuels our endeavors while unblocking next-gen AI data centers. We are building it in Denver, at a pace and cost point the industry says is impossible, because the industry has forgotten what's possible. We are hiring Build Engineers to own modules of the engine end-to-end: concept, design, drawings, supplier interface, first article, assembly, and test integration. You will not hand a drawing to \"manufacturing.\" You are manufacturing \u2014 and design, and supply chain, and the test stand tech you brought a coffee to this morning. You will delete parts. You will simplify interfaces. You will put your hands on hardware. And when your module fires on the test stand"
+  },
+  {
+   "sample_id": "S075",
+   "apply_url": "https://boomsupersonic.com/go/jobs/d2b0ce9e-96a9-46d3-896d-f52f9a739ecd?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Turbomachinery Structural Analysis Engineer Turbomachinery Structural Analysis Engineer Start the Best Work of Your Career at Boom Boom Supersonic is building the breakthrough Overture supersonic airliner and the Superpower natural gas turbine \u2014 machines that push the boundaries of physics, manufacturing, and industrial ambition. But aircraft and engines don't build themselves. The single most important variable in our success is a world-class team \u2014 people who are unusually talented, unusually driven, and willing to do what others won't even attempt. That's where you come in. Turbomachinery Structural Analysis Engineer Boom Supersonic designed, built, and flew XB-1, the first civil supersonic jet made in America, and has sold Overture, the supersonic airliner, to major airlines. That same team is now building Symphony, the engine that powers Overture, and adapting Superpower, its industrial gas turbine, to power AI data centers. Not a traditional structural analysis job Most structures seats mean running someone else's loads through someone else's model on one slice of one component, reporting the margin, and never seeing the part again. This one owns the hardware. You will own st"
+  },
+  {
+   "sample_id": "S076",
+   "apply_url": "https://www.ycombinator.com/companies/manicule/jobs/kAJ7hYb-founding-engineer",
+   "found_on": "https://manicule.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Founding Engineer at Manicule | Y Combinator Open menu About What Happens at YC? Apply YC Interview Guide FAQ People YC Software YC Blog Companies Startup Directory Founder Directory Launch YC Library Partners Resources Startup School Newsletter Requests for Startups For Investors Verify Founders Hacker News Bookface SAFE Find a Co-Founder Events Startup Jobs Log in Apply Manicule AgentRel \u2014 Devrel For Agents Founding Engineer $120K - $200K \u2022 0.50% - 1.00% \u2022 San Francisco, CA, US Job type Full-time Role Engineering, Full stack Experience 3+ years Visa Will sponsor Skills TypeScript Connect directly with founders of the best YC-funded startups. Apply to role \u203a Shreyans Jain CTO Shreyans Jain CTO About the role Manicule is building AgentRel : the systems that help companies become discoverable, cited, and recommended by AI agents. For the last twenty years, companies optimized for people searching Google. The next interface is an agent answering a question, comparing products, or deciding what to recommend. We want to understand how those decisions happen and build the infrastructure companies need to influence them honestly. That means solving two hard problems. First: how does an L"
+  },
+  {
+   "sample_id": "S077",
+   "apply_url": "https://boomsupersonic.com/go/jobs/457144ad-94a4-4c7e-9210-fafdec3c4277?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Principal Manufacturing Engineer, Machining Principal Manufacturing Engineer, Machining At Boom we are developing Symphony \u2014 the engine that will power Overture, the world's fastest airliner and Superpower, the natural gas turbine and revenue engine that fuels our endeavors while unblocking next-gen AI data centers. We are building it in Denver, at a pace and cost point the industry says is impossible, because the industry has forgotten what's possible. We are looking for a Principal Manufacturing Engineer with deep hands-on expertise in CNC machining complex turbomachinery components, including blisks, airfoils, and other difficult aerospace hardware. You will own the process from model and drawing through production\u2014developing the machining strategy, designing workholding, selecting tooling, programming, proving out the process, troubleshooting issues, and optimizing for reliable production. Build the parts that other people struggle to make. What You'll Do Develop and own CNC machining processes for blisks, airfoils, and complex turbomachinery components. Program advanced 5-axis machining using high-end CAM software. Develop toolpaths, tooling strategies, fixtures, posts, macros"
+  },
+  {
+   "sample_id": "S078",
+   "apply_url": "https://www.inpharmd.com/jobs/hiring-financial-analyst",
+   "found_on": "https://www.inpharmd.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Hiring - Financial Analyst Sign Up Log In Log In Sign Up Sign Up Log In Log In Sign Up Oct 21, 2026 | InpharmD Jobs Hiring - Financial Analyst InpharmD TM helps healthcare providers make better clinical decisions by giving them the data behind their questions. Founded: 2018 Funding stage: Seed ( $6.05M ) Revenue stage: Series A ($2-5M annual run rate) Net gain/loss per month: profitable First, some data on our growth: 2018 - 4 teammates 2019 - 6 teammates 2020 - 8 teammates 2022 - 10 teammates 2023 - 16 teammates 2024 - 24 teammates 2025 - 30 teammates (targeted) Over that time, our revenue has grown 750% into the very healthy 7-figures. What makes us different is that we\u2019ve grown fast while being capital efficient (not raising much money). We\u2019ve done this with a performance-driven culture that attracts, retains, and rewards phenomenal people. We also: Leverage scale- We focus on processes and systems necessary for us to grow intentionally today and into the future. Share an ownership (driver vs passenger) mindset- We iterate fast, putting in long hours along the way- but and because we love it. Avoid drama and wasted time - None of us want a political company culture and we meet o"
+  },
+  {
+   "sample_id": "S079",
+   "apply_url": "https://www.pelica.com/careers",
+   "found_on": "https://www.pelica.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers at Pelica Health | Engineering jobs in healthcare AI Skip to content Launch Pelica is live with HealthCare Partners , one of the Northeast\u2019s largest IPAs. Pelica is live with HealthCare Partners \u2192 Read the story \u2192 Platform Copilots Solutions Customers Resources Security Book a Demo \u2192 Platform Copilots Solutions Customers Resources Security Book a Demo \u2192 Home / Careers Careers at Pelica Health Build the operating system for value-based care. Pelica Health is a Y Combinator backed AI company. We unify claims, EHR, pharmacy, lab, and ADT data into one live record per member, then put an AI copilot next to every team that depends on it: risk adjustment, Quality and Stars, pharmacy and Part D, provider network, and care management. Founded by former engineering and AI leaders from Google and YouTube. Catherine built first-of-kind enterprise AI agents for procurement and finance teams at Google and shipped the YouTube Shopping launch as a software engineer. Lalit was a Staff Engineer and tech lead in YouTube Commerce Billing for a 45-engineer org, and is a Forbes Technology Council member and ACM ICPC World Finalist. We have raised $2.5M. We hire people who want to ship, learn fa"
+  },
+  {
+   "sample_id": "S080",
+   "apply_url": "https://besimple.ai/jobs/rl-environment-engineer",
+   "found_on": "https://besimple.ai/jobs/rl-environment-engineer",
+   "http_status": 200,
+   "page_excerpt": "RL Environment Engineer (Full-time, Part-time, or Contract) | Besimple AI Careers Research Training \u2192 Benchmark \u2192 Product Audio data \u2192 Human feedback API \u2192 Data inventory \u2192 Leaderboards Voice Code Bench \u2192 Vocal Affect Bench \u2192 Get Data Back to jobs Engineering RL Environment Engineer (Full-time, Part-time, or Contract) You\u2019ll turn real-world interactions into tasks that agents can practice, receive feedback on, and learn to complete reliably. Full-time, Part-time, or Contract San Mateo, CA, US / Remote (US) Engineering Apply for this role About the role Besimple AI is building datasets, benchmarks, and training environments that help voice models understand people, interact naturally, and complete real tasks. We\u2019re looking for an engineer with experience building reinforcement learning environments to help us create the next generation of conversational-agent training systems. You\u2019ll turn real-world interactions into tasks that agents can practice, receive feedback on, and learn to complete reliably. Experience building RL environments is the core requirement. Speech experience is a plus. We welcome backgrounds in language agents, coding, computer use, robotics, games, simulation, a"
+  },
+  {
+   "sample_id": "S081",
+   "apply_url": "https://gromo.zohorecruit.com/recruit/PortalDetail.na?digest=53ESnyQuSa7p0gLLLTRshkyijXx7XLMA%402u0gPH16nM-&embedsource=CareerSite&iframe=true&jobid=560712000005419389&widgetid=560712000000285400",
+   "found_on": "https://www.gromo.in/careers",
+   "http_status": 200,
+   "page_excerpt": ""
+  },
+  {
+   "sample_id": "S082",
+   "apply_url": "https://www.finaldose.ai/careers",
+   "found_on": "https://finaldose.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Careers | FinalDose Whitepaper Team Careers Blog \u2197 T T T C C G C T T A C C A G T G A G C A C T C C A T C A T A G C G T T G G C C C A G G C G T C C A C A C T C A G AG C T G G A C T A A G T T T T C A G G C C C A C G G C A A C A G C T C C T G A G T A A G G G T A C G G C T AG C C A T A TT A A C T A A T A A A G A G C C G T T G G G T G G A A C A C G C C G TG T C A G T G T C T T A C A G G A A A A T G G G C T T C T C C A C G G C A C G C C G G G A C A A G C A A A G G C T T C T A T A C G T A G C G T A C A G T G AT A A G G A C A C T T AC A T G C G C G G C T A A T C A A T G C G T T G A A T C A C T C T T G T A C C T T A G G A G A T A T C A A G T T T C A G G T T T A T T A A C C T A C C G A T T T C T C T A C A T CA G G C T C T T A T CT C C C C C T A C G G C T C A A A G G T C G T T C G T G A G G A G G G C T G C C A G C A A A T G C C C C C A A A G C G A A A G C C CC G T T A A G C C G A C C T T C A A G T G A C G C T G T A G T A T C G T T T A A C G G C G A T A A C G C C G G G T C C C T T T C G G G C C A C A A C G C G A A C T A C A C T A G A A G T C G C T A T T C G G C T C CA A G T A A C G T C A C C C C C T G T T T A C A C A C C G T T T A A C C G A G A C T TT G T C GA C C G T C C G G A G G C T G C A T"
+  },
+  {
+   "sample_id": "S083",
+   "apply_url": "https://standout.work/jobs/founding-engineer-at-render",
+   "found_on": "https://standout.work/jobs",
+   "http_status": 200,
+   "page_excerpt": "Founding Engineer at Render | Standout Standout Talk to Standout Back Render Founding Engineer San Francisco, CA Full-time About the role You'll own the Render platform: the web app, the AI agents inside it, and the infrastructure behind it. Danny (CEO) does this work today, and you'll take it over. You'd be the third person on the team. The job Find what's broken or missing. Read customer chats, session replays, support tickets, cancellation reasons, and usage data. Join customer calls. Pick what matters. Bring Danny the problem, the evidence, and your proposed fix. Ship it. Build it end to end, test it the way a customer would, and deploy it. Check it worked. Compare the result against the number you started with. Recent examples: Grouped a week of complaints about our AI video editor and fixed the top causes in code Went through 50 cancellations to find out why customers left Audited our AI support agent ticket by ticket and fixed the answers it got wrong Built direct-mail postcard campaigns, then expanded them to Canada, the UK, and Australia Built SEO for the websites Render makes for customers Rebuilt our internal metrics so LTV, churn, and costs are accurate What we're looki"
+  },
+  {
+   "sample_id": "S084",
+   "apply_url": "https://www.wave.com/en/careers/job/6239324004",
+   "found_on": "https://wave.com/en/careers",
+   "http_status": 200,
+   "page_excerpt": "Agent Liquidity Admin Manager - Wave Personal Business About Careers Blog Agent Liquidity Admin Manager Kinshasa, Democratic Republic of the Congo \u2022 View all jobs Our mission We're making Africa the first cashless continent. In 2017, over half the population in Sub-Saharan Africa had no bank account. That's for good reason\u2014the fees are too high, the closest branch can be miles away, and nobody takes cards. Without access to financial institutions, people are forced to keep their savings under the mattress. Small business owners rely on lenders who charge extortionate rates. Parents spend hours waiting in line to pay school fees in cash. We're solving this by building financial services that just work: no account fees, instantly available, and accepted everywhere. In places where electricity, water and roads don't always work, you can still send money with Wave. In 2017, we launched a mobile app in Senegal for cash deposit, withdrawal, and peer-to-peer and business payments. Now, we have millions of users across 9 countries and are growing fast. Our goal is to make Africa the first cashless continent and that's where you come in... How you'll help us achieve it We're looking for a r"
+  },
+  {
+   "sample_id": "S085",
+   "apply_url": "https://standout.work/jobs/sales-engineer-at-interface-ai-2",
+   "found_on": "https://standout.work/jobs/category/engineering",
+   "http_status": 200,
+   "page_excerpt": "Sales Engineer at Interface AI | Standout Standout Talk to Standout Back Interface AI Sales Engineer San Francisco, United States Full-time About the role We are looking for a Sales Engineer with 5+ years of experience to serve as the technical co-seller alongside our Account Executives, bridging the gap between our complex agentic AI platform and enterprise financial institution buyers. You'll own the technical win on $250K+ ACV deals at a profitable, $30M Series A startup that's redefining how community banks and credit unions serve their customers. What will you be doing? Own the entire technical aspect of enterprise deals \u2014 from technical discovery and integration assessment through to close Build and deliver tailored product demonstrations mapped to each prospect's specific pain points and infrastructure Partner with AEs as a technical co-seller, handling competitive analysis, RFPs, and POC engagements Identify upsell and cross-sell opportunities by understanding customers' existing technical infrastructure Travel occasionally (~20%) for on-site client meetings, demos, and industry events Key Requirements 5+ years in a dedicated Solutions Engineer or pre-sales engineering role"
+  },
+  {
+   "sample_id": "S086",
+   "apply_url": "https://movingatoms.ai/careers/robotics-simulation-engineer",
+   "found_on": "https://movingatoms.ai/careers",
+   "http_status": 200,
+   "page_excerpt": "Robotics Simulation Engineer, SimReady \u00b7 Moving Atoms, San Francisco moving atoms Examples Scan to BIM Blog Tutorials We\u2019re hiring Hiring \u2192 Sign in Book a demo Home Careers Robotics Simulation Engineer, SimReady Robotics Robotics Simulation Engineer, SimReady Make every scanned site a physics-ready world robots can train in. San Francisco \u00b7 on-site Full time Robotics Apply All roles About Moving Atoms Moving Atoms turns LiDAR and SLAM scans of real buildings, plants and warehouses into separated, measured, editable models: a BIM model for Revit and IFC, and a SimReady world in USD where robots train and are tested before they reach the site. We deliver within 48 hours, and we are building the team that makes that instant. We are a small team in San Francisco, backed by Y Combinator and NVIDIA Inception. What you will do Convert reconstructed sites into SimReady USD: collision shells, mass and materials, friction, articulated doors, drawers and valves. Run and validate them in NVIDIA Isaac Sim, MuJoCo and RobotGym, and make sure contact behaves. Build domain randomization over layouts, lighting and materials from a single scan. Work with robotics customers to bring their robot and t"
+  },
+  {
+   "sample_id": "S087",
+   "apply_url": "https://www.turingsaas.com/career",
+   "found_on": "https://www.turingsaas.com/career",
+   "http_status": 200,
+   "page_excerpt": "Senior Software Engineer | Careers | Turing Labs Home Platform Overview Resources Agile Regulatory Compliance Company About Us Contact Us Careers Request a Demo Home Platform Overview Resources Agile Regulatory Compliance Company About Us Contact Us Careers Request a Demo $19.25M RAISED \u00b7 BACKED BY Y COMBINATOR AND INSIGHT PARTNERS \u00b7 PALO ALTO, CA Built for the ones who build. We're replacing the spreadsheet as the best instrument available to world-class product scientists. Not a chatbot bolted onto chemistry \u2014 models that learn from dozens of expensive physical batches, in a field where every data point costs money to exist. 6 yrs BUILDING THE SYSTEM, INSIDE REAL FACTORIES 7 OF THE WORLD'S LARGEST CPG COMPANIES, IN PRODUCTION $19.25M RAISED FROM THE WORLD'S LARGEST INVESTORS 8B PEOPLE EATING PRODUCTS THIS SYSTEM SHAPES As covered in Open Positions 01 \u2014 WHY THIS EXISTS The bottleneck on what 8 billion people eat is the throughput of a laboratory. Every product in your kitchen is the output of a search \u2014 run by hand, one batch at a time. Pick up anything in your kitchen. A jar of mayonnaise. A protein bar. Oat milk. Each one is the output of a scientist changing a single variable, "
+  },
+  {
+   "sample_id": "S088",
+   "apply_url": "https://jobs.ashbyhq.com/lucis/1a94491f-9e9b-4785-a247-88f719468d80/application",
+   "found_on": "https://www.lucis.life/careers",
+   "http_status": 200,
+   "page_excerpt": "Doctors - open applications @ Lucis"
+  },
+  {
+   "sample_id": "S089",
+   "apply_url": "https://buildbuddy.io/jobs/senior-site-reliability-engineer",
+   "found_on": "https://buildbuddy.io/careers",
+   "http_status": 200,
+   "page_excerpt": "Senior Site Reliability Engineer | BuildBuddy Skip to main content Features Build & Test UI Remote Execution Remote Cache Workflows BuildBuddy CLI Resources Changelog GitHub Community Security Plugins Team Docs Blog Pricing Login Sign up Senior Site Reliability Engineer Full-Time, San Francisco Bay Area & Remote BuildBuddy was founded to make developers more productive. Today we're solving a small piece of this problem with an open-core remote build execution platform for Bazel - but our ambitions are much larger. Our mission is to take the world class engineering tools that are only available to employees of large companies and make them available to everyone. We're looking for a Senior SRE to help us fulfill this mission. You'll scale our stack (Golang, Typescript, React, Bazel, Protobuf) on GCP to support hundreds of customers and millions of QPS. From driving large technical projects to understanding the nitty gritty details of the Bazel build event protocol - you'll have your fingerprints all over our open-source and internal codebases. This is a unique opportunity to shape the future of how engineers build and test software. You will \u200b Plan for growth, and scale our platform "
+  },
+  {
+   "sample_id": "S090",
+   "apply_url": "https://www.hirenimble.com/roles/senior-software-engineer-contract",
+   "found_on": "https://www.hirenimble.com/careers",
+   "http_status": 200,
+   "page_excerpt": "Senior Software Engineer (Contract, Data & Platform) @ Nimble Who we serve State DOEs Districts Teachers Where we work Arkansas Indiana Missouri Ohio Oklahoma Resources Teacher blog District blog Case studies Careers Log in Contact us Senior Contract Software Engineer (Data & Platform) Our mission We all know great teachers change lives. That\u2019s why Nimble\u2019s mission is to help schools find and hire amazing educators for every classroom. Founded at Stanford University and backed by Y Combinator, Nimble brings a spirit of innovation to an industry that has often been overlooked by modern tech companies. Our software suite helps practitioners at all levels of the public education system address one of the industry\u2019s most pressing challenges: recruiting life-changing teachers. Our culture While some Nimblers are former teachers, others come from companies across the tech and startup world. What unites us is that we find purpose in our mission of ensuring all students have access to amazing teachers. We have a culture of high ownership and ambitious goals, complemented by employee trust and flexibility, which allows us to move efficiently without burnout. We\u2019re highly invested, not only "
+  },
+  {
+   "sample_id": "S091",
+   "apply_url": "https://boomsupersonic.com/go/jobs/4d53a4af-4a48-4e77-b24b-569f67a0b651?from=home",
+   "found_on": "https://boomsupersonic.com/",
+   "http_status": 200,
+   "page_excerpt": "Director of Electrical Engineering Director of Electrical Engineering Boom Supersonic is building Superpower, a 42-megawatt industrial gas turbine derived from supersonic propulsion technology, purpose-built for frontier AI data centers where power demand is scaling faster than the grid can keep up. This role owns the full electrical system \u2014 medium voltage and low voltage \u2014 and the team that designs, integrates, and delivers it. The Superpower electrical system spans 13.8kV generation and distribution, generator excitation and protection, step-down transformation, 480VAC skid distribution, motor controls, instrumentation, and every control circuit that keeps the machine running. There is no existing system to reference and no legacy architecture to inherit. You will define it. This is a player-manager role. You will manage a team of electrical engineers, but you are also expected to do IC work where the need is greatest \u2014 whether that means personally closing a hard protection coordination study or making a fast architecture call that the team is stuck on. The person who thrives here has led strong electrical teams before, holds a genuine technical bar across both medium voltage a"
+  }
+ ]
+}

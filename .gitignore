@@ -19,3 +19,8 @@ test-results/
 .ralph-pause
 .ralph-done
 backend/.data/
+# ScoutForge local data (never commit crawl databases or datasets)
+backend/.data/
+*.db
+*.db-wal
+*.db-shm
