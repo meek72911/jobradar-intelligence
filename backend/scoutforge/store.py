@@ -43,6 +43,11 @@ class Store:
     def commit(self):
         self.maybe_commit(force=True)
 
+    def rollback(self):
+        if self.db.in_transaction:
+            self.db.rollback()
+        self._pending = 0
+
     # --- missions / domains --------------------------------------------
     def add_mission(self, objective: str, plan: dict) -> int:
         c = self.db.execute("INSERT INTO research_missions(objective,plan_json,created_at) VALUES(?,?,?)",

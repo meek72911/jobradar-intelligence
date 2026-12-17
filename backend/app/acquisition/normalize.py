@@ -210,7 +210,7 @@ def _local_normalize_ld(node: dict[str, Any]) -> dict[str, Any]:
         "salary_min": salary_min,
         "salary_max": salary_max,
         "posted_at": _str_or_none(node.get("datePosted")),
-        "description": _strip_html(node.get("description") or "")[:4000],
+        "description": _strip_html(node.get("description") or ""),
         "url": _str_or_empty(node.get("url")),
         "identifier": node.get("identifier"),
     }

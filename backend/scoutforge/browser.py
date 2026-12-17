@@ -7,6 +7,7 @@ SECURITY_REVIEW); it never sees credentials, cookies, or anything but public pag
 from __future__ import annotations
 import asyncio
 import ipaddress
+import os
 import socket
 from urllib.parse import urlsplit
 
@@ -59,7 +60,15 @@ class BrowserFetcher:
             sp = urlsplit(url)
         except ValueError:
             return False
-        if sp.scheme not in ("http", "https") or not sp.hostname:
+        if sp.scheme not in ("http", "https") or not sp.hostname or sp.username or sp.password:
+            return False
+        if registrable_domain(sp.hostname) not in self.allow_regs:
+            return False
+        try:
+            port=sp.port
+        except ValueError:
+            return False
+        if not allow_private and port not in (None, 80, 443):
             return False
         ips = self._host_ips(sp.hostname)
         if not ips:
@@ -75,7 +84,8 @@ class BrowserFetcher:
                     [f"MAP *{suf} {ip}" for suf, ip in self._suffix_map.items()]   # fixture DNS: the browser resolves on its own
             if rules:
                 args.append("--host-resolver-rules=" + ",".join(rules))
-            self._browser = await self._pw.chromium.launch(args=args)
+            executable = os.environ.get("SCOUTFORGE_CHROMIUM_PATH")
+            self._browser = await self._pw.chromium.launch(args=args, **({"executable_path": executable} if executable else {}))
 
     async def render(self, url: str, allow_private: bool = False) -> str | None:
         """Rendered HTML of an allowlisted public page, or None when refused/failed."""
@@ -89,7 +99,7 @@ class BrowserFetcher:
             try:
                 await self._ensure_browser()
                 ctx = await self._browser.new_context(user_agent="ScoutForgeBot/0.1 (+https://github.com/meek72911/jobradar-intelligence; browser fallback for JS-only pages)")
-                await ctx.route("**/*", lambda route: route.continue_() if self._vet(route.request.url, allow_private) else route.abort())
+                await ctx.route("**/*", lambda route: route.continue_() if route.request.method in ("GET", "HEAD") and self._vet(route.request.url, allow_private) else route.abort())
                 page = await ctx.new_page()
                 try:
                     await page.goto(url, wait_until="networkidle", timeout=_TIMEOUT_MS)

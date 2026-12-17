@@ -67,6 +67,9 @@ class PGStore:
     def commit(self):
         self._pending = 0
 
+    def rollback(self):
+        self._pending = 0  # PostgreSQL adapter commits every statement
+
     # --- missions / domains --------------------------------------------
     def add_mission(self, objective: str, plan: dict) -> int:
         return self.db.execute("INSERT INTO research_missions(objective,plan_json,created_at) VALUES(%s,%s,%s) RETURNING id",

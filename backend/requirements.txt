@@ -15,3 +15,4 @@ publicsuffixlist
 idna
 aiohttp
 psutil
+lxml>=5,<7

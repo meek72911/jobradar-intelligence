@@ -1,8 +1,20 @@
-# ScoutForge X (feature branch, not merged, not deployed)
+# ScoutForge X
 
 Code: `backend/scoutforge/`. API: `backend/app/routes/scoutforge.py` (read-only, auth required). Migration: `supabase/migrations/012_scoutforge.sql`. Tests: `backend/tests/sfx/`.
 
-## Reproduce (from `backend/`, Python 3.10+)
+## Registry collection (recommended)
+
+```bash
+python -m scoutforge.registry --registry /path/to/companies.tsv --output .data/scan
+python -m scoutforge.registry --registry /path/to/companies.tsv --output .data/scan --phase export
+```
+
+See the root README for the full-JD output contract. Collection has no
+candidate eligibility filters. Export does source-identity deduplication and
+keeps incomplete data labeled. The legacy engine remains available and now
+preserves complete structured descriptions in extracted entities.
+
+## Legacy-engine benchmarks (from `backend/`, Python 3.10+)
 ```
 pip install -r requirements.txt pytest pytest-asyncio psutil aiohttp
 # tests (clean env: do not export SUPABASE_*)
@@ -27,6 +39,6 @@ python3 -m scoutforge.realrun --dataset /tmp/yc.json --db /tmp/real.db --limit 3
 - No sustained 1-hour run; real runs were in about 100 s chunks. No clean domains/hour figure.
 - Real run counted every hostname; some domains were hit via redirects/subdomains, so "distinct domains" needs a registrable-domain recount.
 - Heuristic job extraction is weak; only JSON-LD jobs are labeled verified.
-- Browser fallback not implemented (hook exists, no Chromium tested). No LLM planner (Research Mission Planner) or discovery adapters beyond the YC dataset. No Postgres store adapter (engine writes SQLite; Postgres schema only). Revisit scheduler only tested on fake sites.
+- Legacy engine has opt-in browser fallback and a PostgreSQL adapter. Browser fallback is not enabled in the registry command; JS shells remain unresolved. Set SCOUTFORGE_CHROMIUM_PATH to an installed Chromium executable if needed for legacy browser tests. No LLM planner. Revisit scheduler only tested on fake sites.
 - Independent QA pass, optimization before/after table, charts, 10k-20k scale runs not done.
 - yc-oss/api data license not confirmed.

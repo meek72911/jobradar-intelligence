@@ -273,10 +273,10 @@ class Engine:
             st.add_evidence("company", cid, "careers_url", cl, url, did, "link", "inferred")
         useful = False
         sig, sig_reason = trust.detail_signal(ex.text)
-        for j in ex.jobs[:100]:
+        for j in ex.jobs:
             jid = job_id(cid, j.title, j.location, j.apply_url)
             new = st.upsert_job(jid, cid, j.title, j.location, j.apply_url, url, j.method)
-            st.add_entity(did, "job", jid, {"title": j.title, "location": j.location, "apply_url": j.apply_url, "method": j.method})
+            st.add_entity(did, "job", jid, {"title": j.title, "location": j.location, "apply_url": j.apply_url, "method": j.method, "description": j.description, "date_posted": j.date_posted, "raw": j.raw, "description_status": "published_jsonld" if j.method == "jsonld" and j.description else "missing"})
             st.add_evidence("job", jid, "open_role", j.title, url, did, j.method, j.status)
             if new:
                 st.set_trust(jid, trust.initial_state(j.method), f"first seen via {j.method} on a crawled page", url)
@@ -357,6 +357,7 @@ class Engine:
                         self.m["worker_exceptions"] += 1
                 if crashed:
                     for t in tasks: t.cancel()
+                    await asyncio.gather(*tasks, return_exceptions=True)
                     break
             if tasks and not crashed:
                 await asyncio.gather(*tasks, return_exceptions=True)
@@ -364,7 +365,8 @@ class Engine:
         if self.cfg.browser is not None:
             await self.cfg.browser.aclose()
         if crashed:
-            return self.summary(crashed=True)        # NOTE: no commit: simulates losing the open batch
+            self.store.rollback()  # discard uncommitted batch and release SQLite lock
+            return self.summary(crashed=True)
         self.store.commit()
         return self.summary()
 

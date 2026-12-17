@@ -13,7 +13,6 @@ from .urls import canonicalize, registrable_domain, same_site
 
 JOB_URL = re.compile(r"/(jobs?|positions?|openings?|roles?|vacanc\w+|careers?/[^/]+)/[^/?#]+", re.I)
 CAREERS_ANCHOR = re.compile(r"^\s*(careers?|jobs|join( us| our team)?|we.re hiring|open (roles|positions)|work with us)\s*$", re.I)
-TITLE_WORDS = re.compile(r"engineer|developer|scientist|designer|manager|analyst|architect|intern|lead|devops|sre|researcher|product|sales|marketing|support|recruiter", re.I)
 
 
 JOB_BOARDS = {"kalibrr.com", "weekday.works", "ycombinator.com", "workatastartup.com", "wellfound.com", "angel.co", "linkedin.com", "indeed.com",
@@ -73,6 +72,7 @@ class Job:
     method: str = "heuristic"
     status: str = "inferred"
     date_posted: str = ""
+    raw: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -102,6 +102,14 @@ def _flatten(o):
 def _type_is(o, name):
     t = o.get("@type")
     return name in (t if isinstance(t, list) else [t])
+
+
+def _description(value):
+    """Keep the complete published structured description."""
+    try:
+        return LH.fragment_fromstring(str(value or ""), create_parent="div").text_content().strip()
+    except (ValueError, LH.etree.ParserError):
+        return str(value or "").strip()
 
 
 def _loc(o):
@@ -157,9 +165,9 @@ def extract(url: str, body: str) -> Extraction:
                     continue                      # JSON-LD pointing at the bare listing page is not a posting
                 io = o.get("identifier")
                 ex.jobs.append(Job(title=str(o["title"]).strip()[:200], location=_loc(o), apply_url=au,
-                                   description=re.sub(r"<[^>]+>", " ", str(o.get("description", "")))[:1500].strip(),
+                                   description=_description(o.get("description", "")),
                                    method="jsonld", status="verified" if same_site(url, au) else "inferred",
-                                   date_posted=str(o.get("datePosted", ""))))
+                                   date_posted=str(o.get("datePosted", "")), raw=o))
     if not ex.company_name and ex.title:
         ex.company_name = re.split(r"\s[|\-–·]\s", ex.title)[0].strip()[:120]
     seen = set()
@@ -180,7 +188,7 @@ def extract(url: str, body: str) -> Extraction:
                 ex.careers_links.append(au)
     if not ex.jobs:                                  # heuristic job links (inferred only)
         for au, anchor in ex.links:
-            if same_site(url, au) and JOB_URL.search(urlsplit(au).path) and 4 <= len(anchor) <= 120 and TITLE_WORDS.search(anchor) \
+            if same_site(url, au) and JOB_URL.search(urlsplit(au).path) and 4 <= len(anchor) <= 120 \
                     and urlsplit(au).path.rstrip("/") != urlsplit(url).path.rstrip("/"):
                 ct = clean_title(anchor)
                 if plausible_heuristic_job(url, au, ct):
