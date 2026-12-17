@@ -63,6 +63,87 @@ def test_resume_rejects_reordered_or_changed_input(tmp_path):
         registry.prepare(p,out)
 
 
+def test_source_queue_aliases_keep_unknown_domain_unknown(tmp_path):
+    p=tmp_path/"queue.tsv"
+    p.write_text("company\tsource_url\tsource_website\tsource_linked_website\tcareers_url\twebsite\n"
+                 "Named\thttps://accelerator.example/portfolio\tstartup.example\t\t\t\n"
+                 "ATS\thttps://accelerator.example/portfolio\t\tjobs.lever.co/acme\t\t\n"
+                 "Unresolved\thttps://accelerator.example/portfolio\t\t\t\t\n"
+                 "Resolved\thttps://accelerator.example/portfolio\twrong.example\t\tresolved.example/careers\thttps://resolved.example\n")
+    rows=registry.load_registry(p)
+    assert rows[0]["website"]=="https://startup.example"
+    assert rows[1]["website"]=="https://jobs.lever.co/acme"
+    assert rows[2]["website"]==rows[2]["careers_urls"]==""
+    assert rows[2]["source_url"]=="https://accelerator.example/portfolio"
+    assert rows[3]["website"]=="https://resolved.example"
+    assert rows[3]["careers_urls"]=="https://resolved.example/careers"
+    registry_ats.configure(p,tmp_path/"out")
+    assert registry_ats.make_boards(rows)["lever:acme"]["ids"]==[1]
+    assert registry_web.split_urls(rows[0]["website"])==["https://startup.example"]
+
+
+def test_allow_append_preserves_registry_identity_and_existing_journals(tmp_path):
+    p=fixture_registry(tmp_path)
+    out=tmp_path/"out"
+    registry.prepare(p,out)
+    write(out/"web-status.jsonl",[{"id":0,"status":"retrieved"}])
+    prefix=p.read_bytes()
+    p.write_bytes(prefix+b"Third\t\t\tnew\n")
+    assert len(registry.prepare(p,out,allow_append=True))==3
+    assert json.loads((out/"registry-manifest.json").read_text())["previous_rows"]==2
+    assert list(registry.records(out/"web-status.jsonl"))[0][1]["id"]==0
+    p.write_bytes(p.read_bytes().replace(b"Acme",b"Other",1)+b"Fourth\t\t\tnew\n")
+    with pytest.raises(ValueError,match="Registry changed"):
+        registry.prepare(p,out,allow_append=True)
+
+
+def test_dns_failure_is_not_missing_url_or_no_jobs(tmp_path):
+    class Failing:
+        async def fetch(self,url,roots):
+            raise RuntimeError("dns-failure")
+    result=asyncio.run(registry_web.crawl(registry_web.Store(tmp_path),Failing(),
+                        {"company":"Acme","_i":0},["https://acme.com"],10))
+    assert result["status"]=="dns_unavailable"
+    assert result["pages"]==0 and result["failure_kinds"]=={"dns_unavailable":1}
+
+
+def test_homepage_only_is_not_successful_career_page_retrieval(tmp_path):
+    class Homepage:
+        async def fetch(self,url,roots):
+            return "<html><h1>Acme home</h1></html>",url
+    result=asyncio.run(registry_web.crawl(registry_web.Store(tmp_path),Homepage(),
+                        {"company":"Acme","_i":0},["https://acme.com/home"],10))
+    assert result["status"]=="no_career_page_found" and result["career_pages"]==0
+
+
+def test_manual_evidence_preserves_full_capture_or_partial_flag_and_is_idempotent(tmp_path):
+    p=fixture_registry(tmp_path)
+    out=tmp_path/"out"
+    registry.prepare(p,out)
+    manual=tmp_path/"observed.jsonl"
+    original={"company":"Acme","title":"Software Intern","official_url":"https://acme.example/careers/intern",
+              "apply_url":"https://acme.example/apply","location":"Remote India","original_date":"2026-12-14",
+              "description":"Full source text"*1500,"source_evidence":"Employer page observed Dec 17","description_complete":True}
+    snippet={**original,"title":"Designer","description":"Summary only","description_status":"summary","description_complete":True}
+    write(manual,[original,snippet])
+    assert registry.import_manual_evidence(manual,p,out)==2
+    assert registry.import_manual_evidence(manual,p,out)==0
+    report=registry.export(out,p)
+    jobs=[r for _,r in registry.records(out/"all-jobs.jsonl")]
+    assert report["raw_source_records"]=={"manual":2}
+    assert report["registry_rows_with_manual_evidence"]==1
+    bytitle={j["title"]:j for j in jobs}
+    assert bytitle["Software Intern"]["description"]==original["description"]
+    assert bytitle["Software Intern"]["description_complete"] is True
+    assert bytitle["Software Intern"]["source"]=="manual_evidence"
+    assert bytitle["Software Intern"]["date_posted"]=="2026-12-14"
+    assert bytitle["Designer"]["description_complete"] is False
+    assert list(registry.records(out/"manual-jobs.jsonl"))[0][1]["raw"]==original
+    write(manual,[{**original,"company":"Not in registry"}])
+    with pytest.raises(ValueError,match="exactly one registry row"):
+        registry.import_manual_evidence(manual,p,out)
+
+
 def test_web_fetch_robots_and_unfiltered_jd(tmp_path,monkeypatch):
     monkeypatch.setattr(registry_web,"resolve_public",lambda host:"93.184.216.34")
     text="Responsibilities and qualifications. " * 600
