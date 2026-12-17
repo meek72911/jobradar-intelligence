@@ -13,8 +13,8 @@ def test_days_old_prefers_posted_at():
     assert days_old(p, NOW) == 3
 
 
-def test_days_old_missing_is_zero():
-    assert days_old({}, NOW) == 0
+def test_days_old_missing_is_unknown():
+    assert days_old({}, NOW) is None
 
 
 def test_title_match_finds_role():
@@ -31,8 +31,10 @@ def test_empty_roles_match_all():
     assert title_match("Anything", [])[0] is True
 
 
-def test_location_remote_passes():
-    assert location_ok("Remote - US", ["Bengaluru"]) is True
+def test_location_remote_country_restriction():
+    assert location_ok("Remote - US", ["Bengaluru"]) is False
+    assert location_ok("India Remote", ["Pune"]) is True
+    assert location_ok("Remote", ["Pune"]) is False
 
 
 def test_location_filter_blocks():
@@ -44,7 +46,7 @@ def test_score_boosts_low_competition():
     fresh_small = {
         "title": "AI Engineer",
         "location": "Remote",
-        "first_seen_at": NOW.isoformat(),
+        "posted_at": NOW.isoformat(),
         "companies": {"team_size": 30},
     }
     stale_big = {

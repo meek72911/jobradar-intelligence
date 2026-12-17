@@ -90,7 +90,7 @@ def normalize_greenhouse(company_id: str, j: dict) -> dict:
         "location": loc.get("name") if isinstance(loc, dict) else loc,
         "url": j.get("absolute_url"),
         "jd_text": j.get("content"),
-        "posted_at": j.get("first_published") or j.get("updated_at"),
+        "posted_at": j.get("first_published"),
     }
 
 

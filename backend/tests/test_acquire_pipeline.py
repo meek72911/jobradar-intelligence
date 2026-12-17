@@ -86,7 +86,7 @@ async def test_pipeline_uses_cheapest_first():
 async def test_pipeline_dedupes_and_rejects_junk():
     out = await acquire_source(source=_source(), client=FakeClient())
     assert len(out["jobs"]) == 1  # dup merged, junk rejected
-    assert out["jobs"][0]["verification"] in ("VERIFIED", "RECENTLY_VERIFIED")
+    assert out["jobs"][0]["verification"] == "UNCERTAIN"
     assert any(e["type"] == "JOB_CREATED" for e in out["events"])
     assert any(e["type"] == "JOB_REJECTED" for e in out["events"])
 
