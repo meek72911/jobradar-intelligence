@@ -181,8 +181,8 @@ async def acquire_source(
                 )
                 continue
             job["verification"] = {
-                "VERIFIED": "VERIFIED",
-                "PARTIALLY_VALID": "RECENTLY_VERIFIED",
+                "VALID": "UNCERTAIN",  # structural validity is not live application verification
+                "PARTIALLY_VALID": "UNCERTAIN",
             }.get(verdict["verdict"], "UNCERTAIN")
             job["confidence"] = verdict["confidence"]
             collected.append(job)

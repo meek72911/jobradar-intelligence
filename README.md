@@ -45,3 +45,31 @@ adapter E2E · 22/22 production build · 18 dashboard routes · 0 fabrication to
 
 ## Phases
 Phase 1 manual submit → Phase 2 Greenhouse/Lever auto → Phase 3 Ashby/Workday+inbox → Phase 4 referral → Phase 5 invite-only.
+
+### Read-only registry scan (no database or application submissions)
+
+Run from the directory containing the startup registry TSV. Set `PYTHONPATH`
+to the repo's `backend` directory and use the backend Python environment.
+
+```bash
+# Bounded, resumable pass; remove the two limits to process remaining sources.
+JOBRADAR_REGISTRY=./companies.tsv JOBRADAR_OUTPUT=./scan-output \
+JOBRADAR_WEB_LIMIT=400 JOBRADAR_ATS_LIMIT=75 \
+python /path/to/jobradar/backend/scripts/scan_registry.py
+
+python /path/to/jobradar/backend/scripts/filter_registry.py \
+  --registry ./companies.tsv --scan-dir ./scan-output \
+  --exclude ./already-contacted.tsv
+
+python /path/to/jobradar/backend/scripts/career_cards.py \
+  --registry ./companies.tsv --scan-dir ./scan-output \
+  --exclude ./already-contacted.tsv --limit 220
+```
+
+The registry TSV columns include company, website, careers_urls, priority, notes,
+and scan_state; the exclusion TSV contains a company column. The filter is a
+conservative India-remote/Pune early-career profile, excluding technical degree
+requirements, senior roles and clearly large employers. It reports candidate
+rows, not guaranteed matches. Role details, latest listing status, India
+eligibility, compensation and direct applications must still be reviewed.
+No email, submission, external database or AI API calls are made by these scripts.

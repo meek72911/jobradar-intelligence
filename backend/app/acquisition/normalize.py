@@ -280,7 +280,7 @@ def normalize_job(raw: dict[str, Any], *, origin: dict[str, Any]) -> dict[str, A
         url = _str_or_empty(payload.get("absolute_url"))
         description = _strip_html(payload.get("content") or "")
         date_posted = _str_or_none(
-            payload.get("first_published") or payload.get("updated_at")
+            payload.get("first_published")
         )
     elif kind == "lever":
         sid = payload.get("id")
