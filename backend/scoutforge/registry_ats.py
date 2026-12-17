@@ -6,7 +6,6 @@ Logs complete boards only as 'ok', and retry incomplete boards on the next run.
 from __future__ import annotations
 
 import asyncio
-import csv
 import datetime as dt
 import html
 import json
@@ -18,6 +17,7 @@ from urllib.parse import urlparse
 import httpx
 from app.acquisition.providers import ATSProvider, _map_lever
 from app.acquisition.normalize import normalize_job
+from .registry_input import load_registry, split_source_urls
 
 REG = Path("companies.tsv")
 OUT = Path(".data/registry-scan")
@@ -84,7 +84,7 @@ def make_boards(rows):
         if company not in x["companies"]:x["companies"].append(company)
         x["priority"]=min(x["priority"],priority)
     for i,r in enumerate(rows):
-        for u in (r.get("careers_urls") or "").split(" | ")+(r.get("website") or "").split(" | "):
+        for u in split_source_urls(r.get("careers_urls"))+split_source_urls(r.get("website")):
             add(u.strip(),i,r["company"],r.get("priority") or "9")
     for r in read(DISC):
         idx=r.get("id")
@@ -188,7 +188,7 @@ def checkpoint(boards):
 async def run(registry=None, output=None):
     if registry is not None:configure(registry,output)
     OUT.mkdir(exist_ok=True,parents=True)
-    rows=list(csv.DictReader(REG.open(encoding="utf-8-sig"),delimiter="\t"))
+    rows=load_registry(REG)
     boards=make_boards(rows)
     complete={r["key"] for r in read(STATUS) if r.get("status")=="ok"}
     denied_keys={r["key"] for r in read(STATUS) if denied(r)}
